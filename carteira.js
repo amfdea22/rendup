@@ -1,0 +1,975 @@
+(() => {
+  const fmtBRL = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const fmtPct = (v) =>
+    `${v > 0 ? '+' : ''}${Number(v || 0).toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}%`;
+
+  const CLASS_COLORS = {
+    FIIs: '#4169e1',
+    'Renda Fixa': '#22c55e',
+    Ações: '#facc15',
+    ETFs: '#5c82f2',
+    'Tesouro Direto': '#eab308',
+  };
+
+  const PALETTE = ['#4169e1', '#22c55e', '#facc15', '#5c82f2', '#16a34a', '#eab308'];
+
+  const CLASS_ICONS = {
+    Ações: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    FIIs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'Renda Fixa': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ETFs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    'Tesouro Direto': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+
+  const els = {
+    mainNavTabs: Array.from(document.querySelectorAll('.main-nav-tab[data-view]')),
+    viewLanding: document.getElementById('viewLanding'),
+    viewSimulador: document.getElementById('viewSimulador'),
+    viewCarteira: document.getElementById('viewCarteira'),
+    viewExplorar: document.getElementById('viewExplorar'),
+    viewRadar: document.getElementById('viewRadar'),
+    selectPortfolio: document.getElementById('selectPortfolio'),
+    btnNewPortfolio: document.getElementById('btnNewPortfolio'),
+    cSubtabs: Array.from(document.querySelectorAll('.c-subtab[data-ctab]')),
+    panes: {
+      resumo: document.getElementById('ctabResumo'),
+      posicoes: document.getElementById('ctabPosicoes'),
+      proventos: document.getElementById('ctabProventos'),
+      patrimonio: document.getElementById('ctabPatrimonio'),
+      rentabilidade: document.getElementById('ctabRentabilidade'),
+      analise: document.getElementById('ctabAnalise'),
+      lancamentos: document.getElementById('ctabLancamentos'),
+      metas: document.getElementById('ctabMetas'),
+    },
+    // Resumo
+    cPatrimonioTotal: document.getElementById('cPatrimonioTotal'),
+    cPatrimonioVar: document.getElementById('cPatrimonioVar'),
+    cValorInvestido: document.getElementById('cValorInvestido'),
+    cLucroTotal: document.getElementById('cLucroTotal'),
+    cGanhoCapital: document.getElementById('cGanhoCapital'),
+    cDividendosRec: document.getElementById('cDividendosRec'),
+    cProventos12m: document.getElementById('cProventos12m'),
+    cProventosTotal: document.getElementById('cProventosTotal'),
+    cRent12m: document.getElementById('cRent12m'),
+    cRentTotal: document.getElementById('cRentTotal'),
+    spark12m: document.getElementById('spark12m'),
+    sparkTotal: document.getElementById('sparkTotal'),
+    cEvolutionChart: document.getElementById('cEvolutionChart'),
+    cDonutChart: document.getElementById('cDonutChart'),
+    cDonutLegend: document.getElementById('cDonutLegend'),
+    cTotalAtivosCount: document.getElementById('cTotalAtivosCount'),
+    cAccordions: document.getElementById('cAccordions'),
+    // Posições
+    pPatrimonioTotal: document.getElementById('pPatrimonioTotal'),
+    pPatrimonioVar: document.getElementById('pPatrimonioVar'),
+    pValorInvestido: document.getElementById('pValorInvestido'),
+    pBestTicker: document.getElementById('pBestTicker'),
+    pBestVar: document.getElementById('pBestVar'),
+    pWorstTicker: document.getElementById('pWorstTicker'),
+    pWorstVar: document.getElementById('pWorstVar'),
+    pLucroCount: document.getElementById('pLucroCount'),
+    pProfitFill: document.getElementById('pProfitFill'),
+    pProfitYes: document.getElementById('pProfitYes'),
+    pProfitNo: document.getElementById('pProfitNo'),
+    pOppCount: document.getElementById('pOppCount'),
+    pTotalAtivosCount: document.getElementById('pTotalAtivosCount'),
+    pAccordions: document.getElementById('pAccordions'),
+    btnConfigIdeal: document.getElementById('btnConfigIdeal'),
+    // Proventos
+    provMedia12m: document.getElementById('provMedia12m'),
+    provTotal12m: document.getElementById('provTotal12m'),
+    provTotalGeral: document.getElementById('provTotalGeral'),
+    provDonutChart: document.getElementById('provDonutChart'),
+    provDonutLegend: document.getElementById('provDonutLegend'),
+    provBarChart: document.getElementById('provBarChart'),
+    provModeBtns: Array.from(document.querySelectorAll('.pill-btn[data-prov-mode]')),
+    provMatrixTotalTag: document.getElementById('provMatrixTotalTag'),
+    provMatrixBody: document.getElementById('provMatrixBody'),
+    provListSub: document.getElementById('provListSub'),
+    provListBody: document.getElementById('provListBody'),
+    // Patrimônio
+    patEvolutionChart: document.getElementById('patEvolutionChart'),
+    patConsolidationList: document.getElementById('patConsolidationList'),
+    // Rentabilidade
+    rRentTotalVal: document.getElementById('rRentTotalVal'),
+    rRentTotalCdi: document.getElementById('rRentTotalCdi'),
+    rRent12mVal: document.getElementById('rRent12mVal'),
+    rRent12mCdi: document.getElementById('rRent12mCdi'),
+    rCdiTotalVal: document.getElementById('rCdiTotalVal'),
+    rentCompareChart: document.getElementById('rentCompareChart'),
+    rentMatrixBody: document.getElementById('rentMatrixBody'),
+    // Análise
+    analiseRing: document.getElementById('analiseRing'),
+    analiseOverall: document.getElementById('analiseOverall'),
+    analiseSubScores: document.getElementById('analiseSubScores'),
+    analiseMovers: document.getElementById('analiseMovers'),
+    analiseDiagBody: document.getElementById('analiseDiagBody'),
+    // Lançamentos
+    lancChart: document.getElementById('lancChart'),
+    lancSearchInput: document.getElementById('lancSearchInput'),
+    cLancamentosBody: document.getElementById('cLancamentosBody'),
+    // Metas
+    metasActiveList: document.getElementById('metasActiveList'),
+    metasDoneList: document.getElementById('metasDoneList'),
+    btnOpenMetaModal: document.getElementById('btnOpenMetaModal'),
+    // Modais
+    modalLancamento: document.getElementById('modalLancamento'),
+    formLancamento: document.getElementById('formLancamento'),
+    btnOpenLancamento: document.getElementById('btnOpenLancamento'),
+    btnAddFromList: document.getElementById('btnAddFromList'),
+    btnAddFromTx: document.getElementById('btnAddFromTx'),
+    btnCloseModal: document.getElementById('btnCloseModal'),
+    btnCancelModal: document.getElementById('btnCancelModal'),
+    btnModalFetchPrice: document.getElementById('btnModalFetchPrice'),
+    mOpType: document.getElementById('mOpType'),
+    mAssetClass: document.getElementById('mAssetClass'),
+    mTicker: document.getElementById('mTicker'),
+    mDate: document.getElementById('mDate'),
+    mQty: document.getElementById('mQty'),
+    mPrice: document.getElementById('mPrice'),
+    mFees: document.getElementById('mFees'),
+    mTotalPreview: document.getElementById('mTotalPreview'),
+    modalMeta: document.getElementById('modalMeta'),
+    formMeta: document.getElementById('formMeta'),
+    btnCloseMetaModal: document.getElementById('btnCloseMetaModal'),
+    btnCancelMetaModal: document.getElementById('btnCancelMetaModal'),
+    metaType: document.getElementById('metaType'),
+    metaTitle: document.getElementById('metaTitle'),
+    metaTarget: document.getElementById('metaTarget'),
+    metaAporte: document.getElementById('metaAporte'),
+    modalIdeal: document.getElementById('modalIdeal'),
+    formIdeal: document.getElementById('formIdeal'),
+    idealInputsList: document.getElementById('idealInputsList'),
+    btnCloseIdealModal: document.getElementById('btnCloseIdealModal'),
+    btnCancelIdealModal: document.getElementById('btnCancelIdealModal'),
+  };
+
+  let activePortfolioId = 1;
+  let portfolioLoadedOnce = false;
+  let lastPortfolioData = null;
+  let provMode = 'mensal';
+  const openClasses = new Set(['FIIs']);
+
+  const themeColors = () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      isLight,
+      gridStroke: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.06)',
+      axisFill: isLight ? '#475569' : '#9aa5b8',
+    };
+  };
+
+  function svgEl(tag, attrs = {}) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  }
+
+  function setPill(el, val) {
+    el.classList.remove('pos', 'neg', 'neutral');
+    if (val > 0.001) el.classList.add('pos');
+    else if (val < -0.001) el.classList.add('neg');
+    else el.classList.add('neutral');
+    el.textContent = fmtPct(val);
+  }
+
+  function renderSparkline(svg, pct) {
+    svg.innerHTML = '';
+    const isNeg = pct < 0;
+    const stroke = isNeg ? '#f87171' : '#10b981';
+    const d = isNeg
+      ? 'M 4 8 Q 35 12, 65 20 T 106 27'
+      : 'M 4 27 Q 35 24, 65 14 T 106 7';
+    svg.appendChild(svgEl('path', { d, fill: 'none', stroke, 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    svg.appendChild(svgEl('circle', { cx: 106, cy: isNeg ? 27 : 7, r: 3, fill: stroke }));
+  }
+
+  function renderEvolutionChart(svg, evolution, W = 680, H = 250) {
+    svg.innerHTML = '';
+    if (!evolution || !evolution.length) return;
+    const pad = { top: 20, right: 16, bottom: 32, left: 68 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+    const maxVal = Math.max(...evolution.map((e) => Math.max(e.applied, e.total, 1)), 10);
+    const yMax = maxVal * 1.15;
+    const { gridStroke, axisFill } = themeColors();
+
+    for (let i = 0; i <= 4; i++) {
+      const val = (yMax / 4) * i;
+      const y = pad.top + plotH - (val / yMax) * plotH;
+      svg.appendChild(svgEl('line', { x1: pad.left, y1: y, x2: W - pad.right, y2: y, stroke: gridStroke }));
+      const txt = svgEl('text', {
+        x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: axisFill,
+        'font-size': 11, 'font-family': 'Montserrat, sans-serif',
+      });
+      txt.textContent = fmtBRL.format(val);
+      svg.appendChild(txt);
+    }
+
+    const slotW = plotW / evolution.length;
+    const barW = Math.min(54, slotW * 0.55);
+
+    evolution.forEach((item, i) => {
+      const cx = pad.left + slotW * i + slotW / 2;
+      const x = cx - barW / 2;
+      const appliedH = Math.max(2, (item.applied / yMax) * plotH);
+      const gainH = item.gain > 0 ? (item.gain / yMax) * plotH : 0;
+      const yApplied = pad.top + plotH - appliedH;
+
+      svg.appendChild(svgEl('rect', { x, y: yApplied, width: barW, height: appliedH, rx: 5, fill: '#10b981' }));
+      if (gainH > 1) {
+        svg.appendChild(svgEl('rect', { x, y: yApplied - gainH, width: barW, height: gainH, rx: 4, fill: '#6ee7b7' }));
+      }
+      const lbl = svgEl('text', { x: cx, y: H - 10, 'text-anchor': 'middle', fill: axisFill, 'font-size': 11 });
+      lbl.textContent = item.label;
+      svg.appendChild(lbl);
+    });
+  }
+
+  function renderDonut(svg, legendEl, segments, labelKey = 'asset_class') {
+    svg.innerHTML = '';
+    legendEl.innerHTML = '';
+    if (!segments || !segments.length) {
+      legendEl.innerHTML = '<span style="color:var(--text-muted);font-size:0.84rem;">Sem dados.</span>';
+      return;
+    }
+
+    const cx = 90, cy = 90, r = 64, circ = 2 * Math.PI * r;
+    let offset = 0;
+
+    segments.forEach((seg, idx) => {
+      const name = seg[labelKey];
+      const color = CLASS_COLORS[name] || PALETTE[idx % PALETTE.length];
+      const dash = (seg.pct / 100) * circ;
+      svg.appendChild(svgEl('circle', {
+        cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 30,
+        'stroke-dasharray': `${dash} ${circ - dash}`,
+        'stroke-dashoffset': -offset,
+        transform: `rotate(-90 ${cx} ${cy})`,
+      }));
+      offset += dash;
+
+      const row = document.createElement('div');
+      row.className = 'donut-leg-row';
+      row.innerHTML = `
+        <div class="donut-leg-left">
+          <span class="donut-swatch" style="background:${color};"></span>
+          <span>${name}</span>
+        </div>
+        <strong>${seg.pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</strong>
+      `;
+      legendEl.appendChild(row);
+    });
+  }
+
+  function renderAccordions(classes, targetContainer, isPositionsMode = false) {
+    targetContainer.innerHTML = '';
+    let totalAtivos = 0;
+
+    classes.forEach((cls) => {
+      totalAtivos += cls.count;
+      const isOpen = openClasses.has(cls.asset_class);
+      const card = document.createElement('article');
+      card.className = `card acc-card${isOpen ? ' open' : ''}`;
+
+      const varText = cls.count > 0 ? fmtPct(cls.variation_pct) : '-';
+      const rentText = cls.count > 0 ? fmtPct(cls.profitability_pct) : '-';
+      const varClass = cls.count === 0 ? 'neutral' : cls.variation_pct >= 0 ? 'pos' : 'neg';
+      const rentClass = cls.count === 0 ? 'neutral' : cls.profitability_pct >= 0 ? 'pos' : 'neg';
+
+      let bodyHtml = '';
+      if (!cls.items.length) {
+        bodyHtml = `
+          <div class="acc-empty">
+            <strong>Nenhum resultado encontrado</strong>
+            Adicione um lançamento para começar a acompanhar seus ativos em ${cls.asset_class}.
+          </div>
+        `;
+      } else {
+        const rowsHtml = cls.items.map((item) => `
+          <tr>
+            <td><strong>${item.ticker}</strong></td>
+            <td>${item.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}</td>
+            <td>${fmtBRL.format(item.avg_price)}</td>
+            <td>${fmtBRL.format(item.current_price)}</td>
+            <td><strong>${fmtBRL.format(item.total_value)}</strong></td>
+            <td class="${item.capital_gain >= 0 ? 'val-emerald' : 'val-neg'}">${fmtBRL.format(item.capital_gain)}</td>
+            <td class="${item.variation_pct >= 0 ? 'val-emerald' : 'val-neg'}">${fmtPct(item.variation_pct)}</td>
+            ${isPositionsMode ? `
+              <td><input type="number" class="nota-input" min="0" max="10" step="1" value="${item.note}" data-cfg-ticker="${item.ticker}" data-cfg-field="note" /></td>
+              <td>${item.portfolio_pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</td>
+              <td><input type="number" class="nota-input" min="0" max="100" step="1" value="${item.ideal_pct}" data-cfg-ticker="${item.ticker}" data-cfg-field="ideal_pct" /></td>
+              <td><span class="var-pill ${item.should_buy ? 'pos' : 'neutral'}">${item.should_buy ? 'Sim' : 'Não'}</span></td>
+            ` : `
+              <td class="val-emerald">${fmtBRL.format(item.proventos)}</td>
+              <td>${item.portfolio_pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+            `}
+            <td>
+              ${cls.asset_class === 'FIIs'
+                ? `<button type="button" class="btn-sim-link" data-sim-ticker="${item.ticker}">Simular</button>`
+                : '-'}
+            </td>
+          </tr>
+        `).join('');
+
+        bodyHtml = `
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ativo</th><th>Qtd</th><th>Preço Médio</th><th>Cotação Atual</th>
+                  <th>Saldo Total</th><th>Resultado</th><th>Variação</th>
+                  ${isPositionsMode
+                    ? '<th>Nota</th><th>% Carteira</th><th>% Ideal</th><th>Comprar?</th>'
+                    : '<th>Proventos</th><th>% Carteira</th>'}
+                  <th>Simulador</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <button type="button" class="acc-header">
+          <div class="acc-title-wrap">
+            <span class="acc-icon">${CLASS_ICONS[cls.asset_class] || '•'}</span>
+            <span class="acc-name">${cls.asset_class}</span>
+          </div>
+          <div class="acc-metric"><span class="acc-m-label">Ativos</span><span class="acc-m-val">${cls.count}</span></div>
+          <div class="acc-metric"><span class="acc-m-label">Valor total</span><span class="acc-m-val">${fmtBRL.format(cls.total_value)}</span></div>
+          <div class="acc-metric"><span class="acc-m-label">Variação</span><span class="var-pill ${varClass}">${varText}</span></div>
+          <div class="acc-metric"><span class="acc-m-label">Rentabilidade</span><span class="var-pill ${rentClass}">${rentText}</span></div>
+          <div class="acc-metric"><span class="acc-m-label">% na carteira</span><span class="acc-m-val">${Math.round(cls.portfolio_pct)}% / ${Math.round(cls.target_pct)}%</span></div>
+          <span class="acc-chevron">▾</span>
+        </button>
+        <div class="acc-body">${bodyHtml}</div>
+      `;
+
+      card.querySelector('.acc-header').addEventListener('click', () => {
+        if (openClasses.has(cls.asset_class)) openClasses.delete(cls.asset_class);
+        else openClasses.add(cls.asset_class);
+        card.classList.toggle('open');
+      });
+
+      card.querySelectorAll('.btn-sim-link').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ticker = btn.dataset.simTicker;
+          switchMainView('simulador');
+          const inputFundo = document.getElementById('inputFundo');
+          const btnFetch = document.getElementById('btnFetchTicker');
+          if (inputFundo && btnFetch) {
+            inputFundo.value = ticker;
+            btnFetch.click();
+          }
+        });
+      });
+
+      if (isPositionsMode) {
+        card.querySelectorAll('.nota-input').forEach((inp) => {
+          inp.addEventListener('change', async () => {
+            const ticker = inp.dataset.cfgTicker;
+            const row = inp.closest('tr');
+            const noteVal = parseFloat(row.querySelector('[data-cfg-field="note"]').value) || 0;
+            const idealVal = parseFloat(row.querySelector('[data-cfg-field="ideal_pct"]').value) || 0;
+            await fetch('/api/asset-config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ portfolio_id: activePortfolioId, ticker, note: noteVal, ideal_pct: idealVal }),
+            });
+            await loadPortfolio(activePortfolioId);
+          });
+        });
+      }
+
+      targetContainer.appendChild(card);
+    });
+
+    return totalAtivos;
+  }
+
+  function renderProventosTab(data) {
+    const pa = data.proventos_analytics;
+    const s = data.summary;
+    els.provMedia12m.textContent = fmtBRL.format(s.avg_proventos_12m || 0);
+    els.provTotal12m.textContent = fmtBRL.format(s.proventos_12m || 0);
+    els.provTotalGeral.textContent = fmtBRL.format(s.dividendos_recebidos || 0);
+    els.provMatrixTotalTag.textContent = `Total: ${fmtBRL.format(s.dividendos_recebidos || 0)}`;
+
+    renderDonut(els.provDonutChart, els.provDonutLegend, pa.distribution, 'ticker');
+
+    // Bar chart
+    const bars = provMode === 'anual' ? pa.annual_bars : pa.monthly_bars;
+    const svg = els.provBarChart;
+    svg.innerHTML = '';
+    if (bars && bars.length) {
+      const W = 680, H = 260, pad = { top: 24, right: 16, bottom: 32, left: 64 };
+      const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+      const yMax = Math.max(...bars.map((b) => b.amount), 0.1) * 1.18;
+      const { gridStroke, axisFill } = themeColors();
+
+      for (let i = 0; i <= 4; i++) {
+        const v = (yMax / 4) * i;
+        const y = pad.top + plotH - (v / yMax) * plotH;
+        svg.appendChild(svgEl('line', { x1: pad.left, y1: y, x2: W - pad.right, y2: y, stroke: gridStroke }));
+        const t = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: axisFill, 'font-size': 11 });
+        t.textContent = fmtBRL.format(v);
+        svg.appendChild(t);
+      }
+
+      const slotW = plotW / bars.length;
+      const barW = Math.min(60, slotW * 0.52);
+      bars.forEach((b, i) => {
+        const cx = pad.left + slotW * i + slotW / 2;
+        const h = Math.max(3, (b.amount / yMax) * plotH);
+        const y = pad.top + plotH - h;
+        svg.appendChild(svgEl('rect', { x: cx - barW / 2, y, width: barW, height: h, rx: 5, fill: '#4169e1' }));
+        const lbl = svgEl('text', { x: cx, y: H - 10, 'text-anchor': 'middle', fill: axisFill, 'font-size': 11 });
+        lbl.textContent = b.label;
+        svg.appendChild(lbl);
+      });
+    }
+
+    // Matrix
+    els.provMatrixBody.innerHTML = (pa.matrix || []).map((row) => `
+      <tr>
+        <td><strong>${row.year}</strong></td>
+        ${row.months.map((v) => `<td>${v > 0 ? v.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '0,00'}</td>`).join('')}
+        <td><strong>${row.avg.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></td>
+        <td class="val-emerald"><strong>${row.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="15" style="text-align:center;padding:18px;">Sem proventos registrados.</td></tr>';
+
+    // List
+    els.provListSub.textContent = `${pa.list.length} pagamentos registrados`;
+    els.provListBody.innerHTML = pa.list.map((p) => `
+      <tr>
+        <td><strong>${p.ticker}</strong></td>
+        <td>${p.asset_class}</td>
+        <td><span class="var-pill pos">${p.status}</span></td>
+        <td>${p.op_type}</td>
+        <td>${p.op_date.split('-').reverse().join('/')}</td>
+        <td>${p.quantity.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+        <td>${fmtBRL.format(p.unit_price)}</td>
+        <td class="val-emerald"><strong>${fmtBRL.format(p.total)}</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhum provento lançado.</td></tr>';
+  }
+
+  function renderPatrimonioTab(data) {
+    renderEvolutionChart(els.patEvolutionChart, data.evolution, 900, 250);
+    els.patConsolidationList.innerHTML = '';
+
+    // 1. Tipo de ativos
+    const addConsolidationCard = (title, segments, totalVal, labelKey) => {
+      const card = document.createElement('article');
+      card.className = 'card pat-class-card';
+      card.innerHTML = `
+        <div class="section-header"><h2>${title}</h2></div>
+        <div class="pat-class-body">
+          <svg class="donut-svg" viewBox="0 0 180 180"></svg>
+          <div class="pat-bars-list"></div>
+        </div>
+      `;
+      const svg = card.querySelector('.donut-svg');
+      const barsEl = card.querySelector('.pat-bars-list');
+
+      const cx = 90, cy = 90, r = 64, circ = 2 * Math.PI * r;
+      let offset = 0;
+      segments.forEach((seg, idx) => {
+        const name = seg[labelKey];
+        const color = CLASS_COLORS[name] || PALETTE[idx % PALETTE.length];
+        const pct = totalVal > 0 ? (seg.value / totalVal) * 100 : 0;
+        const dash = (pct / 100) * circ;
+        svg.appendChild(svgEl('circle', {
+          cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 30,
+          'stroke-dasharray': `${dash} ${circ - dash}`,
+          'stroke-dashoffset': -offset,
+          transform: `rotate(-90 ${cx} ${cy})`,
+        }));
+        offset += dash;
+
+        const row = document.createElement('div');
+        row.className = 'pat-bar-row';
+        row.innerHTML = `
+          <strong>${name}</strong>
+          <span>${fmtBRL.format(seg.value)}</span>
+          <span>${pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>
+          <div class="pat-prog-track"><div class="pat-prog-fill" style="width:${pct}%;background:${color};"></div></div>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      els.patConsolidationList.appendChild(card);
+    };
+
+    if (data.allocation.length) {
+      addConsolidationCard('Tipo de ativos', data.allocation, data.summary.patrimonio_total, 'asset_class');
+    }
+    data.classes.forEach((cls) => {
+      if (cls.items.length) {
+        const segs = cls.items.map((it) => ({ ticker: it.ticker, value: it.total_value }));
+        addConsolidationCard(cls.asset_class, segs, cls.total_value, 'ticker');
+      }
+    });
+  }
+
+  function renderRentabilidadeTab(data) {
+    const s = data.summary;
+    const ra = data.rentabilidade_analytics;
+    els.rRentTotalVal.textContent = fmtPct(s.rentabilidade_total_pct);
+    els.rRentTotalVal.className = `c-kpi-val ${s.rentabilidade_total_pct >= 0 ? 'val-emerald' : 'val-neg'}`;
+    els.rRent12mVal.textContent = fmtPct(s.rentabilidade_12m_pct);
+    els.rRent12mVal.className = `c-kpi-val ${s.rentabilidade_12m_pct >= 0 ? 'val-emerald' : 'val-neg'}`;
+    els.rCdiTotalVal.textContent = fmtPct(ra.cdi_total_pct);
+    els.rRentTotalCdi.textContent = `CDI no período: ${fmtPct(ra.cdi_total_pct)}`;
+    els.rRent12mCdi.textContent = `Diferença: ${fmtPct(s.rentabilidade_12m_pct - ra.cdi_total_pct)}`;
+
+    // Line chart: Portfolio vs CDI
+    const svg = els.rentCompareChart;
+    svg.innerHTML = '';
+    const curve = ra.curve || [];
+    if (curve.length) {
+      const W = 680, H = 250, pad = { top: 20, right: 20, bottom: 32, left: 56 };
+      const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+      const vals = curve.flatMap((c) => [c.portfolio_pct, c.cdi_pct, 0]);
+      const yMin = Math.min(...vals) * 1.1;
+      const yMax = Math.max(...vals, 5) * 1.15;
+      const span = Math.max(1, yMax - yMin);
+      const { gridStroke, axisFill } = themeColors();
+      const xFor = (i) => curve.length <= 1 ? pad.left + plotW / 2 : pad.left + (i / (curve.length - 1)) * plotW;
+      const yFor = (v) => pad.top + plotH - ((v - yMin) / span) * plotH;
+
+      for (let i = 0; i <= 4; i++) {
+        const v = yMin + (span / 4) * i;
+        const y = yFor(v);
+        svg.appendChild(svgEl('line', { x1: pad.left, y1: y, x2: W - pad.right, y2: y, stroke: gridStroke }));
+        const t = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: axisFill, 'font-size': 11 });
+        t.textContent = `${v.toFixed(1)}%`;
+        svg.appendChild(t);
+      }
+
+      const pPath = curve.map((c, i) => `${i === 0 ? 'M' : 'L'} ${xFor(i)} ${yFor(c.portfolio_pct)}`).join(' ');
+      const cdiPath = curve.map((c, i) => `${i === 0 ? 'M' : 'L'} ${xFor(i)} ${yFor(c.cdi_pct)}`).join(' ');
+      svg.appendChild(svgEl('path', { d: cdiPath, fill: 'none', stroke: '#facc15', 'stroke-width': 2.2 }));
+      svg.appendChild(svgEl('path', { d: pPath, fill: 'none', stroke: '#4169e1', 'stroke-width': 2.6 }));
+
+      curve.forEach((c, i) => {
+        const t = svgEl('text', { x: xFor(i), y: H - 10, 'text-anchor': 'middle', fill: axisFill, 'font-size': 11 });
+        t.textContent = c.label;
+        svg.appendChild(t);
+      });
+    }
+
+    els.rentMatrixBody.innerHTML = (ra.matrix || []).map((row) => `
+      <tr>
+        <td><strong>${row.year}</strong></td>
+        ${row.months.map((v) => v === null ? '<td>-</td>' : `<td class="${v >= 0 ? 'val-emerald' : 'val-neg'}">${fmtPct(v)}</td>`).join('')}
+        <td class="${row.annual >= 0 ? 'val-emerald' : 'val-neg'}"><strong>${fmtPct(row.annual)}</strong></td>
+        <td class="${row.accumulated >= 0 ? 'val-emerald' : 'val-neg'}"><strong>${fmtPct(row.accumulated)}</strong></td>
+      </tr>
+    `).join('') || '<tr><td colspan="15" style="text-align:center;padding:18px;">Sem dados mensais.</td></tr>';
+  }
+
+  function renderAnaliseTab(data) {
+    const a = data.analise;
+    els.analiseOverall.textContent = a.overall;
+    els.analiseRing.innerHTML = '';
+    const r = 48, circ = 2 * Math.PI * r;
+    const dash = (a.overall / 100) * circ;
+    els.analiseRing.appendChild(svgEl('circle', { cx: 60, cy: 60, r, fill: 'none', stroke: 'rgba(128,128,128,0.2)', 'stroke-width': 10 }));
+    els.analiseRing.appendChild(svgEl('circle', {
+      cx: 60, cy: 60, r, fill: 'none', stroke: '#10b981', 'stroke-width': 10, 'stroke-linecap': 'round',
+      'stroke-dasharray': `${dash} ${circ - dash}`, transform: 'rotate(-90 60 60)',
+    }));
+
+    const subs = [
+      { label: 'Diversificação', val: a.diversification },
+      { label: 'Qualidade dos ativos', val: a.quality },
+      { label: 'Pagamentos de dividendos', val: a.dividends },
+      { label: 'Rentabilidade', val: a.profitability },
+    ];
+    els.analiseSubScores.innerHTML = subs.map((s) => `
+      <div class="health-bar-item">
+        <div class="health-bar-top"><span>${s.label}</span><strong>${s.val} / 100</strong></div>
+        <div class="pat-prog-track"><div class="pat-prog-fill" style="width:${s.val}%;background:#10b981;"></div></div>
+      </div>
+    `).join('');
+
+    const moverList = (items, emptyMsg) => items.length
+      ? items.map((x) => `<div class="mover-row"><strong>${x.ticker}</strong><span class="var-pill ${x.variation_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(x.variation_pct)}</span></div>`).join('')
+      : `<span style="color:var(--text-muted);font-size:0.82rem;">${emptyMsg}</span>`;
+
+    els.analiseMovers.innerHTML = `
+      <div class="mover-col"><span class="c-rent-sub">Maiores Altas</span>${moverList(a.top_gainers, 'Sem altas')}</div>
+      <div class="mover-col"><span class="c-rent-sub">Maiores Baixas</span>${moverList(a.top_losers, 'Sem baixas')}</div>
+    `;
+
+    els.analiseDiagBody.innerHTML = (a.all_items || []).map((it) => `
+      <tr>
+        <td><strong>${it.ticker}</strong></td>
+        <td>${it.asset_class}</td>
+        <td><span class="nota-badge">${it.note}</span></td>
+        <td>${it.portfolio_pct.toFixed(2)}%</td>
+        <td>${it.ideal_pct.toFixed(2)}%</td>
+        <td><span class="var-pill ${it.should_buy ? 'pos' : 'neutral'}">${it.should_buy ? 'Abaixo do ideal (Comprar)' : 'Alocado'}</span></td>
+        <td class="${it.profitability_pct >= 0 ? 'val-emerald' : 'val-neg'}">${fmtPct(it.profitability_pct)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderLancamentosChart(chartData) {
+    const svg = els.lancChart;
+    svg.innerHTML = '';
+    if (!chartData || !chartData.length) return;
+    const W = 860, H = 220, pad = { top: 18, right: 16, bottom: 28, left: 64 };
+    const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+    const maxBuy = Math.max(...chartData.map((d) => d.buys), 10);
+    const maxSell = Math.max(...chartData.map((d) => d.sells), 0);
+    const span = maxBuy + maxSell;
+    const zeroY = pad.top + (maxBuy / span) * plotH;
+    const { gridStroke, axisFill } = themeColors();
+
+    svg.appendChild(svgEl('line', { x1: pad.left, y1: zeroY, x2: W - pad.right, y2: zeroY, stroke: gridStroke, 'stroke-width': 1.5 }));
+    const slotW = plotW / chartData.length;
+    const barW = Math.min(54, slotW * 0.5);
+
+    chartData.forEach((d, i) => {
+      const cx = pad.left + slotW * i + slotW / 2;
+      if (d.buys > 0) {
+        const h = (d.buys / span) * plotH;
+        svg.appendChild(svgEl('rect', { x: cx - barW / 2, y: zeroY - h, width: barW, height: h, rx: 4, fill: '#10b981' }));
+      }
+      if (d.sells > 0) {
+        const h = (d.sells / span) * plotH;
+        svg.appendChild(svgEl('rect', { x: cx - barW / 2, y: zeroY, width: barW, height: h, rx: 4, fill: '#f43f5e' }));
+      }
+      const lbl = svgEl('text', { x: cx, y: H - 8, 'text-anchor': 'middle', fill: axisFill, 'font-size': 11 });
+      lbl.textContent = d.label;
+      svg.appendChild(lbl);
+    });
+  }
+
+  function renderLancamentos(lancamentos) {
+    const q = (els.lancSearchInput.value || '').trim().toUpperCase();
+    const filtered = (lancamentos || []).filter((tx) => !q || tx.ticker.toUpperCase().includes(q));
+    if (!filtered.length) {
+      els.cLancamentosBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:24px;">Nenhum lançamento encontrado.</td></tr>';
+      return;
+    }
+
+    els.cLancamentosBody.innerHTML = filtered.map((tx) => {
+      const total = tx.quantity > 0 ? tx.quantity * tx.unit_price + tx.fees : tx.unit_price;
+      const dateBr = tx.op_date.split('-').reverse().join('/');
+      const opLabel = tx.op_type === 'compra' ? 'Compra' : tx.op_type === 'venda' ? 'Venda' : 'Provento';
+      return `
+        <tr>
+          <td>${dateBr}</td>
+          <td><span class="var-pill ${tx.op_type === 'venda' ? 'neg' : 'pos'}">${opLabel}</span></td>
+          <td>${tx.asset_class}</td>
+          <td><strong>${tx.ticker}</strong></td>
+          <td>${Number(tx.quantity).toLocaleString('pt-BR', { maximumFractionDigits: 4 })}</td>
+          <td>${fmtBRL.format(tx.unit_price)}</td>
+          <td>${fmtBRL.format(tx.fees)}</td>
+          <td><strong>${fmtBRL.format(total)}</strong></td>
+          <td><button type="button" class="btn-del-tx" data-del-id="${tx.id}">Excluir</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    els.cLancamentosBody.querySelectorAll('.btn-del-tx').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await fetch(`/api/lancamentos?id=${encodeURIComponent(btn.dataset.delId)}`, { method: 'DELETE' });
+        await loadPortfolio(activePortfolioId);
+      });
+    });
+  }
+
+  function renderMetas(metas) {
+    const active = (metas || []).filter((m) => !m.concluida);
+    const done = (metas || []).filter((m) => m.concluida);
+
+    const buildCard = (m) => `
+      <article class="card meta-card">
+        <div class="meta-head">
+          <div class="meta-title-group">
+            <span class="acc-icon">${m.goal_type === 'patrimonio'
+              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+              : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</span>
+            <strong>${m.title}</strong>
+          </div>
+          <button type="button" class="btn-del-tx" data-del-meta="${m.id}">Excluir</button>
+        </div>
+        <div>
+          <div class="meta-pct-label">${m.pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</div>
+          <div class="meta-progress-track"><div class="meta-progress-fill" style="width:${m.pct}%"></div></div>
+        </div>
+        <div class="meta-boxes-grid">
+          <div class="meta-box"><span>${m.goal_type === 'patrimonio' ? 'Atual' : 'Média mensal (12M)'}</span><strong>${fmtBRL.format(m.atual)}</strong></div>
+          ${m.goal_type === 'patrimonio' ? `<div class="meta-box"><span>Aporte mensal</span><strong>${fmtBRL.format(m.monthly_contribution)}</strong></div>` : ''}
+          <div class="meta-box"><span>Faltam</span><strong>${fmtBRL.format(m.faltam)}</strong></div>
+          ${m.goal_type === 'patrimonio' ? `<div class="meta-box"><span>Conclusão estimada</span><strong>${m.conclusao_estimada}</strong></div>` : ''}
+          <div class="meta-box goal-target"><span>Objetivo</span><strong>${fmtBRL.format(m.target_value)}</strong></div>
+        </div>
+      </article>
+    `;
+
+    els.metasActiveList.innerHTML = active.length ? active.map(buildCard).join('') : '<p style="color:var(--text-muted);font-size:0.86rem;">Nenhuma meta em andamento.</p>';
+    els.metasDoneList.innerHTML = done.length ? done.map(buildCard).join('') : '<p style="color:var(--text-muted);font-size:0.86rem;">Não há metas concluídas.</p>';
+
+    document.querySelectorAll('[data-del-meta]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await fetch(`/api/metas?id=${encodeURIComponent(btn.dataset.delMeta)}`, { method: 'DELETE' });
+        await loadPortfolio(activePortfolioId);
+      });
+    });
+  }
+
+  async function loadPortfoliosList() {
+    const res = await fetch('/api/portfolios');
+    const list = await res.json();
+    els.selectPortfolio.innerHTML = list.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+    if (list.length && !list.some((p) => p.id === activePortfolioId)) activePortfolioId = list[0].id;
+    els.selectPortfolio.value = String(activePortfolioId);
+  }
+
+  async function loadPortfolio(pid = activePortfolioId) {
+    const res = await fetch(`/api/portfolio?id=${encodeURIComponent(pid)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    lastPortfolioData = data;
+    portfolioLoadedOnce = true;
+
+    const s = data.summary;
+    els.cPatrimonioTotal.textContent = fmtBRL.format(s.patrimonio_total);
+    els.cValorInvestido.textContent = fmtBRL.format(s.valor_investido);
+    setPill(els.cPatrimonioVar, s.variacao_pct);
+    els.cLucroTotal.textContent = fmtBRL.format(s.lucro_total);
+    els.cLucroTotal.classList.toggle('val-neg', s.lucro_total < 0);
+    els.cLucroTotal.classList.toggle('val-emerald', s.lucro_total >= 0);
+    els.cGanhoCapital.textContent = fmtBRL.format(s.ganho_capital);
+    els.cDividendosRec.textContent = fmtBRL.format(s.dividendos_recebidos);
+    els.cProventos12m.textContent = fmtBRL.format(s.proventos_12m);
+    els.cProventosTotal.textContent = fmtBRL.format(s.dividendos_recebidos);
+    setPill(els.cRent12m, s.rentabilidade_12m_pct);
+    setPill(els.cRentTotal, s.rentabilidade_total_pct);
+    renderSparkline(els.spark12m, s.rentabilidade_12m_pct);
+    renderSparkline(els.sparkTotal, s.rentabilidade_total_pct);
+    renderEvolutionChart(els.cEvolutionChart, data.evolution);
+    renderDonut(els.cDonutChart, els.cDonutLegend, data.allocation, 'asset_class');
+    els.cTotalAtivosCount.textContent = `(${renderAccordions(data.classes, els.cAccordions, false)})`;
+
+    // Posições
+    const pm = data.positions_meta;
+    els.pPatrimonioTotal.textContent = fmtBRL.format(s.patrimonio_total);
+    els.pValorInvestido.textContent = fmtBRL.format(s.valor_investido);
+    setPill(els.pPatrimonioVar, s.variacao_pct);
+    els.pBestTicker.textContent = pm.best ? pm.best.ticker : '--';
+    setPill(els.pBestVar, pm.best ? pm.best.variation_pct : 0);
+    els.pWorstTicker.textContent = pm.worst ? pm.worst.ticker : '--';
+    setPill(els.pWorstVar, pm.worst ? pm.worst.variation_pct : 0);
+    els.pLucroCount.textContent = `${pm.in_profit} de ${pm.total}`;
+    els.pProfitFill.style.width = `${pm.total > 0 ? Math.round((pm.in_profit / pm.total) * 100) : 0}%`;
+    els.pProfitYes.textContent = `${pm.in_profit} no lucro`;
+    els.pProfitNo.textContent = `${Math.max(0, pm.total - pm.in_profit)} no prejuízo`;
+    els.pOppCount.textContent = `${pm.opportunities_count} ${pm.opportunities_count === 1 ? 'ativo' : 'ativos'}`;
+    els.pTotalAtivosCount.textContent = `(${renderAccordions(data.classes, els.pAccordions, true)})`;
+
+    renderProventosTab(data);
+    renderPatrimonioTab(data);
+    renderRentabilidadeTab(data);
+    renderAnaliseTab(data);
+    renderLancamentosChart(data.lancamentos_chart);
+    renderLancamentos(data.lancamentos);
+    renderMetas(data.metas);
+  }
+
+  function switchMainView(viewName) {
+    els.mainNavTabs.forEach((t) => t.classList.toggle('active', t.dataset.view === viewName));
+    if (els.viewLanding) els.viewLanding.classList.toggle('hidden', viewName !== 'landing');
+    els.viewSimulador.classList.toggle('hidden', viewName !== 'simulador');
+    els.viewCarteira.classList.toggle('hidden', viewName !== 'carteira');
+    if (els.viewExplorar) els.viewExplorar.classList.toggle('hidden', viewName !== 'explorar');
+    if (els.viewRadar) els.viewRadar.classList.toggle('hidden', viewName !== 'radar');
+    if (viewName === 'carteira' && !portfolioLoadedOnce) {
+      loadPortfoliosList().then(() => loadPortfolio(activePortfolioId));
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.switchMainView = switchMainView;
+
+  const initialView = new URLSearchParams(window.location.search).get('view');
+  if (initialView && ['landing', 'explorar', 'simulador', 'carteira', 'radar'].includes(initialView)) {
+    switchMainView(initialView);
+  }
+
+  function updateModalPreview() {
+    const q = parseFloat(els.mQty.value) || 0;
+    const p = parseFloat(els.mPrice.value) || 0;
+    const f = parseFloat(els.mFees.value) || 0;
+    els.mTotalPreview.textContent = fmtBRL.format(q > 0 ? q * p + f : p);
+  }
+
+  function openModal() {
+    els.mDate.value = new Date().toISOString().slice(0, 10);
+    els.modalLancamento.classList.remove('hidden');
+    updateModalPreview();
+  }
+
+  // Event listeners
+  els.mainNavTabs.forEach((tab) => tab.addEventListener('click', () => switchMainView(tab.dataset.view)));
+
+  els.cSubtabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.ctab;
+      els.cSubtabs.forEach((t) => t.classList.toggle('active', t.dataset.ctab === target));
+      Object.entries(els.panes).forEach(([k, pane]) => {
+        if (pane) pane.classList.toggle('hidden', k !== target);
+      });
+    });
+  });
+
+  els.provModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      els.provModeBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      provMode = btn.dataset.provMode;
+      if (lastPortfolioData) renderProventosTab(lastPortfolioData);
+    });
+  });
+
+  els.lancSearchInput.addEventListener('input', () => {
+    if (lastPortfolioData) renderLancamentos(lastPortfolioData.lancamentos);
+  });
+
+  els.selectPortfolio.addEventListener('change', () => {
+    activePortfolioId = parseInt(els.selectPortfolio.value, 10) || 1;
+    loadPortfolio(activePortfolioId);
+  });
+
+  els.btnNewPortfolio.addEventListener('click', async () => {
+    const name = window.prompt('Nome da nova carteira (ex: Dividendos, Reserva):');
+    if (!name || !name.trim()) return;
+    const res = await fetch('/api/portfolios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name.trim() }),
+    });
+    if (res.ok) {
+      const created = await res.json();
+      activePortfolioId = created.id;
+      await loadPortfoliosList();
+      await loadPortfolio(activePortfolioId);
+    }
+  });
+
+  [els.btnOpenLancamento, els.btnAddFromList, els.btnAddFromTx].forEach((b) => b && b.addEventListener('click', openModal));
+  els.btnCloseModal.addEventListener('click', () => els.modalLancamento.classList.add('hidden'));
+  els.btnCancelModal.addEventListener('click', () => els.modalLancamento.classList.add('hidden'));
+  [els.mQty, els.mPrice, els.mFees].forEach((inp) => inp.addEventListener('input', updateModalPreview));
+
+  els.btnModalFetchPrice.addEventListener('click', async () => {
+    const ticker = (els.mTicker.value || '').trim().toUpperCase();
+    if (!ticker) return;
+    try {
+      const res = await fetch(`/api/fii?ticker=${encodeURIComponent(ticker)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (els.mOpType.value === 'provento' && typeof data.lastDividend === 'number') els.mPrice.value = data.lastDividend;
+      else if (typeof data.price === 'number') els.mPrice.value = data.price.toFixed(2);
+      updateModalPreview();
+    } catch (_) {}
+  });
+
+  els.formLancamento.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      portfolio_id: activePortfolioId,
+      op_type: els.mOpType.value,
+      asset_class: els.mAssetClass.value,
+      ticker: els.mTicker.value.trim().toUpperCase(),
+      op_date: els.mDate.value,
+      quantity: parseFloat(els.mQty.value) || 0,
+      unit_price: parseFloat(els.mPrice.value) || 0,
+      fees: parseFloat(els.mFees.value) || 0,
+    };
+    const res = await fetch('/api/lancamentos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      openClasses.add(payload.asset_class);
+      els.modalLancamento.classList.add('hidden');
+      els.formLancamento.reset();
+      els.mQty.value = '1';
+      await loadPortfolio(activePortfolioId);
+    }
+  });
+
+  // Meta Modal
+  els.btnOpenMetaModal.addEventListener('click', () => els.modalMeta.classList.remove('hidden'));
+  els.btnCloseMetaModal.addEventListener('click', () => els.modalMeta.classList.add('hidden'));
+  els.btnCancelMetaModal.addEventListener('click', () => els.modalMeta.classList.add('hidden'));
+  els.metaType.addEventListener('change', () => {
+    els.metaTitle.value = els.metaType.value === 'patrimonio' ? 'Total de patrimônio' : 'Média de Proventos Mensais recebidos';
+  });
+  els.formMeta.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/metas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        portfolio_id: activePortfolioId,
+        goal_type: els.metaType.value,
+        title: els.metaTitle.value.trim(),
+        target_value: parseFloat(els.metaTarget.value) || 0,
+        monthly_contribution: parseFloat(els.metaAporte.value) || 0,
+      }),
+    });
+    if (res.ok) {
+      els.modalMeta.classList.add('hidden');
+      await loadPortfolio(activePortfolioId);
+    }
+  });
+
+  // Ideal % Modal
+  els.btnConfigIdeal.addEventListener('click', () => {
+    if (!lastPortfolioData) return;
+    els.idealInputsList.innerHTML = lastPortfolioData.classes.map((c) => `
+      <div class="input-field">
+        <label>${c.asset_class} (%)</label>
+        <div class="input-wrapper"><input type="number" step="1" min="0" max="100" data-ideal-cls="${c.asset_class}" value="${c.target_pct}" /></div>
+      </div>
+    `).join('');
+    els.modalIdeal.classList.remove('hidden');
+  });
+  els.btnCloseIdealModal.addEventListener('click', () => els.modalIdeal.classList.add('hidden'));
+  els.btnCancelIdealModal.addEventListener('click', () => els.modalIdeal.classList.add('hidden'));
+  els.formIdeal.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const targets = {};
+    els.idealInputsList.querySelectorAll('[data-ideal-cls]').forEach((inp) => {
+      targets[inp.dataset.idealCls] = parseFloat(inp.value) || 0;
+    });
+    const res = await fetch('/api/targets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ portfolio_id: activePortfolioId, targets }),
+    });
+    if (res.ok) {
+      els.modalIdeal.classList.add('hidden');
+      await loadPortfolio(activePortfolioId);
+    }
+  });
+})();

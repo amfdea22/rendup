@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prévia Início com Áreas Escuras • Hub FIIs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=22" />
+  <style>
+    /* Prévia: Áreas Escuras Alternadas no Início para equilibrar o Modo Claro */
+    .lp-content-full {
+      padding: 0;
+      max-width: 100%;
+    }
+    .lp-band {
+      width: 100%;
+      padding: 36px 24px;
+    }
+    .lp-band-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+    .lp-band-dark {
+      background: #0a0e17;
+      color: #f8fafc;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .lp-band-dark .lp-section {
+      margin-bottom: 0;
+    }
+    .lp-band-dark .lp-section-head h2,
+    .lp-band-dark h3 {
+      color: #ffffff;
+    }
+    .lp-band-dark .section-sub,
+    .lp-band-dark p {
+      color: #94a3b8;
+    }
+    .lp-band-dark .card {
+      background: #111622 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+    }
+    .lp-band-dark .table-scroll {
+      background: #111622 !important;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .lp-band-dark thead th {
+      background: #182030 !important;
+      color: #cbd5e1 !important;
+    }
+    .lp-band-dark tbody td {
+      color: #e2e8f0;
+      border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    .lp-band-dark tbody tr:hover td {
+      background: rgba(65, 105, 225, 0.12);
+    }
+    .lp-band-dark .btn-secondary {
+      background: #4169e1 !important;
+      color: #ffffff !important;
+    }
+    .lp-band-dark .lp-tool-link {
+      color: #facc15;
+    }
+    .lp-band-dark .lp-tool-card:hover {
+      border-color: #4169e1;
+    }
+    .preview-banner-note {
+      background: #4169e1;
+      color: #ffffff;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner-note">
+    PRÉVIA DE LAYOUT — Início com Áreas Escuras Inteligentes (Modo Claro ativo para demonstração)
+  </div>
+
+  <nav class="top-navbar">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">FII</div>
+        <div>
+          <span class="brand-name">Hub FIIs</span>
+          <span class="brand-sub">Renda Passiva &amp; Carteira B3</span>
+        </div>
+        <div class="main-nav-tabs" role="tablist" aria-label="Navegação principal">
+          <button type="button" class="main-nav-tab active" data-view="landing">Início</button>
+          <button type="button" class="main-nav-tab" data-view="explorar">Explorar FIIs</button>
+          <button type="button" class="main-nav-tab" data-view="simulador">Simulador</button>
+          <button type="button" class="main-nav-tab" data-view="carteira">Minha Carteira</button>
+          <button type="button" class="main-nav-tab" data-view="radar">Radar de Dividendos</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <span id="liveStatus" class="live-status ok">
+          <i class="live-dot"></i>
+          <span id="liveStatusText">Cotações B3 ao vivo</span>
+        </span>
+        <button id="btnPreviewTheme" class="btn-mini btn-theme" type="button" title="Alternar tema" aria-label="Alternar tema">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="viewLanding" class="landing-shell">
+    <!-- Hero (Sempre Escuro) -->
+    <section class="lp-hero">
+      <div class="lp-hero-inner">
+        <span class="badge-pill">Hub FIIs • Portal Completo de Fundos Imobiliários</span>
+        <h1 class="lp-hero-title">Encontre os melhores FIIs e construa sua renda passiva</h1>
+        <p class="lp-hero-sub">
+          Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira em SQLite e Radar de Dividendos inteligente em um só lugar.
+        </p>
+
+        <form id="lpSearchForm" class="lp-search-bar">
+          <input id="lpSearchInput" type="text" placeholder="Digite o ticker do FII (ex: GARE11, MXRF11, HGLG11)..." autocomplete="off" />
+          <button type="submit" class="btn-primary">Buscar e Simular</button>
+        </form>
+
+        <div class="lp-quick-actions">
+          <button type="button" class="lp-action-pill">Simulador de Renda Passiva</button>
+          <button type="button" class="lp-action-pill">Minha Carteira (SQLite)</button>
+          <button type="button" class="lp-action-pill">Radar de Dividendos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Faixa de Cotações (Sempre Escura) -->
+    <section class="lp-ticker-strip" aria-label="Cotações ao vivo da B3">
+      <div class="lp-ticker-track" id="lpTickerStrip">
+        <span class="lp-strip-loading">Carregando cotações ao vivo da B3...</span>
+      </div>
+    </section>
+
+    <div class="lp-content-full">
+      <!-- FAIXA CLARA 1: Rankings de FIIs -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Rankings de Fundos Imobiliários</h2>
+                <p class="section-sub">Clique em qualquer fundo para abrir no Simulador com cotação e dividendo ao vivo</p>
+              </div>
+              <button type="button" class="btn-primary btn-sm" data-go-view="simulador">Abrir Simulador completo</button>
+            </div>
+
+            <div class="lp-rankings-grid">
+              <article class="card lp-rank-card">
+                <div class="lp-rank-head">
+                  <h3>Maiores Dividend Yields</h3>
+                  <span class="kpi-tag emerald">DY 12M</span>
+                </div>
+                <div id="lpRankDy" class="lp-rank-list"></div>
+              </article>
+
+              <article class="card lp-rank-card">
+                <div class="lp-rank-head">
+                  <h3>FIIs Mais Populares</h3>
+                  <span class="kpi-tag gold-outline">Liquidez B3</span>
+                </div>
+                <div id="lpRankPop" class="lp-rank-list"></div>
+              </article>
+
+              <article class="card lp-rank-card">
+                <div class="lp-rank-head">
+                  <h3>Melhores Oportunidades</h3>
+                  <span class="kpi-tag neutral">DY Mensal</span>
+                </div>
+                <div id="lpRankOpp" class="lp-rank-list"></div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA ESCURA INTELIGENTE 1: Agenda de Dividendos B3 -->
+      <div class="lp-band lp-band-dark">
+        <div class="lp-band-inner">
+          <section class="lp-section">
+            <div class="lp-section-head">
+              <div>
+                <h2>Agenda de Dividendos B3</h2>
+                <p class="section-sub">Últimos proventos pagos e yield mensal calculado sobre a cotação atual</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" data-go-view="radar">Ver Calendário 12M no Radar</button>
+            </div>
+            <div class="card">
+              <div class="table-scroll" style="max-height:360px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fundo</th>
+                      <th>Nome</th>
+                      <th>Cotação Atual</th>
+                      <th>Último Dividendo</th>
+                      <th>DY Mensal</th>
+                      <th>DY (12M)</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lpAgendaBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA CLARA 2: Gerencie sua Carteira -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Gerencie sua Carteira de Investimentos</h2>
+                <p class="section-sub">Dados reais salvos no banco SQLite com acesso direto a todos os 8 módulos</p>
+              </div>
+              <button type="button" class="btn-primary btn-sm" data-go-view="carteira">Acessar Minha Carteira</button>
+            </div>
+
+            <div class="card lp-wallet-preview">
+              <div class="lp-wallet-kpis">
+                <div class="indicator-box">
+                  <span class="ind-label">Patrimônio Total</span>
+                  <strong class="ind-value" id="lpWalletPatrimonio">--</strong>
+                  <span class="ind-sub" id="lpWalletVar">Carteira Aposentadoria</span>
+                </div>
+                <div class="indicator-box">
+                  <span class="ind-label">Lucro Total</span>
+                  <strong class="ind-value val-emerald" id="lpWalletLucro">--</strong>
+                  <span class="ind-sub">Ganho de capital + proventos</span>
+                </div>
+                <div class="indicator-box">
+                  <span class="ind-label">Proventos (12M)</span>
+                  <strong class="ind-value val-emerald" id="lpWalletProv">--</strong>
+                  <span class="ind-sub">Recebidos na carteira</span>
+                </div>
+                <div class="indicator-box">
+                  <span class="ind-label">Rentabilidade</span>
+                  <strong class="ind-value" id="lpWalletRent">--</strong>
+                  <span class="ind-sub">Acumulada</span>
+                </div>
+              </div>
+
+              <div class="lp-wallet-modules">
+                <button type="button" class="lp-mod-btn"><strong>Resumo</strong><span>Visão geral e gráficos</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Posições</strong><span>Notas, % ideal e compras</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Proventos</strong><span>Matriz mensal e histórico</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Patrimônio</strong><span>Consolidação por classe</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Rentabilidade</strong><span>Carteira vs CDI</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Análise</strong><span>Saúde financeira (0–100)</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Lançamentos</strong><span>Compras, vendas e SQLite</span></button>
+                <button type="button" class="lp-mod-btn"><strong>Metas</strong><span>Objetivos e progresso</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA ESCURA INTELIGENTE 2: Todas as Ferramentas -->
+      <div class="lp-band lp-band-dark">
+        <div class="lp-band-inner">
+          <section class="lp-section">
+            <div class="lp-section-head">
+              <div>
+                <h2>Todas as Ferramentas do Hub FIIs</h2>
+                <p class="section-sub">Acesse qualquer módulo da plataforma com um clique</p>
+              </div>
+            </div>
+            <div class="lp-tools-grid">
+              <article class="card lp-tool-card">
+                <span class="kpi-tag emerald">Simulação</span>
+                <h3>Simulador de Renda Passiva</h3>
+                <p>Projeção mês a mês com cotas inteiras, caixa residual, horas de trabalho e destaques dourados.</p>
+                <span class="lp-tool-link">Abrir Simulador →</span>
+              </article>
+
+              <article class="card lp-tool-card">
+                <span class="kpi-tag gold-outline">SQLite</span>
+                <h3>Minha Carteira Completa</h3>
+                <p>8 módulos no padrão Investidor10 com banco de dados local, cotações da B3 e metas.</p>
+                <span class="lp-tool-link">Abrir Carteira →</span>
+              </article>
+
+              <article class="card lp-tool-card">
+                <span class="kpi-tag gold">Inteligência</span>
+                <h3>Radar de Dividendos</h3>
+                <p>Curva Bola de Neve, calendário sazonal de 12 meses e otimizador de novos aportes.</p>
+                <span class="lp-tool-link">Abrir Radar →</span>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <footer class="lp-footer">
+      <div class="lp-footer-bottom">
+        <span>© 2026 Hub FIIs. Todos os direitos reservados.</span>
+        <span>O FIIHub tem caráter estritamente informativo e educativo, utilizando apenas dados públicos (como B3 e CVM). O site não faz recomendações de compra de ativos e não se responsabiliza pelas decisões tomadas pelos investidores.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="landing.js?v=17"></script>
+  <script>
+    document.getElementById('btnPreviewTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prévia Hero com Imagem de Fundo — Hub FIIs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+  <style>
+    .preview-banner {
+      background: var(--royal);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .preview-banner a { color: #fde047; text-decoration: underline; }
+
+    .lp-hero-with-bg {
+      position: relative;
+      padding: 68px 24px 56px;
+      text-align: center;
+      background-image:
+        linear-gradient(180deg, rgba(10, 13, 20, 0.84) 0%, rgba(10, 13, 20, 0.74) 50%, rgba(10, 13, 20, 0.94) 100%),
+        url('/assets/hero-bg-2.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lp-hero-with-bg .lp-hero-title {
+      color: #ffffff;
+      background: none;
+      -webkit-text-fill-color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .lp-hero-with-bg .lp-hero-sub {
+      color: #dbeafe;
+    }
+
+    .lp-hero-with-bg .lp-search-bar {
+      background: rgba(17, 22, 34, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .lp-hero-with-bg .lp-search-bar input {
+      color: #f8fafc;
+    }
+
+    .lp-hero-with-bg .lp-search-bar input::placeholder {
+      color: #94a3b8;
+    }
+
+    .lp-hero-with-bg .lp-action-pill {
+      background: rgba(24, 32, 48, 0.88);
+      color: #f8fafc;
+    }
+
+    .lp-hero-with-bg .lp-action-pill:hover {
+      background: var(--royal);
+      color: #ffffff;
+    }
+
+    /* Barra superior sempre branca estática (mesmo no modo escuro) */
+    .top-navbar {
+      background: #ffffff !important;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
+      color: #0b1d45 !important;
+    }
+
+    .top-navbar .brand-name {
+      color: #0b1d45 !important;
+    }
+
+    .top-navbar .brand-sub {
+      color: #2f55e0 !important;
+    }
+
+    .top-navbar .main-nav-tabs {
+      background: #f3f5f9 !important;
+    }
+
+    .top-navbar .main-nav-tab {
+      color: #2e477a !important;
+    }
+
+    .top-navbar .main-nav-tab:hover {
+      background: #e8eefc !important;
+      color: #0b1d45 !important;
+    }
+
+    .top-navbar .main-nav-tab.active {
+      background: #2f55e0 !important;
+      color: #ffffff !important;
+    }
+
+    .top-navbar .live-status {
+      background: #e8eefc !important;
+      color: #0b1d45 !important;
+    }
+
+    .top-navbar .btn-theme,
+    .top-navbar .btn-theme:hover {
+      background: #e8eefc !important;
+    }
+
+    .top-navbar .icon-sun {
+      color: #d97706 !important;
+    }
+
+    .top-navbar .icon-moon {
+      color: #2f55e0 !important;
+    }
+
+    /* Faixa de cotações escura com efeito carrossel sem barra de rolagem */
+    .preview-ticker-strip {
+      background: #0a0e17;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+      padding: 11px 0;
+    }
+
+    .preview-ticker-marquee {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      width: max-content;
+      animation: tickerCarousel 32s linear infinite;
+    }
+
+    .preview-ticker-strip:hover .preview-ticker-marquee {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerCarousel {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .preview-strip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .preview-strip-item:hover {
+      background: rgba(65, 105, 225, 0.18);
+    }
+
+    .preview-strip-item .pos { color: #22c55e; }
+    .preview-strip-item .neg { color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>PRÉVIA HERO COM IMAGEM DE FUNDO (NÃO APLICADO NO SITE PRINCIPAL)</span>
+    <a href="/">Voltar ao site atual</a>
+  </div>
+
+  <nav class="top-navbar">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <div class="brand-logo">FII</div>
+        <div>
+          <span class="brand-name">Hub FIIs</span>
+          <span class="brand-sub">Renda Passiva &amp; Carteira B3</span>
+        </div>
+        <div class="main-nav-tabs">
+          <button type="button" class="main-nav-tab active">Início</button>
+          <button type="button" class="main-nav-tab">Simulador</button>
+          <button type="button" class="main-nav-tab">Minha Carteira</button>
+          <button type="button" class="main-nav-tab">Radar de Dividendos</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <span class="live-status ok"><i class="live-dot"></i> Ao vivo • GARE11: R$ 7,83</span>
+        <button class="btn-mini btn-theme" type="button" title="Alternar modo claro/escuro" onclick="togglePreviewTheme()">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="btn-primary btn-sm" type="button">Exportar CSV</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="lp-hero-with-bg">
+    <div class="lp-hero-inner">
+      <span class="badge-pill">Hub FIIs • Portal Completo de Fundos Imobiliários</span>
+      <h1 class="lp-hero-title">Encontre os melhores FIIs e construa sua renda passiva</h1>
+      <p class="lp-hero-sub">
+        Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira em SQLite e Radar de Dividendos inteligente em um só lugar.
+      </p>
+
+      <form class="lp-search-bar" onsubmit="event.preventDefault();">
+        <input type="text" placeholder="Digite o ticker do FII (ex: GARE11, MXRF11, HGLG11)..." autocomplete="off" />
+        <button type="submit" class="btn-primary">Buscar e Simular</button>
+      </form>
+
+      <div class="lp-quick-actions">
+        <button type="button" class="lp-action-pill">Simulador de Renda Passiva</button>
+        <button type="button" class="lp-action-pill">Minha Carteira (SQLite)</button>
+        <button type="button" class="lp-action-pill">Radar de Dividendos</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa de Cotações Escura com Efeito Carrossel (Sem Barra de Rolagem) -->
+  <section class="preview-ticker-strip" aria-label="Cotações ao vivo em carrossel">
+    <div id="previewMarquee" class="preview-ticker-marquee">
+      <button type="button" class="preview-strip-item"><span>GARE11</span><span>R$ 7,83</span><span class="pos">+1,06%</span></button>
+      <button type="button" class="preview-strip-item"><span>MXRF11</span><span>R$ 8,50</span><span class="neg">-1,12%</span></button>
+      <button type="button" class="preview-strip-item"><span>HGLG11</span><span>R$ 140,45</span><span class="pos">+0,42%</span></button>
+      <button type="button" class="preview-strip-item"><span>XPML11</span><span>R$ 86,50</span><span class="pos">+0,85%</span></button>
+      <button type="button" class="preview-strip-item"><span>BTLG11</span><span>R$ 95,90</span><span class="neg">-0,35%</span></button>
+      <button type="button" class="preview-strip-item"><span>KNRI11</span><span>R$ 146,50</span><span class="pos">+0,28%</span></button>
+      <button type="button" class="preview-strip-item"><span>VISC11</span><span>R$ 96,82</span><span class="neg">-0,64%</span></button>
+      <button type="button" class="preview-strip-item"><span>KNCR11</span><span>R$ 104,20</span><span class="pos">+0,51%</span></button>
+      <!-- Duplicado para loop contínuo -->
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>GARE11</span><span>R$ 7,83</span><span class="pos">+1,06%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>MXRF11</span><span>R$ 8,50</span><span class="neg">-1,12%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>HGLG11</span><span>R$ 140,45</span><span class="pos">+0,42%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>XPML11</span><span>R$ 86,50</span><span class="pos">+0,85%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>BTLG11</span><span>R$ 95,90</span><span class="neg">-0,35%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>KNRI11</span><span>R$ 146,50</span><span class="pos">+0,28%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>VISC11</span><span>R$ 96,82</span><span class="neg">-0,64%</span></button>
+      <button type="button" class="preview-strip-item" aria-hidden="true"><span>KNCR11</span><span>R$ 104,20</span><span class="pos">+0,51%</span></button>
+    </div>
+  </section>
+
+  <script>
+    function togglePreviewTheme() {
+      const html = document.documentElement;
+      const isLight = html.getAttribute('data-theme') === 'light';
+      html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

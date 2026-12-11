@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIIHub — Radar de Dividendos Inteligente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            mono: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            neon: '#4169e1',
+            emeraldGlow: '#22c55e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #0a0d14;
+      --bg-surface: #111622;
+      --bg-elevated: #182030;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --royal: #4169e1;
+      --royal-bright: #5c82f2;
+      --royal-soft: rgba(65, 105, 225, 0.16);
+      --yellow: #facc15;
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e8eefc;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --royal: #2f55e0;
+      --royal-bright: #2f55e0;
+      --royal-soft: rgba(65, 105, 225, 0.12);
+      --yellow: #c26a00;
+      --yellow-soft: rgba(245, 158, 11, 0.16);
+      --green: #15803d;
+      --green-soft: rgba(22, 163, 74, 0.14);
+      --text-primary: #0b1d45;
+      --text-secondary: #2e477a;
+    }
+
+    body {
+      background-color: var(--bg-base) !important;
+      color: var(--text-primary) !important;
+      font-family: 'Montserrat', sans-serif !important;
+    }
+
+    button { border: none !important; box-shadow: none !important; }
+
+    .glass-card {
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 12px !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+
+    .neon-glow, .emerald-glow, [class*="shadow-"] { box-shadow: none !important; }
+    [class*="backdrop-blur"] { backdrop-filter: none !important; }
+
+    [data-theme="light"] .text-white { color: #0b1d45 !important; }
+    [data-theme="light"] .text-slate-100,
+    [data-theme="light"] .text-slate-200,
+    [data-theme="light"] .text-slate-300 { color: #1e3a8a !important; }
+    [data-theme="light"] .text-slate-400,
+    [data-theme="light"] .text-slate-500 { color: #4b6599 !important; }
+    [data-theme="light"] .bg-slate-950,
+    [data-theme="light"] .bg-slate-950\/95,
+    [data-theme="light"] .bg-slate-950\/90,
+    [data-theme="light"] .bg-slate-950\/80,
+    [data-theme="light"] .bg-slate-900,
+    [data-theme="light"] .bg-slate-900\/90,
+    [data-theme="light"] .bg-slate-900\/85,
+    [data-theme="light"] .bg-slate-900\/80,
+    [data-theme="light"] .bg-slate-900\/70,
+    [data-theme="light"] .bg-slate-900\/60,
+    [data-theme="light"] .bg-slate-900\/50,
+    [data-theme="light"] .bg-slate-900\/40 { background-color: #ffffff !important; }
+    [data-theme="light"] .bg-slate-800,
+    [data-theme="light"] .bg-slate-800\/80,
+    [data-theme="light"] .bg-slate-800\/60 { background-color: #e8eefc !important; }
+    [data-theme="light"] .border-slate-800,
+    [data-theme="light"] .border-slate-800\/90,
+    [data-theme="light"] .border-slate-800\/80,
+    [data-theme="light"] .border-slate-700,
+    [data-theme="light"] .border-slate-700\/80 { border-color: rgba(15, 23, 42, 0.1) !important; }
+    [data-theme="light"] input,
+    [data-theme="light"] select { background-color: #f8fafc !important; color: #0b1d45 !important; border-color: rgba(15, 23, 42, 0.12) !important; }
+
+    /* Royal Blue + Yellow + Green overrides */
+    .text-cyan-400, .text-cyan-300, .text-cyan-200 { color: var(--royal-bright) !important; }
+    .bg-cyan-400, .bg-cyan-500\/20 { background-color: var(--royal) !important; color: #ffffff !important; }
+    .bg-cyan-500\/10, .bg-cyan-500\/15 { background-color: var(--royal-soft) !important; }
+    .border-cyan-400\/40, .border-cyan-500\/30, .border-cyan-500\/25 { border-color: rgba(65, 105, 225, 0.28) !important; }
+    .bg-gradient-to-r.from-cyan-400 { background-image: none !important; background-color: var(--royal) !important; color: #ffffff !important; }
+    .bg-gradient-to-r.from-cyan-400:hover { filter: brightness(1.08); }
+    .text-emerald-400, .text-emerald-300 { color: var(--green) !important; }
+    .bg-emerald-500\/10, .bg-emerald-500\/15 { background-color: var(--green-soft) !important; }
+    .border-emerald-500\/30 { border-color: rgba(34, 197, 94, 0.28) !important; }
+    .text-amber-300, .text-amber-400 { color: var(--yellow) !important; }
+
+    .radar-btn-royal,
+    .radar-btn-royal *,
+    .radar-btn-active,
+    .radar-btn-active *,
+    [data-theme="light"] .radar-btn-royal,
+    [data-theme="light"] .radar-btn-royal *,
+    [data-theme="light"] .radar-btn-active,
+    [data-theme="light"] .radar-btn-active *,
+    [data-theme="light"] .bg-cyan-400,
+    [data-theme="light"] .bg-cyan-400 * {
+      color: #ffffff !important;
+    }
+    .radar-btn-royal,
+    .radar-btn-active {
+      background-color: var(--royal) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .radar-btn-royal:hover,
+    .radar-btn-active:hover {
+      filter: brightness(1.08);
+    }
+    .radar-btn-idle {
+      background-color: transparent !important;
+      color: var(--text-secondary) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .radar-btn-idle:hover {
+      background-color: var(--royal-soft) !important;
+      color: var(--text-primary) !important;
+    }
+
+    * { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.24) transparent; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.24); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+    [data-theme="light"] * { scrollbar-color: rgba(15, 23, 42, 0.18) transparent; }
+    [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.18); }
+    [data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.34); }
+
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: var(--bg-elevated); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; margin-top: -5px;
+      background-color: var(--royal); height: 16px; width: 16px; border-radius: 50%;
+      border: 2px solid var(--bg-base); transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .animate-pulse-slow { animation: pulseSlow 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Adicionar Ativo -->
+  <div id="add-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-slate-700/80">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Adicionar FII à Carteira</h3>
+            <p class="text-xs text-slate-400">Selecione do catálogo B3 ou cadastre um ticker personalizado</p>
+          </div>
+        </div>
+        <button onclick="closeAddModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Catálogo B3 Disponível</label>
+        <div id="catalog-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="relative flex py-2 items-center mb-4">
+        <div class="flex-grow border-t border-slate-800"></div>
+        <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500">ou adicionar ticker manual</span>
+        <div class="flex-grow border-t border-slate-800"></div>
+      </div>
+
+      <form id="custom-fii-form" class="space-y-3" onsubmit="handleCustomAdd(event)">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Ticker</label>
+            <input type="text" id="new-ticker" placeholder="EX: KNRI11" maxlength="8" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase font-mono text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Segmento</label>
+            <select id="new-segment" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+              <option value="Logística">Logística</option>
+              <option value="Papel">Papel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Lajes Corp.">Lajes Corp.</option>
+              <option value="Híbrido">Híbrido</option>
+              <option value="Fiagro">Fiagro</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs text-slate-400 mb-1">Qtd. Cotas</label>
+            <input type="number" id="new-qty" value="25" min="1" step="1" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Cotação (R$)</label>
+            <input type="number" id="new-price" value="100.00" min="0.5" step="0.01" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Últ. Div. (R$)</label>
+            <input type="number" id="new-div" value="0.88" min="0.01" step="0.01" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">P/VP</label>
+            <input type="number" id="new-pvp" value="0.98" min="0.1" step="0.01" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition shadow-lg shadow-cyan-500/20">Adicionar à Carteira</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-cyan-500/10 text-cyan-400 border border-cyan-500/25">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse-slow"></span>
+                FIIHub Intelligence
+              </span>
+              <span class="text-xs text-slate-500 hidden sm:inline">• Motor Preditivo v2.4</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+              Radar de Dividendos Inteligente
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Planeje seus investimentos com nosso sistema inteligente de projeção de pagamento de dividendos e potencialize seus ganhos.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
+          <div class="inline-flex rounded-xl bg-slate-900 p-1" role="group">
+            <button id="btn-view-full" onclick="setViewMode('full')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-active">
+              Visão Completa
+            </button>
+            <button id="btn-view-focus" onclick="setViewMode('focus')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-idle">
+              Foco Projeção
+            </button>
+          </div>
+
+          <button onclick="importFromMyPortfolio()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition radar-btn-royal">
+            Importar da Minha Carteira
+          </button>
+
+          <button onclick="resetSimulation()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition radar-btn-royal">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Resetar Simulação
+          </button>
+
+          <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition radar-btn-royal">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- 4 KPIs -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-5 neon-glow relative overflow-hidden group">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Renda Passiva Atual</span>
+          <span id="kpi-yoc-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">YoC: 0,92% a.m.</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h2 id="kpi-current-income" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">R$ 0,00</h2>
+          <span class="text-xs text-slate-400">/mês</span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-slate-400">Patrimônio Atual:</span>
+          <span id="kpi-current-equity" class="font-mono font-semibold text-slate-200">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Próximo Ciclo Previsto</span>
+          <span id="kpi-datacom-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold whitespace-nowrap bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            Data em 4d
+          </span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h2 id="kpi-next-payment" class="text-2xl sm:text-3xl font-extrabold font-mono text-cyan-400 tracking-tight">R$ 0,00</h2>
+          <span class="text-xs text-slate-400">estimado</span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-slate-400">Próximo anúncio:</span>
+          <span id="kpi-next-ticker" class="font-mono font-semibold text-cyan-300">MXRF11 • Dia 14</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 emerald-glow relative overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Renda Projetada (<span id="kpi-horizon-label">10 anos</span>)</span>
+          <span id="kpi-growth-multiplier" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">+0%</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h2 id="kpi-projected-income" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">R$ 0,00</h2>
+          <span class="text-xs text-slate-400">/mês</span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+          <span class="text-slate-400">Patrimônio Estimado:</span>
+          <span id="kpi-projected-equity" class="font-mono font-semibold text-emerald-300">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Magic Number (Bola de Neve)</span>
+          <span id="kpi-magic-count" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">0 / 8 FIIs</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <h2 id="kpi-magic-percent" class="text-2xl sm:text-3xl font-extrabold font-mono text-white tracking-tight">0%</h2>
+          <span class="text-xs text-slate-400">da carteira</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80">
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="kpi-magic-bar" class="bg-gradient-to-r from-cyan-400 to-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="kpi-magic-hint" class="text-[11px] text-slate-400 mt-1.5 truncate">FIIs gerando ≥ 1 cota própria/mês</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <aside id="left-sidebar" class="lg:col-span-4 space-y-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">Parâmetros de Projeção</h3>
+            </div>
+            <span class="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20">Tempo Real</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="input-contribution" class="text-xs font-medium text-slate-300">Aporte Mensal Recorrente</label>
+                <div class="relative flex items-center">
+                  <span class="absolute left-2.5 text-xs font-mono text-slate-400">R$</span>
+                  <input type="number" id="input-contribution" value="1500" min="0" max="100000" step="100"
+                    class="w-28 bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-2 py-1 text-right text-xs font-mono font-bold text-cyan-400 focus:outline-none focus:border-cyan-400" />
+                </div>
+              </div>
+              <input type="range" id="range-contribution" min="0" max="15000" step="100" value="1500" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+                <span>R$ 0</span><span>R$ 7.500</span><span>R$ 15.000</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="range-years" class="text-xs font-medium text-slate-300">Horizonte de Projeção</label>
+                <span id="label-years" class="text-xs font-mono font-bold text-white bg-slate-800 px-2.5 py-0.5 rounded-md border border-slate-700">10 anos (120 meses)</span>
+              </div>
+              <input type="range" id="range-years" min="1" max="20" step="1" value="10" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+                <span>1 ano</span><span>10 anos</span><span>20 anos</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white">Reinvestir Dividendos</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.2 bg-emerald-500/15 text-emerald-400 rounded border border-emerald-500/25">Bola de Neve</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Recompra automática de cotas com os proventos recebidos</p>
+              </div>
+              <button type="button" id="toggle-reinvest" role="switch" aria-checked="true" onclick="toggleReinvest()"
+                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none bg-emerald-500">
+                <span id="toggle-reinvest-dot" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-slate-950 shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-2">Cenário de Dividend Yield (Estresse)</label>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button type="button" onclick="setScenario('conservative')" id="scen-conservative" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition radar-btn-idle">
+                  Conservador<br><span class="text-[10px] font-mono opacity-80">-10% DY</span>
+                </button>
+                <button type="button" onclick="setScenario('base')" id="scen-base" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition radar-btn-active">
+                  Mediana Base<br><span class="text-[10px] font-mono opacity-80">100% DY</span>
+                </button>
+                <button type="button" onclick="setScenario('optimistic')" id="scen-optimistic" class="py-1.5 px-2 rounded-lg text-xs font-semibold transition radar-btn-idle">
+                  Otimista<br><span class="text-[10px] font-mono opacity-80">+10% DY</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">Carteira de FIIs (<span id="portfolio-count">8</span>)</h3>
+              <p class="text-[11px] text-slate-400">Edite cotas ou adicione novos ativos B3</p>
+            </div>
+            <button onclick="openAddModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              Adicionar FII
+            </button>
+          </div>
+          <div id="portfolio-list" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
+      </aside>
+
+      <section id="right-main" class="lg:col-span-8 space-y-6">
+        <div class="glass-card rounded-2xl p-2 flex flex-wrap gap-1.5">
+          <button onclick="switchTab('snowball')" id="tab-btn-snowball" class="flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition radar-btn-active">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            Projeção Bola de Neve
+          </button>
+          <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition radar-btn-idle">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Calendário 12 Meses
+          </button>
+          <button onclick="switchTab('optimizer')" id="tab-btn-optimizer" class="flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition radar-btn-idle">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            Otimizador de Aportes
+          </button>
+        </div>
+
+        <div id="tab-panel-snowball" class="space-y-6">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white">Curva de Evolução: Efeito Bola de Neve</h3>
+                <p class="text-xs text-slate-400">Comparativo entre reinvestimento integral dos dividendos vs. retirada mensal de proventos</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-900 p-1 self-start">
+                <button id="chart-metric-income" onclick="setChartMetric('income')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-active">Renda Mensal (R$)</button>
+                <button id="chart-metric-equity" onclick="setChartMetric('equity')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-idle">Patrimônio (R$)</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-5 mb-4 text-xs">
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-400"></span><span class="text-slate-200 font-medium">Com Reinvestimento (Bola de Neve)</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-cyan-400"></span><span class="text-slate-300">Sem Reinvestimento (Apenas Aportes)</span></div>
+              <div class="ml-auto text-[11px] font-mono text-slate-400" id="snowball-diff-badge">Ganho extra do reinvestimento: <strong class="text-emerald-400">+R$ 0,00/mês</strong></div>
+            </div>
+
+            <div class="relative w-full h-[300px] sm:h-[340px] bg-slate-900/60 rounded-xl border border-slate-800/80 p-3 select-none" id="chart-wrapper">
+              <svg id="snowball-svg" class="w-full h-full overflow-visible"></svg>
+              <div id="chart-tooltip" class="hidden pointer-events-none absolute z-20 bg-slate-950/95 border border-slate-700 rounded-xl p-3 shadow-2xl text-xs min-w-[200px] backdrop-blur-md"></div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-white uppercase tracking-wider">Cronograma Anual Consolidado</h4>
+                <p class="text-xs text-slate-400">Evolução ano a ano considerando o cenário selecionado</p>
+              </div>
+              <span id="table-scenario-tag" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-cyan-400">Cenário: Mediana Base • Reinvestimento Ativo</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 bg-slate-900/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-4">Ano</th>
+                    <th class="py-3 px-4 text-right">Total Investido</th>
+                    <th class="py-3 px-4 text-right">Dividendos Acum.</th>
+                    <th class="py-3 px-4 text-right">Patrimônio Est.</th>
+                    <th class="py-3 px-4 text-right">Renda Mensal</th>
+                    <th class="py-3 px-4 text-right">YoC Anualizado</th>
+                  </tr>
+                </thead>
+                <tbody id="annual-table-body" class="divide-y divide-slate-800/60 text-xs font-mono"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-panel-calendar" class="hidden space-y-6">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-bold text-white">Calendário Inteligente de Proventos (12 Meses)</h3>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">Sazonalidade Ativa</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Previsão mensal por ativo com destaque para fechamentos semestrais (Junho e Dezembro) e alertas de Data Com</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs bg-slate-900/90 px-3.5 py-2 rounded-xl border border-slate-800">
+                <div><span class="text-slate-400 block text-[10px] uppercase">Total Previsto 12m</span><span id="cal-total-12m" class="font-mono font-bold text-emerald-400 text-sm">R$ 0,00</span></div>
+                <div class="h-7 w-px bg-slate-800"></div>
+                <div><span class="text-slate-400 block text-[10px] uppercase">Média Mensal</span><span id="cal-avg-12m" class="font-mono font-bold text-cyan-400 text-sm">R$ 0,00</span></div>
+              </div>
+            </div>
+
+            <div id="datacom-alerts" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left border-collapse">
+                <thead><tr id="calendar-thead-row" class="bg-slate-900/90 border-b border-slate-800 text-[11px] font-semibold uppercase text-slate-400"></tr></thead>
+                <tbody id="calendar-tbody" class="divide-y divide-slate-800/60 text-xs font-mono"></tbody>
+                <tfoot><tr id="calendar-tfoot-row" class="bg-slate-900 border-t-2 border-slate-700 text-xs font-mono font-bold text-emerald-400"></tr></tfoot>
+              </table>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/30 border border-amber-400"></span> Mês de Sazonalidade Semestral (+18% est. em Tijolo/Shopping)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500/20 border border-cyan-400"></span> Data Com nos próximos 7 dias</span>
+              </div>
+              <span>Valores consideram posição atual sem novos aportes</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-panel-optimizer" class="hidden space-y-6">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-bold text-white">Otimizador Inteligente: "Onde Alocar Hoje?"</h3>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">IA Quantitativa</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Distribuição sugerida para o seu aporte mensal de <strong id="opt-budget-label" class="text-cyan-400 font-mono">R$ 1.500,00</strong> com base no objetivo escolhido</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+              <button onclick="setOptimizerMode('income')" id="opt-mode-income" class="text-left p-4 rounded-xl border transition bg-cyan-500/15 border-cyan-400/60 shadow-lg shadow-cyan-500/10">
+                <div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">1. Maximizar Renda</span><span class="w-2 h-2 rounded-full bg-cyan-400"></span></div>
+                <p class="text-xs text-slate-300 leading-relaxed">Prioriza FIIs com maior DY recorrente e desconto patrimonial (P/VP ≤ 1,05).</p>
+              </button>
+              <button onclick="setOptimizerMode('magic')" id="opt-mode-magic" class="text-left p-4 rounded-xl border transition bg-slate-900/70 border-slate-800 hover:border-slate-700">
+                <div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold text-slate-200 uppercase tracking-wider">2. Acelerar Magic Number</span><span class="w-2 h-2 rounded-full bg-slate-600"></span></div>
+                <p class="text-xs text-slate-400 leading-relaxed">Foca nos ativos mais próximos de gerar dividendos suficientes para +1 cota/mês.</p>
+              </button>
+              <button onclick="setOptimizerMode('balance')" id="opt-mode-balance" class="text-left p-4 rounded-xl border transition bg-slate-900/70 border-slate-800 hover:border-slate-700">
+                <div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold text-slate-200 uppercase tracking-wider">3. Rebalancear Carteira</span><span class="w-2 h-2 rounded-full bg-slate-600"></span></div>
+                <p class="text-xs text-slate-400 leading-relaxed">Equilibra a exposição entre fundos de Tijolo (55%) e Papel (45%) automaticamente.</p>
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 mb-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                <span class="font-semibold text-slate-300">Alocação Atual por Classe de Ativo:</span>
+                <div class="flex items-center gap-4 font-mono">
+                  <span class="text-cyan-400" id="seg-tijolo-label">Tijolo: 0%</span>
+                  <span class="text-emerald-400" id="seg-papel-label">Papel: 0%</span>
+                </div>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
+                <div id="seg-tijolo-bar" class="bg-cyan-400 h-full transition-all duration-500" style="width: 50%"></div>
+                <div id="seg-papel-bar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div id="optimizer-results" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <footer class="rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4 flex items-start gap-3">
+          <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div class="text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-300">Nota Metodológica FIIHub:</strong> As projeções exibidas pelo <em>Radar de Dividendos Inteligente</em> são simulações financeiras baseadas na mediana histórica de proventos dos últimos 12 meses, cotações referenciais da B3 e premissas definidas pelo usuário. Rentabilidade passada não representa garantia de retorno futuro, e distribuições de FIIs podem variar conforme resultados operacionais, vacância e indexadores (IPCA/CDI).
+          </div>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_PORTFOLIO = [
+      { ticker: 'MXRF11', name: 'Maxi Renda FII', segment: 'Papel', macroType: 'Papel', price: 10.18, lastDiv: 0.10, medianDy12m: 0.0098, pvp: 1.02, dataComDay: 14, payDay: 21, qty: 320 },
+      { ticker: 'HGLG11', name: 'CSHG Logística', segment: 'Logística', macroType: 'Tijolo', price: 158.40, lastDiv: 1.10, medianDy12m: 0.0071, pvp: 0.99, dataComDay: 14, payDay: 21, qty: 28 },
+      { ticker: 'XPML11', name: 'XP Malls FII', segment: 'Shopping', macroType: 'Tijolo', price: 112.90, lastDiv: 0.92, medianDy12m: 0.0081, pvp: 0.97, dataComDay: 18, payDay: 25, qty: 35 },
+      { ticker: 'KNCR11', name: 'Kinea Rendimentos Imob.', segment: 'Papel', macroType: 'Papel', price: 104.50, lastDiv: 1.05, medianDy12m: 0.0101, pvp: 1.03, dataComDay: 13, payDay: 20, qty: 40 },
+      { ticker: 'BTLG11', name: 'BTG Pactual Logística', segment: 'Logística', macroType: 'Tijolo', price: 101.20, lastDiv: 0.78, medianDy12m: 0.0077, pvp: 0.98, dataComDay: 15, payDay: 25, qty: 30 },
+      { ticker: 'VISC11', name: 'Vinci Shopping Centers', segment: 'Shopping', macroType: 'Tijolo', price: 114.60, lastDiv: 0.85, medianDy12m: 0.0075, pvp: 0.94, dataComDay: 14, payDay: 21, qty: 22 },
+      { ticker: 'XPLG11', name: 'XP Log FII', segment: 'Logística', macroType: 'Tijolo', price: 103.80, lastDiv: 0.78, medianDy12m: 0.0075, pvp: 0.93, dataComDay: 14, payDay: 21, qty: 25 },
+      { ticker: 'CPTS11', name: 'Capitânia Securities II', segment: 'Papel', macroType: 'Papel', price: 8.35, lastDiv: 0.082, medianDy12m: 0.0097, pvp: 0.92, dataComDay: 12, payDay: 19, qty: 350 }
+    ];
+
+    const EXTRA_CATALOG = [
+      { ticker: 'KNRI11', name: 'Kinea Renda Imob.', segment: 'Híbrido', macroType: 'Tijolo', price: 156.20, lastDiv: 1.00, medianDy12m: 0.0065, pvp: 0.96, dataComDay: 14, payDay: 21, qty: 15 },
+      { ticker: 'IRDM11', name: 'Iridium Recebíveis', segment: 'Papel', macroType: 'Papel', price: 74.90, lastDiv: 0.76, medianDy12m: 0.0101, pvp: 0.88, dataComDay: 10, payDay: 17, qty: 30 },
+      { ticker: 'TRXF11', name: 'TRX Real Estate', segment: 'Híbrido', macroType: 'Tijolo', price: 108.50, lastDiv: 0.93, medianDy12m: 0.0086, pvp: 1.01, dataComDay: 14, payDay: 21, qty: 20 },
+      { ticker: 'HGRU11', name: 'CSHG Renda Urbana', segment: 'Híbrido', macroType: 'Tijolo', price: 129.80, lastDiv: 0.90, medianDy12m: 0.0070, pvp: 0.98, dataComDay: 14, payDay: 21, qty: 20 },
+      { ticker: 'RECR11', name: 'REC Recebíveis Imob.', segment: 'Papel', macroType: 'Papel', price: 86.40, lastDiv: 0.88, medianDy12m: 0.0102, pvp: 0.91, dataComDay: 10, payDay: 17, qty: 25 },
+      { ticker: 'MALL11', name: 'Genial Malls', segment: 'Shopping', macroType: 'Tijolo', price: 115.30, lastDiv: 0.86, medianDy12m: 0.0075, pvp: 0.95, dataComDay: 14, payDay: 21, qty: 20 }
+    ];
+
+    let state = {
+      portfolio: JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO)),
+      monthlyContribution: 1500,
+      years: 10,
+      reinvest: true,
+      scenario: 'base',
+      activeTab: 'snowball',
+      chartMetric: 'income',
+      optimizerMode: 'income',
+      viewMode: 'full',
+      lastSimulation: null
+    };
+
+    const fmtBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const fmtPct = (val) => (val * 100).toFixed(2).replace('.', ',') + '%';
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'border-emerald-500/50 bg-slate-900/95 text-emerald-300',
+        info: 'border-cyan-500/50 bg-slate-900/95 text-cyan-300',
+        warn: 'border-amber-500/50 bg-slate-900/95 text-amber-300'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : type === 'warn' ? 'bg-amber-400' : 'bg-cyan-400'}"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    async function importFromMyPortfolio() {
+      try {
+        const res = await fetch('/api/portfolio?id=1');
+        if (!res.ok) throw new Error('Erro ao consultar carteira');
+        const data = await res.json();
+        const fiiClass = (data.classes || []).find(c => c.asset_class === 'FIIs');
+        if (!fiiClass || !fiiClass.items.length) {
+          showToast('Nenhum FII encontrado na sua carteira.', 'warn');
+          return;
+        }
+        const imported = [];
+        for (const item of fiiClass.items) {
+          let lastDiv = 0.08;
+          try {
+            const q = await fetch(`/api/fii?ticker=${encodeURIComponent(item.ticker)}`);
+            if (q.ok) {
+              const qd = await q.json();
+              if (qd.lastDividend) lastDiv = qd.lastDividend;
+            }
+          } catch (_) {}
+          imported.push({
+            ticker: item.ticker,
+            name: item.shortName || item.ticker,
+            segment: 'FII B3',
+            macroType: 'Tijolo',
+            price: item.current_price || 10,
+            lastDiv,
+            medianDy12m: item.current_price > 0 ? lastDiv / item.current_price : 0.008,
+            pvp: 1.0,
+            dataComDay: 14,
+            payDay: 21,
+            qty: Math.max(1, Math.round(item.quantity))
+          });
+        }
+        state.portfolio = imported;
+        refreshAll();
+        showToast(`${imported.length} FIIs importados da Minha Carteira com cotações ao vivo!`, 'success');
+      } catch (err) {
+        showToast('Não foi possível importar da carteira.', 'warn');
+      }
+    }
+
+    function getScenarioMultiplier() {
+      if (state.scenario === 'conservative') return 0.90;
+      if (state.scenario === 'optimistic') return 1.10;
+      return 1.00;
+    }
+
+    function getScenarioLabel() {
+      if (state.scenario === 'conservative') return 'Conservador (-10% DY)';
+      if (state.scenario === 'optimistic') return 'Otimista (+10% DY)';
+      return 'Mediana Base';
+    }
+
+    function runProjectionEngine() {
+      const mult = getScenarioMultiplier();
+      const totalMonths = state.years * 12;
+      let initialEquity = 0, initialMonthlyDiv = 0, magicCount = 0;
+
+      state.portfolio.forEach(fii => {
+        const equity = fii.price * fii.qty;
+        const effectiveDivPerShare = fii.lastDiv * mult;
+        const monthlyDiv = effectiveDivPerShare * fii.qty;
+        initialEquity += equity;
+        initialMonthlyDiv += monthlyDiv;
+        if (monthlyDiv >= fii.price && fii.qty > 0) magicCount++;
+      });
+
+      const weightedMonthlyYield = initialEquity > 0 ? (initialMonthlyDiv / initialEquity) : 0.0085;
+      const monthlyCapitalAppreciation = 0.0022;
+      let equityWithReinvest = initialEquity, equityNoReinvest = initialEquity, totalInvested = initialEquity;
+      let accumDividendsWith = 0, accumDividendsNo = 0;
+      const monthlySeries = [], annualRows = [];
+
+      monthlySeries.push({ month: 0, year: 0, equityWith: initialEquity, equityNo: initialEquity, incomeWith: initialMonthlyDiv, incomeNo: initialMonthlyDiv, invested: initialEquity });
+
+      for (let m = 1; m <= totalMonths; m++) {
+        const divWith = equityWithReinvest * weightedMonthlyYield;
+        const divNo = equityNoReinvest * weightedMonthlyYield;
+        accumDividendsWith += divWith;
+        accumDividendsNo += divNo;
+        totalInvested += state.monthlyContribution;
+        equityWithReinvest = equityWithReinvest * (1 + monthlyCapitalAppreciation) + state.monthlyContribution + divWith;
+        equityNoReinvest = equityNoReinvest * (1 + monthlyCapitalAppreciation) + state.monthlyContribution;
+
+        const currentIncomeWith = equityWithReinvest * weightedMonthlyYield;
+        const currentIncomeNo = equityNoReinvest * weightedMonthlyYield;
+
+        monthlySeries.push({ month: m, year: Math.ceil(m / 12), equityWith: equityWithReinvest, equityNo: equityNoReinvest, incomeWith: currentIncomeWith, incomeNo: currentIncomeNo, invested: totalInvested });
+
+        if (m % 12 === 0) {
+          const yr = m / 12;
+          const activeEquity = state.reinvest ? equityWithReinvest : equityNoReinvest;
+          const activeIncome = state.reinvest ? currentIncomeWith : currentIncomeNo;
+          const activeAccumDiv = state.reinvest ? accumDividendsWith : accumDividendsNo;
+          const yocAnnual = totalInvested > 0 ? ((activeIncome * 12) / totalInvested) : 0;
+          annualRows.push({ year: yr, invested: totalInvested, accumDividends: activeAccumDiv, equity: activeEquity, monthlyIncome: activeIncome, yocAnnual });
+        }
+      }
+
+      const finalPoint = monthlySeries[monthlySeries.length - 1];
+      state.lastSimulation = {
+        initialEquity, initialMonthlyDiv, weightedMonthlyYield, magicCount,
+        totalFiis: state.portfolio.length, monthlySeries, annualRows,
+        finalActiveIncome: state.reinvest ? finalPoint.incomeWith : finalPoint.incomeNo,
+        finalActiveEquity: state.reinvest ? finalPoint.equityWith : finalPoint.equityNo,
+        finalIncomeWith: finalPoint.incomeWith, finalIncomeNo: finalPoint.incomeNo
+      };
+      return state.lastSimulation;
+    }
+
+    function renderKPIs(sim) {
+      document.getElementById('kpi-current-income').textContent = fmtBRL(sim.initialMonthlyDiv);
+      document.getElementById('kpi-current-equity').textContent = fmtBRL(sim.initialEquity);
+      document.getElementById('kpi-yoc-badge').textContent = `YoC: ${fmtPct(sim.weightedMonthlyYield)} a.m.`;
+
+      const currentDay = new Date().getDate();
+      let closestFii = state.portfolio[0] || { ticker: 'MXRF11', dataComDay: 14 };
+      let minDays = 31;
+      state.portfolio.forEach(fii => {
+        if (fii.qty <= 0) return;
+        let diff = fii.dataComDay - currentDay;
+        if (diff < 0) diff += 30;
+        if (diff < minDays) { minDays = diff; closestFii = fii; }
+      });
+
+      document.getElementById('kpi-next-payment').textContent = fmtBRL(sim.initialMonthlyDiv);
+      document.getElementById('kpi-datacom-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>${minDays === 0 ? 'Data HOJE' : `Data em ${minDays}d`}`;
+      document.getElementById('kpi-next-ticker').textContent = `${closestFii.ticker} • Dia ${closestFii.dataComDay}`;
+
+      document.getElementById('kpi-horizon-label').textContent = `${state.years} ${state.years === 1 ? 'ano' : 'anos'}`;
+      document.getElementById('kpi-projected-income').textContent = fmtBRL(sim.finalActiveIncome);
+      document.getElementById('kpi-projected-equity').textContent = fmtBRL(sim.finalActiveEquity);
+      const growthPct = sim.initialMonthlyDiv > 0 ? ((sim.finalActiveIncome - sim.initialMonthlyDiv) / sim.initialMonthlyDiv) * 100 : 0;
+      document.getElementById('kpi-growth-multiplier').textContent = `+${growthPct.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`;
+
+      const totalActive = state.portfolio.filter(f => f.qty > 0).length;
+      const magicPct = totalActive > 0 ? Math.round((sim.magicCount / totalActive) * 100) : 0;
+      document.getElementById('kpi-magic-count').textContent = `${sim.magicCount} / ${totalActive} FIIs`;
+      document.getElementById('kpi-magic-percent').textContent = `${magicPct}%`;
+      document.getElementById('kpi-magic-bar').style.width = `${magicPct}%`;
+
+      let closestMagic = null, bestRatio = -1;
+      state.portfolio.forEach(f => {
+        if (f.qty <= 0) return;
+        const needed = Math.ceil(f.price / (f.lastDiv * getScenarioMultiplier()));
+        const ratio = f.qty / needed;
+        if (ratio < 1 && ratio > bestRatio) { bestRatio = ratio; closestMagic = { ticker: f.ticker, missing: needed - f.qty }; }
+      });
+      document.getElementById('kpi-magic-hint').textContent = closestMagic ? `Mais próximo: ${closestMagic.ticker} (faltam ${closestMagic.missing} cotas)` : 'Todos os ativos atingiram o Magic Number!';
+    }
+
+    function renderPortfolioList() {
+      const container = document.getElementById('portfolio-list');
+      document.getElementById('portfolio-count').textContent = state.portfolio.length;
+      const mult = getScenarioMultiplier();
+      if (!state.portfolio.length) {
+        container.innerHTML = `<div class="text-center py-8 px-4 rounded-xl border border-dashed border-slate-800"><p class="text-xs text-slate-400 mb-2">Sua carteira está vazia.</p><button onclick="openAddModal()" class="text-xs font-bold text-cyan-400 hover:underline">+ Adicionar primeiro FII</button></div>`;
+        return;
+      }
+      container.innerHTML = state.portfolio.map((fii, idx) => {
+        const monthlyDiv = fii.lastDiv * mult * fii.qty;
+        const magicTarget = Math.max(1, Math.ceil(fii.price / (fii.lastDiv * mult)));
+        const magicProgress = Math.min(100, Math.round((fii.qty / magicTarget) * 100));
+        const isMagic = fii.qty >= magicTarget;
+        const segmentBadgeColor = fii.macroType === 'Papel' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25' : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/25';
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-900/85 border border-slate-800 hover:border-slate-700 transition group">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-sm text-white">${fii.ticker}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${segmentBadgeColor}">${fii.segment}</span>
+                  ${isMagic ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">+1 cota/mês</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap gap-x-2">
+                  <span>Cotação: <strong class="text-slate-300 font-mono">${fmtBRL(fii.price)}</strong></span><span>•</span>
+                  <span>P/VP: <strong class="font-mono ${fii.pvp <= 1.0 ? 'text-emerald-400' : 'text-slate-300'}">${fii.pvp.toFixed(2).replace('.', ',')}</strong></span>
+                </div>
+              </div>
+              <button onclick="removeFii(${idx})" title="Remover ativo" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">Cotas:</span>
+                <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-700">
+                  <button onclick="updateQty(${idx}, -5)" class="px-2 py-1 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 rounded-l-lg transition">-5</button>
+                  <input type="number" min="0" step="1" value="${fii.qty}" onchange="setQtyDirect(${idx}, this.value)" class="w-14 bg-transparent text-center text-xs font-mono font-bold text-white focus:outline-none" />
+                  <button onclick="updateQty(${idx}, 5)" class="px-2 py-1 text-xs font-bold text-cyan-400 hover:text-cyan-300 hover:bg-slate-800 rounded-r-lg transition">+5</button>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="block text-[10px] text-slate-400">Provento Est./mês</span>
+                <span class="font-mono font-bold text-xs text-emerald-400">${fmtBRL(monthlyDiv)}</span>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex justify-between text-[10px] text-slate-500 mb-0.5"><span>Magic Number (${fii.qty}/${magicTarget} cotas)</span><span class="font-mono">${magicProgress}%</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full ${isMagic ? 'bg-amber-400' : 'bg-cyan-500/80'}" style="width: ${magicProgress}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSnowballTab(sim) {
+      const extraIncome = sim.finalIncomeWith - sim.finalIncomeNo;
+      document.getElementById('snowball-diff-badge').innerHTML = `Ganho extra do reinvestimento: <strong class="text-emerald-400">+${fmtBRL(extraIncome)}/mês</strong>`;
+      document.getElementById('table-scenario-tag').textContent = `Cenário: ${getScenarioLabel()} • ${state.reinvest ? 'Reinvestimento Ativo' : 'Sem Reinvestimento'}`;
+      renderSnowballChart(sim);
+      document.getElementById('annual-table-body').innerHTML = sim.annualRows.map(row => `
+        <tr class="hover:bg-slate-900/60 transition">
+          <td class="py-3 px-4 font-bold text-white">Ano ${row.year}</td>
+          <td class="py-3 px-4 text-right text-slate-300">${fmtBRL(row.invested)}</td>
+          <td class="py-3 px-4 text-right text-cyan-400">${fmtBRL(row.accumDividends)}</td>
+          <td class="py-3 px-4 text-right font-semibold text-white">${fmtBRL(row.equity)}</td>
+          <td class="py-3 px-4 text-right font-bold text-emerald-400">${fmtBRL(row.monthlyIncome)}/mês</td>
+          <td class="py-3 px-4 text-right text-slate-300">${fmtPct(row.yocAnnual)} a.a.</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSnowballChart(sim) {
+      const svg = document.getElementById('snowball-svg');
+      const wrapper = document.getElementById('chart-wrapper');
+      const tooltip = document.getElementById('chart-tooltip');
+      const width = wrapper.clientWidth - 24, height = wrapper.clientHeight - 24;
+      if (width < 120 || height < 80) return;
+      const pad = { top: 20, right: 20, bottom: 32, left: 68 };
+      const plotW = Math.max(10, width - pad.left - pad.right), plotH = Math.max(10, height - pad.top - pad.bottom);
+      const series = sim.monthlySeries, isIncome = state.chartMetric === 'income';
+      const valsWith = series.map(d => isIncome ? d.incomeWith : d.equityWith);
+      const valsNo = series.map(d => isIncome ? d.incomeNo : d.equityNo);
+      const maxVal = Math.max(...valsWith, ...valsNo, 100) * 1.08;
+      const getX = (idx) => pad.left + (idx / Math.max(1, series.length - 1)) * plotW;
+      const getY = (val) => pad.top + plotH - (val / maxVal) * plotH;
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const gridColor = isLight ? 'rgba(15, 23, 42, 0.1)' : '#1e293b';
+      const axisColor = isLight ? '#4b6599' : '#64748b';
+      const greenLine = isLight ? '#15803d' : '#22c55e';
+      const royalLine = isLight ? '#2f55e0' : '#4169e1';
+      const dotStroke = isLight ? '#ffffff' : '#0a0d14';
+
+      let gridHTML = '', xAxisHTML = '';
+      for (let i = 0; i <= 5; i++) {
+        const val = (maxVal / 5) * i, y = getY(val);
+        const label = val >= 1e6 ? `R$ ${(val / 1e6).toFixed(1)}M` : val >= 1000 ? `R$ ${(val / 1000).toFixed(0)}k` : `R$ ${val.toFixed(0)}`;
+        gridHTML += `<line x1="${pad.left}" y1="${y}" x2="${pad.left + plotW}" y2="${y}" stroke="${gridColor}" stroke-dasharray="3 3" stroke-width="1" /><text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="${axisColor}" font-size="10" font-family="Montserrat, sans-serif">${label}</text>`;
+      }
+      const stepMonths = Math.max(12, Math.floor(state.years / 5) * 12);
+      for (let m = 0; m < series.length; m += stepMonths) {
+        xAxisHTML += `<text x="${getX(m)}" y="${pad.top + plotH + 20}" text-anchor="middle" fill="${axisColor}" font-size="10" font-family="Montserrat, sans-serif">${m === 0 ? 'Hoje' : `Ano ${m / 12}`}</text>`;
+      }
+      const pathWith = series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(valsWith[i]).toFixed(1)}`).join(' ');
+      const areaWith = `${pathWith} L ${getX(series.length - 1).toFixed(1)} ${pad.top + plotH} L ${getX(0).toFixed(1)} ${pad.top + plotH} Z`;
+      const pathNo = series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(valsNo[i]).toFixed(1)}`).join(' ');
+
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.innerHTML = `
+        <defs><linearGradient id="gradEmerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${greenLine}" stop-opacity="0.32" /><stop offset="100%" stop-color="${greenLine}" stop-opacity="0.0" /></linearGradient></defs>
+        ${gridHTML}${xAxisHTML}
+        <path d="${areaWith}" fill="url(#gradEmerald)" />
+        <path d="${pathNo}" fill="none" stroke="${royalLine}" stroke-width="2.2" stroke-dasharray="5 4" />
+        <path d="${pathWith}" fill="none" stroke="${greenLine}" stroke-width="3" />
+        <line id="hover-line" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="${axisColor}" stroke-width="1" stroke-dasharray="2 2" visibility="hidden" />
+        <circle id="hover-dot-with" r="5" fill="${greenLine}" stroke="${dotStroke}" stroke-width="2" visibility="hidden" />
+        <circle id="hover-dot-no" r="4.5" fill="${royalLine}" stroke="${dotStroke}" stroke-width="2" visibility="hidden" />
+        <rect id="chart-overlay" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+      `;
+
+      const overlay = document.getElementById('chart-overlay');
+      const hoverLine = document.getElementById('hover-line'), dotWith = document.getElementById('hover-dot-with'), dotNo = document.getElementById('hover-dot-no');
+      const handleMove = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - pad.left) / plotW));
+        const idx = Math.round(ratio * (series.length - 1));
+        const pt = series[idx];
+        if (!pt) return;
+        const cx = getX(idx);
+        hoverLine.setAttribute('x1', cx); hoverLine.setAttribute('x2', cx); hoverLine.setAttribute('visibility', 'visible');
+        dotWith.setAttribute('cx', cx); dotWith.setAttribute('cy', getY(valsWith[idx])); dotWith.setAttribute('visibility', 'visible');
+        dotNo.setAttribute('cx', cx); dotNo.setAttribute('cy', getY(valsNo[idx])); dotNo.setAttribute('visibility', 'visible');
+        tooltip.innerHTML = `<div class="font-bold text-white border-b border-slate-800 pb-1.5 mb-2">${pt.month === 0 ? 'Posição Inicial' : `Mês ${pt.month} (Ano ${(pt.month / 12).toFixed(1)})`}</div><div class="space-y-1 font-mono text-[11px]"><div class="flex justify-between gap-4"><span class="text-emerald-400">Com Reinvest.:</span><strong class="text-white">${fmtBRL(isIncome ? pt.incomeWith : pt.equityWith)}</strong></div><div class="flex justify-between gap-4"><span class="text-cyan-400">Sem Reinvest.:</span><strong class="text-slate-200">${fmtBRL(isIncome ? pt.incomeNo : pt.equityNo)}</strong></div><div class="flex justify-between gap-4 pt-1 border-t border-slate-800/80 text-slate-400"><span>Total Investido:</span><span>${fmtBRL(pt.invested)}</span></div></div>`;
+        tooltip.classList.remove('hidden');
+        tooltip.style.left = `${Math.max(8, cx > width * 0.62 ? cx - 215 : cx + 15)}px`;
+        tooltip.style.top = `16px`;
+      };
+      overlay.addEventListener('mousemove', (e) => handleMove(e.clientX));
+      overlay.addEventListener('touchmove', (e) => { if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX); }, { passive: true });
+      overlay.addEventListener('mouseleave', () => { hoverLine.setAttribute('visibility', 'hidden'); dotWith.setAttribute('visibility', 'hidden'); dotNo.setAttribute('visibility', 'hidden'); tooltip.classList.add('hidden'); });
+    }
+
+    function renderCalendarTab() {
+      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const now = new Date(), startMonth = now.getMonth(), todayDay = now.getDate(), mult = getScenarioMultiplier();
+      const next12Months = [];
+      for (let i = 0; i < 12; i++) {
+        const mIdx = (startMonth + i) % 12, yrOffset = Math.floor((startMonth + i) / 12);
+        next12Months.push({ label: `${monthNames[mIdx]}/${String(now.getFullYear() + yrOffset).slice(-2)}`, mIdx, isSeasonal: mIdx === 5 || mIdx === 11 });
+      }
+      const upcoming = state.portfolio.filter(f => f.qty > 0).map(f => { let d = f.dataComDay - todayDay; if (d < 0) d += 30; return { ...f, daysLeft: d }; }).sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 3);
+      document.getElementById('datacom-alerts').innerHTML = upcoming.map(f => `
+        <div class="p-3 rounded-xl border ${f.daysLeft <= 7 ? 'bg-cyan-500/10 border-cyan-500/40' : 'bg-slate-900/80 border-slate-800'} flex items-center justify-between">
+          <div><div class="flex items-center gap-1.5"><span class="font-mono font-bold text-xs text-white">${f.ticker}</span><span class="text-[10px] px-1.5 py-0.2 rounded ${f.daysLeft <= 7 ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}">${f.daysLeft === 0 ? 'HOJE' : `em ${f.daysLeft}d`}</span></div><span class="text-[11px] text-slate-400">Data Com: dia ${f.dataComDay} • Pag.: dia ${f.payDay}</span></div>
+          <div class="text-right font-mono"><span class="text-xs font-bold text-emerald-400">${fmtBRL(f.lastDiv * mult * f.qty)}</span></div>
+        </div>
+      `).join('');
+
+      document.getElementById('calendar-thead-row').innerHTML = `<th class="py-3 px-3 sticky left-0 bg-slate-900 z-10 min-w-[110px]">Ativo</th>${next12Months.map(m => `<th class="py-3 px-2.5 text-right min-w-[78px] ${m.isSeasonal ? 'text-amber-300 bg-amber-500/10' : ''}">${m.label}${m.isSeasonal ? '<span class="block text-[9px] font-normal text-amber-400">Sazonal</span>' : ''}</th>`).join('')}<th class="py-3 px-3 text-right text-cyan-400 min-w-[92px]">Total 12m</th>`;
+      const monthlyTotals = new Array(12).fill(0); let grandTotal12m = 0;
+      document.getElementById('calendar-tbody').innerHTML = state.portfolio.filter(f => f.qty > 0).map(fii => {
+        let rowTotal = 0;
+        const cells = next12Months.map((m, idx) => {
+          const val = fii.lastDiv * mult * fii.qty * ((m.isSeasonal && fii.macroType === 'Tijolo') ? 1.18 : 1.0);
+          monthlyTotals[idx] += val; rowTotal += val;
+          return `<td class="py-2.5 px-2.5 text-right ${m.isSeasonal && fii.macroType === 'Tijolo' ? 'bg-amber-500/5 text-amber-200 font-semibold' : 'text-slate-300'}">${val.toFixed(2).replace('.', ',')}</td>`;
+        }).join('');
+        grandTotal12m += rowTotal;
+        return `<tr class="hover:bg-slate-900/60 transition"><td class="py-2.5 px-3 sticky left-0 bg-slate-950 font-bold text-white border-r border-slate-800/80">${fii.ticker}<span class="block text-[10px] font-sans font-normal text-slate-400">${fii.qty} cotas</span></td>${cells}<td class="py-2.5 px-3 text-right font-bold text-cyan-400 bg-slate-900/40">${fmtBRL(rowTotal)}</td></tr>`;
+      }).join('');
+      document.getElementById('calendar-tfoot-row').innerHTML = `<td class="py-3 px-3 sticky left-0 bg-slate-900 text-white border-r border-slate-700">TOTAL MÊS</td>${monthlyTotals.map((tot, idx) => `<td class="py-3 px-2.5 text-right ${next12Months[idx].isSeasonal ? 'bg-amber-500/10 text-amber-300' : ''}">${tot.toFixed(0)}</td>`).join('')}<td class="py-3 px-3 text-right text-emerald-400">${fmtBRL(grandTotal12m)}</td>`;
+      document.getElementById('cal-total-12m').textContent = fmtBRL(grandTotal12m);
+      document.getElementById('cal-avg-12m').textContent = fmtBRL(grandTotal12m / 12);
+    }
+
+    function renderOptimizerTab() {
+      const budget = state.monthlyContribution > 0 ? state.monthlyContribution : 1000;
+      document.getElementById('opt-budget-label').textContent = fmtBRL(budget);
+      let tijoloVal = 0, papelVal = 0;
+      state.portfolio.forEach(f => { const val = f.price * f.qty; if (f.macroType === 'Papel') papelVal += val; else tijoloVal += val; });
+      const totalVal = tijoloVal + papelVal;
+      const tijoloPct = totalVal > 0 ? Math.round((tijoloVal / totalVal) * 100) : 50;
+      document.getElementById('seg-tijolo-label').textContent = `Tijolo: ${tijoloPct}% (Meta: 55%)`;
+      document.getElementById('seg-papel-label').textContent = `Papel: ${100 - tijoloPct}% (Meta: 45%)`;
+      document.getElementById('seg-tijolo-bar').style.width = `${tijoloPct}%`;
+      document.getElementById('seg-papel-bar').style.width = `${100 - tijoloPct}%`;
+
+      const mult = getScenarioMultiplier();
+      let scored = state.portfolio.map(f => {
+        const effectiveDiv = f.lastDiv * mult, dyMonthly = effectiveDiv / f.price;
+        const magicTarget = Math.max(1, Math.ceil(f.price / effectiveDiv)), missingCotas = Math.max(0, magicTarget - f.qty);
+        let score = 0, reason = '';
+        if (state.optimizerMode === 'income') {
+          score = dyMonthly * 100 * (f.pvp <= 1.00 ? 1.25 : f.pvp <= 1.05 ? 1.05 : 0.70);
+          reason = `DY mensal est. de ${fmtPct(dyMonthly)} com P/VP em ${f.pvp.toFixed(2).replace('.', ',')}`;
+        } else if (state.optimizerMode === 'magic') {
+          if (missingCotas === 0) { score = 0.1; reason = `Magic Number já atingido! Gera +${Math.floor((f.qty * effectiveDiv) / f.price)} cota(s)/mês.`; }
+          else { score = 1000 / (missingCotas * f.price + 10); reason = `Faltam apenas ${missingCotas} cotas (${fmtBRL(missingCotas * f.price)}) para atingir o Magic Number.`; }
+        } else {
+          const matchesNeed = (tijoloPct < 55 && f.macroType === 'Tijolo') || (tijoloPct >= 55 && f.macroType === 'Papel');
+          score = (matchesNeed ? 10 : 1) * (1 / f.pvp);
+          reason = matchesNeed ? `Ajuda a equilibrar o segmento de ${f.macroType} com P/VP atrativo (${f.pvp.toFixed(2).replace('.', ',')}).` : `Segmento de ${f.macroType} já acima do peso alvo na carteira.`;
+        }
+        return { ...f, score, reason, effectiveDiv };
+      }).sort((a, b) => b.score - a.score).slice(0, 3);
+
+      const weights = [0.50, 0.30, 0.20];
+      document.getElementById('optimizer-results').innerHTML = scored.length ? scored.map((item, idx) => {
+        const suggestedShares = Math.max(1, Math.floor((budget * weights[idx]) / item.price));
+        return `
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">#${idx + 1} • ${Math.round(weights[idx] * 100)}% do aporte</span><span class="font-mono font-bold text-base text-white">${item.ticker}</span><span class="text-xs text-slate-400">(${item.segment})</span></div>
+              <p class="text-xs text-slate-300">${item.reason}</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-800 shrink-0">
+              <div class="text-left sm:text-right font-mono"><span class="block text-[10px] uppercase text-slate-400">Sugestão de Compra</span><span class="text-sm font-bold text-white">${suggestedShares} cotas <span class="text-xs font-normal text-slate-400">(${fmtBRL(suggestedShares * item.price)})</span></span><span class="block text-[11px] text-emerald-400">+${fmtBRL(suggestedShares * item.effectiveDiv)}/mês na renda</span></div>
+              <button onclick="applySuggestedBuy('${item.ticker}', ${suggestedShares})" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition shadow-md shadow-emerald-500/10 whitespace-nowrap">Simular Compra</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-slate-400">Adicione ativos na carteira para receber sugestões.</p>`;
+    }
+
+    function refreshAll() {
+      const sim = runProjectionEngine();
+      renderKPIs(sim);
+      renderPortfolioList();
+      renderSnowballTab(sim);
+      renderCalendarTab();
+      renderOptimizerTab();
+    }
+
+    function updateQty(index, delta) { state.portfolio[index].qty = Math.max(0, state.portfolio[index].qty + delta); refreshAll(); }
+    function setQtyDirect(index, val) { const p = parseInt(val, 10); state.portfolio[index].qty = isNaN(p) || p < 0 ? 0 : p; refreshAll(); }
+    function removeFii(index) { const r = state.portfolio.splice(index, 1)[0]; refreshAll(); showToast(`${r.ticker} removido da simulação.`, 'warn'); }
+    function toggleReinvest() {
+      state.reinvest = !state.reinvest;
+      const btn = document.getElementById('toggle-reinvest'), dot = document.getElementById('toggle-reinvest-dot');
+      btn.setAttribute('aria-checked', String(state.reinvest));
+      btn.classList.toggle('bg-emerald-500', state.reinvest);
+      btn.classList.toggle('bg-slate-700', !state.reinvest);
+      dot.classList.toggle('translate-x-5', state.reinvest);
+      dot.classList.toggle('translate-x-0', !state.reinvest);
+      refreshAll();
+    }
+    function setScenario(scen) {
+      state.scenario = scen;
+      ['conservative', 'base', 'optimistic'].forEach(k => {
+        document.getElementById(`scen-${k}`).className = k === scen
+          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold transition radar-btn-active'
+          : 'py-1.5 px-2 rounded-lg text-xs font-semibold transition radar-btn-idle';
+      });
+      refreshAll();
+    }
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['snowball', 'calendar', 'optimizer'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`), panel = document.getElementById(`tab-panel-${t}`);
+        btn.className = t === tab
+          ? 'flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition radar-btn-active'
+          : 'flex-1 min-w-[160px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition radar-btn-idle';
+        panel.classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'snowball' && state.lastSimulation) renderSnowballChart(state.lastSimulation);
+    }
+    function setChartMetric(metric) {
+      state.chartMetric = metric;
+      const btnInc = document.getElementById('chart-metric-income'), btnEq = document.getElementById('chart-metric-equity');
+      btnInc.className = metric === 'income' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-active' : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-idle';
+      btnEq.className = metric === 'equity' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-active' : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-idle';
+      if (state.lastSimulation) renderSnowballChart(state.lastSimulation);
+    }
+    function setOptimizerMode(mode) {
+      state.optimizerMode = mode;
+      ['income', 'magic', 'balance'].forEach(m => {
+        const el = document.getElementById(`opt-mode-${m}`), dot = el.querySelector('span.rounded-full'), title = el.querySelector('span.uppercase');
+        if (m === mode) {
+          el.className = 'text-left p-4 rounded-xl transition radar-btn-active';
+          dot.className = 'w-2 h-2 rounded-full bg-white'; title.className = 'text-xs font-bold text-white uppercase tracking-wider';
+        } else {
+          el.className = 'text-left p-4 rounded-xl transition bg-slate-900/70';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-600'; title.className = 'text-xs font-bold text-slate-200 uppercase tracking-wider';
+        }
+      });
+      renderOptimizerTab();
+    }
+    function applySuggestedBuy(ticker, sharesToAdd) {
+      const fii = state.portfolio.find(f => f.ticker === ticker);
+      if (fii) { fii.qty += sharesToAdd; refreshAll(); showToast(`+${sharesToAdd} cotas de ${ticker} adicionadas à carteira simulada!`, 'success'); }
+    }
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const btnFull = document.getElementById('btn-view-full'), btnFocus = document.getElementById('btn-view-focus');
+      const sidebar = document.getElementById('left-sidebar'), rightMain = document.getElementById('right-main');
+      if (mode === 'focus') {
+        btnFocus.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-active';
+        btnFull.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-idle';
+        sidebar.classList.add('hidden'); rightMain.classList.remove('lg:col-span-8'); rightMain.classList.add('lg:col-span-12');
+      } else {
+        btnFull.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-active';
+        btnFocus.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition radar-btn-idle';
+        sidebar.classList.remove('hidden'); rightMain.classList.remove('lg:col-span-12'); rightMain.classList.add('lg:col-span-8');
+      }
+      if (state.lastSimulation) renderSnowballChart(state.lastSimulation);
+    }
+    function resetSimulation() {
+      state.portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+      state.monthlyContribution = 1500; state.years = 10; state.reinvest = true; state.scenario = 'base';
+      document.getElementById('input-contribution').value = 1500;
+      document.getElementById('range-contribution').value = 1500;
+      document.getElementById('range-years').value = 10;
+      document.getElementById('label-years').textContent = '10 anos (120 meses)';
+      const btn = document.getElementById('toggle-reinvest'), dot = document.getElementById('toggle-reinvest-dot');
+      btn.classList.remove('bg-slate-700'); btn.classList.add('bg-emerald-500');
+      dot.classList.add('translate-x-5'); dot.classList.remove('translate-x-0');
+      setScenario('base');
+      showToast('Parâmetros e carteira restaurados para o padrão FIIHub.', 'info');
+    }
+    function openAddModal() {
+      const modal = document.getElementById('add-modal'), catalogContainer = document.getElementById('catalog-list');
+      const existingTickers = new Set(state.portfolio.map(f => f.ticker));
+      const available = EXTRA_CATALOG.filter(f => !existingTickers.has(f.ticker));
+      catalogContainer.innerHTML = available.length ? available.map(f => `
+        <button type="button" onclick="quickAddFromCatalog('${f.ticker}')" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <div class="flex items-center justify-between"><span class="font-mono font-bold text-xs text-white">${f.ticker}</span><span class="text-[10px] text-cyan-400">+ Add</span></div>
+          <span class="block text-[10px] text-slate-400 truncate">${f.segment} • ${fmtBRL(f.price)}</span>
+        </button>
+      `).join('') : `<p class="col-span-full text-xs text-slate-400">Todos os FIIs do catálogo rápido já estão na carteira.</p>`;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeAddModal() { const m = document.getElementById('add-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function quickAddFromCatalog(ticker) {
+      const item = EXTRA_CATALOG.find(f => f.ticker === ticker);
+      if (item) { state.portfolio.unshift(JSON.parse(JSON.stringify(item))); closeAddModal(); refreshAll(); showToast(`${ticker} adicionado à sua carteira!`, 'success'); }
+    }
+    function handleCustomAdd(e) {
+      e.preventDefault();
+      const ticker = document.getElementById('new-ticker').value.trim().toUpperCase();
+      const segment = document.getElementById('new-segment').value;
+      const qty = parseInt(document.getElementById('new-qty').value, 10) || 10;
+      const price = parseFloat(document.getElementById('new-price').value) || 100;
+      const lastDiv = parseFloat(document.getElementById('new-div').value) || 0.85;
+      const pvp = parseFloat(document.getElementById('new-pvp').value) || 1.00;
+      if (!ticker) return;
+      const existing = state.portfolio.find(f => f.ticker === ticker);
+      if (existing) { existing.qty += qty; showToast(`+${qty} cotas somadas ao ativo ${ticker} existente.`, 'info'); }
+      else {
+        state.portfolio.unshift({ ticker, name: `${ticker} FII`, segment, macroType: (segment === 'Papel' || segment === 'Fiagro') ? 'Papel' : 'Tijolo', price, lastDiv, medianDy12m: lastDiv / price, pvp, dataComDay: 14, payDay: 21, qty });
+        showToast(`${ticker} cadastrado com sucesso!`, 'success');
+      }
+      e.target.reset(); closeAddModal(); refreshAll();
+    }
+    function exportToCSV() {
+      if (!state.lastSimulation) return;
+      const sim = state.lastSimulation, lines = [];
+      lines.push('FIIHUB - RADAR DE DIVIDENDOS INTELIGENTE');
+      lines.push(`Cenario;${getScenarioLabel()};Aporte Mensal;${state.monthlyContribution};Horizonte (Anos);${state.years};Reinvestimento;${state.reinvest ? 'Sim' : 'Nao'}`);
+      lines.push(''); lines.push('=== POSICAO ATUAL DA CARTEIRA ===');
+      lines.push('Ticker;Segmento;Cotas;Cotacao (R$);Ultimo Div (R$);P/VP;Provento Mensal Est. (R$)');
+      const mult = getScenarioMultiplier();
+      state.portfolio.forEach(f => lines.push(`${f.ticker};${f.segment};${f.qty};${f.price.toFixed(2).replace('.', ',')};${f.lastDiv.toFixed(3).replace('.', ',')};${f.pvp.toFixed(2).replace('.', ',')};${(f.lastDiv * mult * f.qty).toFixed(2).replace('.', ',')}`));
+      lines.push(''); lines.push('=== PROJECAO ANUAL CONSOLIDADA ===');
+      lines.push('Ano;Total Investido (R$);Dividendos Acumulados (R$);Patrimonio Estimado (R$);Renda Mensal Projetada (R$);YoC Anualizado (%)');
+      sim.annualRows.forEach(r => lines.push(`${r.year};${r.invested.toFixed(2).replace('.', ',')};${r.accumDividends.toFixed(2).replace('.', ',')};${r.equity.toFixed(2).replace('.', ',')};${r.monthlyIncome.toFixed(2).replace('.', ',')};${(r.yocAnnual * 100).toFixed(2).replace('.', ',')}%`));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = `FIIHub_Radar_Dividendos_${state.years}anos.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('Relatório CSV exportado com sucesso!', 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const syncRadarTheme = () => {
+        try {
+          const t = localStorage.getItem('hub_fiis_theme') || 'dark';
+          document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+          document.documentElement.classList.toggle('dark', t !== 'light');
+          if (state.lastSimulation) renderSnowballChart(state.lastSimulation);
+        } catch (_) {}
+      };
+      syncRadarTheme();
+      window.addEventListener('storage', syncRadarTheme);
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'hub_fiis_theme') syncRadarTheme();
+      });
+
+      const inputContrib = document.getElementById('input-contribution'), rangeContrib = document.getElementById('range-contribution');
+      const rangeYears = document.getElementById('range-years'), labelYears = document.getElementById('label-years');
+      inputContrib.addEventListener('input', (e) => { const v = Math.max(0, parseFloat(e.target.value) || 0); state.monthlyContribution = v; rangeContrib.value = Math.min(15000, v); refreshAll(); });
+      rangeContrib.addEventListener('input', (e) => { const v = parseFloat(e.target.value) || 0; state.monthlyContribution = v; inputContrib.value = v; refreshAll(); });
+      rangeYears.addEventListener('input', (e) => { const y = parseInt(e.target.value, 10) || 1; state.years = y; labelYears.textContent = `${y} ${y === 1 ? 'ano' : 'anos'} (${y * 12} meses)`; refreshAll(); });
+      window.addEventListener('resize', () => { if (state.activeTab === 'snowball' && state.lastSimulation) renderSnowballChart(state.lastSimulation); });
+      refreshAll();
+    });
+  </script>
+</body>
+</html>

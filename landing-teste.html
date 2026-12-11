@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIISHub — BI Financeiro &amp; Analytics para Fundos Imobiliários</title>
+  <meta name="description" content="FIISHub: plataforma de BI e Analytics para Fundos Imobiliários com métricas de receita, P&amp;L, fluxo de caixa waterfall, variância orçamentária e trilha de auditoria." />
+  <meta name="keywords" content="FIISHub, BI Financeiro, Fundos Imobiliários, FIIs, Fluxo de Caixa, P&L, Dividendos B3" />
+  <meta property="og:title" content="FIISHub — BI Financeiro &amp; Analytics para FIIs" />
+  <meta property="og:description" content="Controle preciso de receita, lucro/prejuízo, variância orçamentária e trilha de auditoria em tempo real." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            trust: '#003366',
+            profit: '#22C55E',
+            loss: '#EF4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --currency-symbol: 'R$';
+      --decimal-places: 2;
+      --profit-color: #22C55E;
+      --loss-color: #EF4444;
+      --trust-color: #003366;
+      --variance-threshold: 10%;
+      --table-header-bg: #F3F4F6;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    html:not(.dark) .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 12px 30px -18px rgba(0, 51, 102, 0.18);
+    }
+
+    .hero-3d-stage { perspective: 1200px; }
+    .hero-3d-card {
+      transform: rotateY(-10deg) rotateX(6deg);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-3d-stage:hover .hero-3d-card {
+      transform: rotateY(-3deg) rotateX(2deg);
+    }
+
+    .sticky-th th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[#070b14] text-slate-100 dark:bg-[#070b14] dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- 1. NAVBAR (Logo + Links + CTA + Light/Dark) -->
+  <nav class="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#070b14]/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 flex-wrap">
+      <a href="#top" class="flex items-center gap-3 cursor-pointer">
+        <div class="w-9 h-9 rounded-lg bg-[#003366] border border-[#22C55E]/40 flex items-center justify-center text-[#22C55E]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 4 3 5-6" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-base tracking-tight block leading-none">FIISHub</span>
+          <span class="text-[11px] font-mono text-slate-400">BI &amp; Analytics B3</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="#bi-preview" class="hover:text-[#22C55E] transition-all cursor-pointer">Dashboard BI</a>
+        <a href="#recursos" class="hover:text-[#22C55E] transition-all cursor-pointer">Recursos</a>
+        <a href="#depoimentos" class="hover:text-[#22C55E] transition-all cursor-pointer">Depoimentos</a>
+        <a href="#planos" class="hover:text-[#22C55E] transition-all cursor-pointer">Planos</a>
+        <a href="/" class="hover:text-[#22C55E] transition-all cursor-pointer">Voltar ao Sistema</a>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Alternar modo claro e escuro"
+          class="w-9 h-9 rounded-full glass-panel flex items-center justify-center cursor-pointer hover:border-[#22C55E]/60 transition-all">
+          <svg id="sunIcon" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 text-[#003366] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <a href="/" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#22C55E] text-slate-950 hover:brightness-110 transition-all cursor-pointer">
+          Acessar FIISHub
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. HERO SECTION (Headline + Subtitle + 2 Botões + Elemento Visual 3D via CSS) -->
+  <header id="top" class="relative overflow-hidden border-b border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/30">
+          <span class="w-2 h-2 rounded-full bg-[#22C55E] pulse-dot"></span>
+          Teste de Landing Page • Modo Preview
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Inteligência financeira para sua carteira de <span class="text-[#22C55E]">Fundos Imobiliários</span>.
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed">
+          Visualize receita de dividendos, P&amp;L em tempo real, variância orçamentária e fluxo de caixa waterfall com precisão de BI corporativo.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="/" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm bg-[#22C55E] text-slate-950 hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-[#22C55E]/20">
+            <span>Abrir Simulador &amp; Carteira</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a href="#bi-preview" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm border border-slate-700 hover:border-[#22C55E] hover:text-[#22C55E] transition-all cursor-pointer">
+            Explorar Métricas BI
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 text-xs">
+          <div>
+            <span class="text-slate-400 block">Receita B3</span>
+            <strong class="font-mono text-sm text-[#22C55E]">Tempo Real</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Auditoria</span>
+            <strong class="font-mono text-sm">SQLite Local</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Relatórios</span>
+            <strong class="font-mono text-sm">Excel / CSV</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elemento Visual 3D/Abstrato via CSS -->
+      <div class="lg:col-span-6 hero-3d-stage flex justify-center">
+        <div class="relative w-full max-w-md hero-3d-card">
+          <div class="absolute -inset-3 rounded-xl bg-[#003366]/45 border border-[#22C55E]/20 -z-10 translate-x-3 translate-y-3"></div>
+          <div class="glass-panel rounded-xl p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-400">Cash Flow Waterfall • FIIs</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/30">+12,61% DY</span>
+            </div>
+
+            <div class="flex items-end justify-between">
+              <div>
+                <span class="text-xs text-slate-400 block">Receita Líquida Anual</span>
+                <strong id="heroCountUp" class="font-mono text-3xl font-extrabold text-slate-900 dark:text-white">R$ 0,00</strong>
+              </div>
+              <div class="flex items-center gap-1 text-[#22C55E] font-mono text-xs font-bold">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M23 6l-9.5 9.5-5-5L1 18" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M17 6h6v6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>+18,4% YoY</span>
+              </div>
+            </div>
+
+            <!-- Waterfall positivo/negativo -->
+            <div class="grid grid-cols-5 gap-3 h-28 items-end p-3 rounded-lg bg-slate-950/70 border border-slate-800">
+              <div class="flex flex-col items-center justify-end h-full gap-1">
+                <div class="w-full rounded bg-[#22C55E]" style="height:48%"></div>
+                <span class="font-mono text-[10px] text-slate-400">T1</span>
+              </div>
+              <div class="flex flex-col items-center justify-end h-full gap-1">
+                <div class="w-full rounded bg-[#22C55E]" style="height:64%"></div>
+                <span class="font-mono text-[10px] text-slate-400">T2</span>
+              </div>
+              <div class="flex flex-col items-center justify-end h-full gap-1">
+                <div class="w-full rounded bg-[#EF4444]" style="height:22%"></div>
+                <span class="font-mono text-[10px] text-slate-400">Taxas</span>
+              </div>
+              <div class="flex flex-col items-center justify-end h-full gap-1">
+                <div class="w-full rounded bg-[#22C55E]" style="height:78%"></div>
+                <span class="font-mono text-[10px] text-slate-400">T3</span>
+              </div>
+              <div class="flex flex-col items-center justify-end h-full gap-1">
+                <div class="w-full rounded bg-[#22C55E]" style="height:96%"></div>
+                <span class="font-mono text-[10px] text-slate-400">T4</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 pt-2 border-t border-slate-800/80">
+              <span>Margem: <strong class="text-[#22C55E]">98,40%</strong></span>
+              <span>Variância: <strong class="text-[#22C55E]">+4,20%</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BI/ANALYTICS INTERACTIVE PREVIEW (Waterfall, Budget vs Actual, Audit Trail, Export Excel) -->
+  <section id="bi-preview" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#22C55E]">Visão BI / Analytics</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">P&amp;L, Orçamento vs Real e Trilha de Auditoria</h2>
+      </div>
+      <button type="button" onclick="exportAuditExcel()"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#003366] text-white border border-[#22C55E]/40 hover:bg-[#004080] transition-all cursor-pointer">
+        <svg class="w-4 h-4 text-[#22C55E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Exportar Auditoria (Excel/CSV)
+      </button>
+    </div>
+
+    <!-- Ratios & Budget vs Actual -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="glass-panel rounded-xl p-5">
+        <span class="text-xs text-slate-400 font-semibold">Receita Realizada (12M)</span>
+        <div class="font-mono text-2xl font-extrabold text-[#22C55E] mt-1">R$ 3.650,40</div>
+        <span class="text-xs text-slate-400">Meta orçada: R$ 3.400,00 (+7,36%)</span>
+      </div>
+      <div class="glass-panel rounded-xl p-5">
+        <span class="text-xs text-slate-400 font-semibold">Custos / Emolumentos</span>
+        <div class="font-mono text-2xl font-extrabold text-[#EF4444] mt-1">-R$ 58,20</div>
+        <span class="text-xs text-slate-400">Dentro do teto de 10%</span>
+      </div>
+      <div class="glass-panel rounded-xl p-5">
+        <span class="text-xs text-slate-400 font-semibold">Lucro Líquido (P&amp;L)</span>
+        <div class="font-mono text-2xl font-extrabold mt-1">R$ 3.592,20</div>
+        <span class="text-xs text-[#22C55E] font-semibold">Margem líquida: 98,40%</span>
+      </div>
+      <div class="glass-panel rounded-xl p-5">
+        <span class="text-xs text-slate-400 font-semibold">Índice Sharpe / Eficiência</span>
+        <div class="font-mono text-2xl font-extrabold mt-1">1,42</div>
+        <span class="text-xs text-slate-400">Acima do CDI no período</span>
+      </div>
+    </div>
+
+    <!-- Audit Trail Table with Sticky Header & Totals Row -->
+    <div class="glass-panel rounded-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
+        <h3 class="font-bold text-sm uppercase tracking-wider">Trilha de Auditoria • Orçamento vs Realizado</h3>
+        <span class="text-xs font-mono text-slate-400">Variância limite: 10%</span>
+      </div>
+      <div class="overflow-x-auto max-h-72">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead class="sticky-th bg-[#F3F4F6] dark:bg-slate-900 text-slate-600 dark:text-slate-400 uppercase text-[11px]">
+            <tr>
+              <th class="py-3 px-4">Centro / Ativo</th>
+              <th class="py-3 px-4 text-right">Orçado (Meta)</th>
+              <th class="py-3 px-4 text-right">Realizado</th>
+              <th class="py-3 px-4 text-right">Variância</th>
+              <th class="py-3 px-4 text-right">Status P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody" class="divide-y divide-slate-800/60"></tbody>
+          <tfoot class="bg-[#003366]/40 font-bold border-t-2 border-slate-700">
+            <tr>
+              <td class="py-3 px-4">TOTAL CONSOLIDADO</td>
+              <td class="py-3 px-4 text-right">R$ 3.400,00</td>
+              <td class="py-3 px-4 text-right text-[#22C55E]">R$ 3.650,40</td>
+              <td class="py-3 px-4 text-right text-[#22C55E]">+7,36%</td>
+              <td class="py-3 px-4 text-right text-[#22C55E]">Superávit</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURES (3 cards com ícones SVG inline) -->
+  <section id="recursos" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-[#22C55E]">Funcionalidades Integradas</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Tudo conectado ao seu Hub FIIs</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <a href="/" class="glass-panel rounded-xl p-6 space-y-3 hover:border-[#22C55E]/60 hover:-translate-y-1 transition-all cursor-pointer block">
+        <div class="w-10 h-10 rounded-lg bg-[#003366] text-[#22C55E] flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="font-bold text-lg">Simulador Mês a Mês</h3>
+        <p class="text-sm text-slate-400">Calcule cotas inteiras, caixa residual, equivalência em horas de trabalho e metas em dourado.</p>
+      </a>
+
+      <a href="/" class="glass-panel rounded-xl p-6 space-y-3 hover:border-[#22C55E]/60 hover:-translate-y-1 transition-all cursor-pointer block">
+        <div class="w-10 h-10 rounded-lg bg-[#003366] text-[#22C55E] flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="font-bold text-lg">Carteira SQLite (8 Abas)</h3>
+        <p class="text-sm text-slate-400">Resumo, Posições, Proventos, Patrimônio, Rentabilidade vs CDI, Análise, Lançamentos e Metas.</p>
+      </a>
+
+      <a href="/radar.html" class="glass-panel rounded-xl p-6 space-y-3 hover:border-[#22C55E]/60 hover:-translate-y-1 transition-all cursor-pointer block">
+        <div class="w-10 h-10 rounded-lg bg-[#003366] text-[#22C55E] flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 12l5-5" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="2" />
+          </svg>
+        </div>
+        <h3 class="font-bold text-lg">Radar de Dividendos</h3>
+        <p class="text-sm text-slate-400">Projeção Bola de Neve, Calendário Sazonal de 12 meses e Otimizador de Aportes com importação da B3.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. TESTIMONIALS (3 cards) -->
+  <section id="depoimentos" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-[#22C55E]">Comunidade</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Quem usa o FIISHub aprova</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <article class="glass-panel rounded-xl p-6 flex flex-col justify-between gap-4">
+        <p class="text-sm text-slate-600 dark:text-slate-300">"A visão de fluxo de caixa e a trilha de auditoria deixaram meu acompanhamento mensal de FIIs muito mais objetivo."</p>
+        <div>
+          <strong class="block text-sm">Rafael Mendes</strong>
+          <span class="text-xs text-slate-400">Analista Financeiro • SP</span>
+        </div>
+      </article>
+      <article class="glass-panel rounded-xl p-6 flex flex-col justify-between gap-4">
+        <p class="text-sm text-slate-600 dark:text-slate-300">"O comparativo de variância e o cálculo em horas de trabalho tornam o reinvestimento de dividendos viciante."</p>
+        <div>
+          <strong class="block text-sm">Camila Torres</strong>
+          <span class="text-xs text-slate-400">Engenheira de Software • PR</span>
+        </div>
+      </article>
+      <article class="glass-panel rounded-xl p-6 flex flex-col justify-between gap-4">
+        <p class="text-sm text-slate-600 dark:text-slate-300">"Ter tudo salvo em SQLite com cotações da B3 ao vivo e exportação direta para Excel resolveu minha rotina."</p>
+        <div>
+          <strong class="block text-sm">Bruno Azevedo</strong>
+          <span class="text-xs text-slate-400">Investidor • MG</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 5. PRICING (3 tiers, destaque no central) -->
+  <section id="planos" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-[#22C55E]">Planos</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Transparência total para cada perfil</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+      <article class="glass-panel rounded-xl p-6 flex flex-col justify-between gap-6">
+        <div class="space-y-3">
+          <span class="text-xs font-bold uppercase text-slate-400">Essencial</span>
+          <div class="font-mono text-3xl font-extrabold">R$ 0<span class="text-sm font-normal text-slate-400">/mês</span></div>
+          <ul class="text-sm text-slate-400 space-y-2 pt-2">
+            <li>• Simulador mês a mês</li>
+            <li>• Cotações B3 em tempo real</li>
+            <li>• Exportação Excel / CSV</li>
+          </ul>
+        </div>
+        <a href="/" class="w-full text-center py-2.5 rounded-lg border border-slate-700 font-bold text-sm hover:border-[#22C55E] transition-all cursor-pointer">Começar Grátis</a>
+      </article>
+
+      <article class="rounded-xl p-6 border-2 border-[#22C55E] bg-gradient-to-b from-[#003366] to-[#002244] dark:from-[#003366]/80 dark:to-slate-900/95 text-white flex flex-col justify-between gap-6 relative shadow-xl">
+        <span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#22C55E] text-slate-950">Recomendado</span>
+        <div class="space-y-3">
+          <span class="text-xs font-bold uppercase text-[#22C55E]">Pro BI</span>
+          <div class="font-mono text-3xl font-extrabold text-white">R$ 29<span class="text-sm font-normal text-slate-300">/mês</span></div>
+          <ul class="text-sm text-slate-200 space-y-2 pt-2">
+            <li>• Carteira SQLite completa (8 abas)</li>
+            <li>• Radar de Dividendos &amp; Otimizador</li>
+            <li>• Trilha de auditoria e metas</li>
+          </ul>
+        </div>
+        <a href="/" class="w-full text-center py-2.5 rounded-lg bg-[#22C55E] text-slate-950 font-bold text-sm hover:brightness-110 transition-all cursor-pointer">Acessar Pro BI</a>
+      </article>
+
+      <article class="glass-panel rounded-xl p-6 flex flex-col justify-between gap-6">
+        <div class="space-y-3">
+          <span class="text-xs font-bold uppercase text-slate-400">Institucional</span>
+          <div class="font-mono text-3xl font-extrabold">R$ 89<span class="text-sm font-normal text-slate-400">/mês</span></div>
+          <ul class="text-sm text-slate-400 space-y-2 pt-2">
+            <li>• Múltiplos portfólios</li>
+            <li>• Comparativo avançado vs CDI</li>
+            <li>• API local dedicada</li>
+          </ul>
+        </div>
+        <a href="/" class="w-full text-center py-2.5 rounded-lg border border-slate-700 font-bold text-sm hover:border-[#22C55E] transition-all cursor-pointer">Falar com Equipe</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- 6. CTA FINAL -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <div class="rounded-xl bg-[#003366] border border-[#22C55E]/40 p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white">Pronto para usar o FIISHub completo?</h2>
+        <p class="text-sm text-slate-200 mt-1">Volte ao sistema principal para simular, gerenciar sua carteira e explorar o Radar.</p>
+      </div>
+      <a href="/" class="px-6 py-3 rounded-lg bg-[#22C55E] text-slate-950 font-bold text-sm hover:brightness-110 transition-all cursor-pointer shrink-0">
+        Ir para o Sistema FIISHub
+      </a>
+    </div>
+  </section>
+
+  <!-- 7. FOOTER COMPLETO 2026 -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/80 py-12 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
+      <div class="space-y-3">
+        <strong class="text-lg font-extrabold">FIISHub</strong>
+        <p class="text-xs text-slate-400">BI Financeiro &amp; Analytics para Fundos Imobiliários na B3.</p>
+      </div>
+      <div class="space-y-2 text-xs text-slate-400">
+        <h4 class="font-bold uppercase text-slate-200">Plataforma</h4>
+        <a href="/" class="block hover:text-[#22C55E] cursor-pointer">Simulador de FIIs</a>
+        <a href="/" class="block hover:text-[#22C55E] cursor-pointer">Minha Carteira</a>
+        <a href="/radar.html" class="block hover:text-[#22C55E] cursor-pointer">Radar de Dividendos</a>
+      </div>
+      <div class="space-y-2 text-xs text-slate-400">
+        <h4 class="font-bold uppercase text-slate-200">Institucional</h4>
+        <a href="#top" class="block hover:text-[#22C55E] cursor-pointer">Política de Privacidade</a>
+        <a href="#top" class="block hover:text-[#22C55E] cursor-pointer">Termos de Uso</a>
+        <a href="#top" class="block hover:text-[#22C55E] cursor-pointer">Contato</a>
+      </div>
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold uppercase text-slate-200">Redes Sociais</h4>
+        <div class="flex gap-3">
+          <a href="#top" aria-label="GitHub" class="w-9 h-9 rounded-lg border border-slate-800 flex items-center justify-center hover:border-[#22C55E] text-slate-300 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
+          </a>
+          <a href="#top" aria-label="LinkedIn" class="w-9 h-9 rounded-lg border border-slate-800 flex items-center justify-center hover:border-[#22C55E] text-slate-300 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-500">
+      <span>© 2026 FIISHub. Todos os direitos reservados.</span>
+      <span>Ambiente de teste visual • Sistema principal preservado em /</span>
+    </div>
+  </footer>
+
+  <script>
+    const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+
+    const AUDIT_ROWS = [
+      { ativo: 'GARE11 (Logística)', orcado: 900, realizado: 996.40 },
+      { ativo: 'MXRF11 (Papel)', orcado: 1100, realizado: 1140.00 },
+      { ativo: 'HGLG11 (Logística)', orcado: 800, realizado: 912.00 },
+      { ativo: 'XPML11 (Shopping)', orcado: 600, realizado: 602.00 },
+    ];
+
+    function renderAudit() {
+      const tbody = document.getElementById('auditBody');
+      tbody.innerHTML = AUDIT_ROWS.map((r) => {
+        const diff = ((r.realizado - r.orcado) / r.orcado) * 100;
+        const pos = diff >= 0;
+        return `
+          <tr class="hover:bg-slate-900/40 transition-colors">
+            <td class="py-3 px-4 font-semibold">${r.ativo}</td>
+            <td class="py-3 px-4 text-right">${fmtBRL.format(r.orcado)}</td>
+            <td class="py-3 px-4 text-right font-bold">${fmtBRL.format(r.realizado)}</td>
+            <td class="py-3 px-4 text-right ${pos ? 'text-[#22C55E]' : 'text-[#EF4444]'}">${pos ? '+' : ''}${diff.toFixed(2).replace('.', ',')}%</td>
+            <td class="py-3 px-4 text-right">
+              <span class="px-2 py-0.5 rounded ${pos ? 'bg-[#22C55E]/15 text-[#22C55E]' : 'bg-[#EF4444]/15 text-[#EF4444]'}">${pos ? 'Acima da Meta' : 'Abaixo'}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function animateCountUp(target) {
+      const el = document.getElementById('heroCountUp');
+      const start = performance.now();
+      const dur = 900;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmtBRL.format(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.body.className = isDark
+        ? 'bg-[#070b14] text-slate-100 min-h-screen transition-colors duration-300'
+        : 'bg-slate-50 text-slate-900 min-h-screen transition-colors duration-300';
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+    }
+
+    function exportAuditExcel() {
+      const lines = ['Ativo;Orcado;Realizado;Variancia_%'];
+      AUDIT_ROWS.forEach((r) => {
+        const v = (((r.realizado - r.orcado) / r.orcado) * 100).toFixed(2).replace('.', ',');
+        lines.push(`${r.ativo};${r.orcado.toFixed(2).replace('.', ',')};${r.realizado.toFixed(2).replace('.', ',')};${v}%`);
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fiishub_auditoria_bi.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderAudit();
+    animateCountUp(3650.40);
+  </script>
+</body>
+</html>

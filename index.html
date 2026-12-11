@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renda Passiva com Fundos Imobiliários • Hub FIIs</title>
+  <meta name="description" content="Hub FIIs: cotações ao vivo da B3, simulador de renda passiva, gestão completa de carteira em SQLite e Radar de Dividendos Inteligente." />
+  <meta property="og:title" content="Hub FIIs • Renda Passiva e Carteira de Fundos Imobiliários" />
+  <meta property="og:description" content="Analise FIIs, simule juros compostos com cotas inteiras e acompanhe seus dividendos da B3 em tempo real." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=25" />
+</head>
+<body>
+  <!-- Barra Superior Glass estilo Investidor10 -->
+  <nav class="top-navbar">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">FII</div>
+        <div>
+          <span class="brand-name">Hub FIIs</span>
+          <span class="brand-sub">Renda Passiva &amp; Carteira B3</span>
+        </div>
+        <div class="main-nav-tabs" role="tablist" aria-label="Navegação principal">
+          <button type="button" class="main-nav-tab active" data-view="landing">Início</button>
+          <button type="button" class="main-nav-tab" data-view="explorar">Explorar FIIs</button>
+          <button type="button" class="main-nav-tab" data-view="simulador">Simulador</button>
+          <button type="button" class="main-nav-tab" data-view="carteira">Minha Carteira</button>
+          <button type="button" class="main-nav-tab" data-view="radar">Radar de Dividendos</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <span id="liveStatus" class="live-status loading">
+          <i class="live-dot"></i>
+          <span id="liveStatusText">Conectando à API B3...</span>
+        </span>
+        <button id="btnThemeToggle" class="btn-mini btn-theme" type="button" title="Alternar para modo claro" aria-label="Alternar para modo claro">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       VIEW: LANDING PAGE FIISHUB (BASE INVESTIDOR10)
+       ========================================================= -->
+  <div id="viewLanding" class="landing-shell">
+    <!-- Hero Banner com Busca Global -->
+    <section class="lp-hero">
+      <div class="lp-hero-grid">
+        <div>
+          <span class="badge-pill">Hub FIIs • Portal Completo de Fundos Imobiliários</span>
+          <h1 class="lp-hero-title">Encontre os melhores FIIs e construa sua renda passiva</h1>
+          <p class="lp-hero-sub">
+            Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira em SQLite e Radar de Dividendos inteligente em um só lugar.
+          </p>
+
+          <form id="lpSearchForm" class="lp-search-bar">
+            <input id="lpSearchInput" type="text" placeholder="Digite o ticker do FII (ex: GARE11, MXRF11, HGLG11)..." autocomplete="off" />
+            <button type="submit" class="btn-primary">Buscar e Simular</button>
+          </form>
+
+          <div class="lp-quick-actions">
+            <button type="button" class="btn-primary btn-sm" data-go-view="simulador">Simulador de Renda Passiva</button>
+            <button type="button" class="lp-action-pill" data-go-view="carteira">Minha Carteira (SQLite)</button>
+            <button type="button" class="lp-action-pill" data-go-view="radar">Radar de Dividendos</button>
+          </div>
+        </div>
+
+        <div class="lp-hero-3d-wrap" aria-hidden="true">
+          <div class="lp-hero-3d-card">
+            <div class="lp-3d-head">
+              <span>Projeção Bola de Neve • FIIs B3</span>
+              <span class="lp-3d-pill">+12,4% DY</span>
+            </div>
+            <div class="lp-3d-metric">R$ 1.840,50<span>/mês</span></div>
+            <div class="lp-3d-sub">Renda passiva isenta de IR com reinvestimento automático</div>
+            <div class="lp-3d-bars">
+              <div class="lp-3d-bar" style="height:28%;"></div>
+              <div class="lp-3d-bar" style="height:38%;"></div>
+              <div class="lp-3d-bar" style="height:50%;"></div>
+              <div class="lp-3d-bar" style="height:64%;"></div>
+              <div class="lp-3d-bar" style="height:78%;"></div>
+              <div class="lp-3d-bar hi" style="height:96%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Faixa de Cotações ao Vivo -->
+    <section class="lp-ticker-strip" aria-label="Cotações ao vivo da B3">
+      <div class="lp-ticker-track" id="lpTickerStrip">
+        <span class="lp-strip-loading">Carregando cotações ao vivo da B3...</span>
+      </div>
+    </section>
+
+    <div class="lp-content-full">
+      <!-- FAIXA 1: Rankings de FIIs (3 Colunas estilo Investidor10) -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Rankings de Fundos Imobiliários</h2>
+                <p class="section-sub">Clique em qualquer fundo para abrir no Simulador com cotação e dividendo ao vivo</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" data-go-view="simulador">Abrir Simulador completo</button>
+            </div>
+
+            <div class="lp-rankings-grid">
+              <article class="card lp-rank-card">
+                <div class="lp-rank-head">
+                  <h3>Maiores Dividend Yields</h3>
+                  <span class="kpi-tag emerald">DY 12M</span>
+                </div>
+                <div id="lpRankDy" class="lp-rank-list"></div>
+              </article>
+
+              <article class="card lp-rank-card">
+                <div class="lp-rank-head">
+                  <h3>FIIs Mais Populares</h3>
+                  <span class="kpi-tag gold-outline">Liquidez B3</span>
+                </div>
+                <div id="lpRankPop" class="lp-rank-list"></div>
+              </article>
+
+              <article class="card lp-rank-card">
+                <div class="lp-rank-head">
+                  <h3>Melhores Oportunidades</h3>
+                  <span class="kpi-tag neutral">DY Mensal</span>
+                </div>
+                <div id="lpRankOpp" class="lp-rank-list"></div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA ESCURA 1: Agenda de Dividendos & Últimos Proventos -->
+      <div class="lp-band lp-band-dark">
+        <div class="lp-band-inner">
+          <section class="lp-section">
+            <div class="lp-section-head">
+              <div>
+                <h2>Agenda de Dividendos B3</h2>
+                <p class="section-sub">Últimos proventos pagos e yield mensal calculado sobre a cotação atual</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" data-go-view="radar">Ver Calendário 12M no Radar</button>
+            </div>
+            <div class="card">
+              <div class="table-scroll" style="max-height:360px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fundo</th>
+                      <th>Nome</th>
+                      <th>Cotação Atual</th>
+                      <th>Último Dividendo</th>
+                      <th>DY Mensal</th>
+                      <th>DY (12M)</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lpAgendaBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 2: Preview da Minha Carteira + Acesso às 8 Áreas -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Gerencie sua Carteira de Investimentos</h2>
+                <p class="section-sub">Dados reais salvos no banco SQLite com acesso direto a todos os 8 módulos</p>
+              </div>
+              <button type="button" class="btn-primary btn-sm" data-go-view="carteira">Acessar Minha Carteira</button>
+            </div>
+
+            <div class="card lp-wallet-preview">
+              <div class="lp-wallet-kpis">
+                <div class="indicator-box">
+                  <span class="ind-label">Patrimônio Total</span>
+                  <strong class="ind-value" id="lpWalletPatrimonio">--</strong>
+                  <span class="ind-sub" id="lpWalletVar">Carteira Aposentadoria</span>
+                </div>
+                <div class="indicator-box">
+                  <span class="ind-label">Lucro Total</span>
+                  <strong class="ind-value val-emerald" id="lpWalletLucro">--</strong>
+                  <span class="ind-sub">Ganho de capital + proventos</span>
+                </div>
+                <div class="indicator-box">
+                  <span class="ind-label">Proventos (12M)</span>
+                  <strong class="ind-value val-emerald" id="lpWalletProv">--</strong>
+                  <span class="ind-sub">Recebidos na carteira</span>
+                </div>
+                <div class="indicator-box">
+                  <span class="ind-label">Rentabilidade</span>
+                  <strong class="ind-value" id="lpWalletRent">--</strong>
+                  <span class="ind-sub">Acumulada</span>
+                </div>
+              </div>
+
+              <div class="lp-wallet-modules">
+                <button type="button" class="lp-mod-btn" data-go-carteira="resumo"><strong>Resumo</strong><span>Visão geral e gráficos</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="posicoes"><strong>Posições</strong><span>Notas, % ideal e compras</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="proventos"><strong>Proventos</strong><span>Matriz mensal e histórico</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="patrimonio"><strong>Patrimônio</strong><span>Consolidação por classe</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="rentabilidade"><strong>Rentabilidade</strong><span>Carteira vs CDI</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="analise"><strong>Análise</strong><span>Saúde financeira (0–100)</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="lancamentos"><strong>Lançamentos</strong><span>Compras, vendas e SQLite</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="metas"><strong>Metas</strong><span>Objetivos e progresso</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 3: Ferramentas da Plataforma -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Todas as Ferramentas do Hub FIIs</h2>
+                <p class="section-sub">Acesse qualquer módulo da plataforma com um clique</p>
+              </div>
+            </div>
+            <div class="lp-tools-grid">
+              <article class="card lp-tool-card" data-go-view="simulador">
+                <div class="lp-tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </div>
+                <span class="kpi-tag emerald">Simulação</span>
+                <h3>Simulador de Renda Passiva</h3>
+                <p>Projeção mês a mês com cotas inteiras, caixa residual, horas de trabalho e destaques dourados.</p>
+                <span class="lp-tool-link">Abrir Simulador →</span>
+              </article>
+
+              <article class="card lp-tool-card" data-go-view="carteira">
+                <div class="lp-tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                </div>
+                <span class="kpi-tag gold-outline">SQLite</span>
+                <h3>Minha Carteira Completa</h3>
+                <p>8 módulos no padrão Investidor10 com banco de dados local, cotações da B3 e metas.</p>
+                <span class="lp-tool-link">Abrir Carteira →</span>
+              </article>
+
+              <article class="card lp-tool-card" data-go-view="radar">
+                <div class="lp-tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/></svg>
+                </div>
+                <span class="kpi-tag gold">Inteligência</span>
+                <h3>Radar de Dividendos</h3>
+                <p>Curva Bola de Neve, calendário sazonal de 12 meses e otimizador de novos aportes.</p>
+                <span class="lp-tool-link">Abrir Radar →</span>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 4: Depoimentos (3 cards) -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>O que dizem os investidores</h2>
+                <p class="section-sub">Feedback de quem acompanha dividendos e metas no Hub FIIs diariamente</p>
+              </div>
+            </div>
+            <div class="lp-testimonials-grid">
+              <article class="card lp-testi-card">
+                <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
+                <p class="lp-testi-text">"O simulador de cotas inteiras com caixa acumulado mostra exatamente quando meus dividendos começam a comprar novas cotas sozinhos."</p>
+                <div class="lp-testi-author">
+                  <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                  <div><strong>Rafael Mendes</strong><span>Investidor em FIIs desde 2021</span></div>
+                </div>
+              </article>
+
+              <article class="card lp-testi-card">
+                <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
+                <p class="lp-testi-text">"Ter a carteira salva localmente em SQLite com comparação contra o CDI e análise de saúde financeira me economiza horas de planilha."</p>
+                <div class="lp-testi-author">
+                  <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                  <div><strong>Camila Duarte</strong><span>Engenheira &amp; Cotista B3</span></div>
+                </div>
+              </article>
+
+              <article class="card lp-testi-card">
+                <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
+                <p class="lp-testi-text">"O Radar de Dividendos e a busca por categorias deixam muito rápido comparar P/VP, liquidez e proventos de Logística, Papel e Shoppings."</p>
+                <div class="lp-testi-author">
+                  <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                  <div><strong>Lucas Ferreira</strong><span>Analista Financeiro</span></div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 5: Planos (3 tiers, destaque no central) -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Planos Hub FIIs</h2>
+                <p class="section-sub">Comece gratuitamente e evolua sua estratégia de renda passiva</p>
+              </div>
+            </div>
+            <div class="lp-pricing-grid">
+              <article class="card lp-price-card">
+                <h3>Essencial</h3>
+                <div class="lp-price-val">R$ 0 <span>/mês</span></div>
+                <ul class="lp-price-list">
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Simulador de Renda Passiva</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Explorar FIIs por Categorias</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Cotações da B3 ao vivo</li>
+                </ul>
+                <button type="button" class="btn-secondary" data-go-view="simulador">Usar Gratuitamente</button>
+              </article>
+
+              <article class="card lp-price-card featured">
+                <span class="lp-price-badge">Mais Popular</span>
+                <h3>Hub Pro</h3>
+                <div class="lp-price-val">R$ 29,90 <span>/mês</span></div>
+                <ul class="lp-price-list">
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Carteira SQLite com 8 módulos</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Radar de Dividendos Inteligente</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Exportação CSV e Metas</li>
+                </ul>
+                <button type="button" class="btn-primary" data-go-view="carteira">Acessar Hub Pro</button>
+              </article>
+
+              <article class="card lp-price-card">
+                <h3>Assessoria &amp; Family</h3>
+                <div class="lp-price-val">R$ 79,90 <span>/mês</span></div>
+                <ul class="lp-price-list">
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Múltiplas carteiras ilimitadas</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Comparador CDI / IPCA / IFIX</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Suporte prioritário</li>
+                </ul>
+                <button type="button" class="btn-secondary" data-go-view="radar">Explorar Recursos</button>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 6: CTA Final -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <div class="lp-cta-final">
+            <div>
+              <h2>Pronto para construir sua renda passiva mensal com FIIs?</h2>
+              <p>Simule seus aportes agora mesmo ou acompanhe sua carteira real com cotações ao vivo da B3.</p>
+            </div>
+            <div class="lp-cta-btns">
+              <button type="button" class="btn-primary" data-go-view="simulador">Começar Simulação</button>
+              <button type="button" class="btn-secondary" data-go-view="explorar">Explorar Categorias</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer completo -->
+    <footer class="lp-footer">
+      <div class="lp-footer-inner">
+        <div class="lp-footer-brand">
+          <div>
+            <strong>Hub FIIs</strong>
+            <p>Simulador, Carteira em SQLite e Radar de Dividendos com cotações da B3 em tempo real.</p>
+            <div class="lp-footer-social" aria-label="Redes sociais">
+              <a class="lp-social-btn" href="#instagram" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+              <a class="lp-social-btn" href="#youtube" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
+              <a class="lp-social-btn" href="#linkedin" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="lp-footer-cols">
+          <div>
+            <h4>Módulos</h4>
+            <button type="button" data-go-view="explorar">Explorar FIIs</button>
+            <button type="button" data-go-view="simulador">Simulador</button>
+            <button type="button" data-go-view="carteira">Minha Carteira</button>
+            <button type="button" data-go-view="radar">Radar de Dividendos</button>
+          </div>
+          <div>
+            <h4>Categorias SEO</h4>
+            <button type="button" data-go-view="explorar">FIIs de Logística</button>
+            <button type="button" data-go-view="explorar">FIIs de Papel (CRI)</button>
+            <button type="button" data-go-view="explorar">FIIs de Shoppings</button>
+            <button type="button" data-go-view="explorar">Fiagros</button>
+          </div>
+          <div>
+            <h4>Análises</h4>
+            <button type="button" data-go-carteira="rentabilidade">Rentabilidade vs CDI</button>
+            <button type="button" data-go-carteira="analise">Saúde da Carteira</button>
+            <button type="button" data-go-carteira="metas">Metas</button>
+          </div>
+        </div>
+      </div>
+      <div class="lp-footer-bottom">
+        <div class="lp-footer-legal-links">
+          <a href="#privacidade">Política de Privacidade</a>
+          <a href="#termos">Termos de Uso</a>
+          <a href="#contato">Contato</a>
+        </div>
+        <span>© 2026 Hub FIIs. Todos os direitos reservados.</span>
+        <span>O FIIHub tem caráter estritamente informativo e educativo, utilizando apenas dados públicos (como B3 e CVM). O site não faz recomendações de compra de ativos e não se responsabiliza pelas decisões tomadas pelos investidores.</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="viewSimulador" class="app-shell hidden">
+    <header class="hero-header">
+      <div class="hero-title-group">
+        <span class="badge-pill">Simulador de FIIs • Cotações ao Vivo + Juros Compostos</span>
+        <h1>Renda Passiva com Fundos Imobiliários</h1>
+        <p class="subtitle">
+          Acompanhe indicadores reais da B3, histórico de proventos e simule mês a mês o acúmulo de cotas inteiras com reinvestimento automático dos dividendos.
+        </p>
+      </div>
+    </header>
+
+    <section class="quick-tickers-bar" aria-label="FIIs populares">
+      <div class="quick-tickers" role="group" aria-label="Selecionar fundo imobiliário">
+        <span class="quick-label">FIIs populares</span>
+        <button type="button" class="ticker-chip active" data-ticker="GARE11">GARE11</button>
+        <button type="button" class="ticker-chip" data-ticker="MXRF11">MXRF11</button>
+        <button type="button" class="ticker-chip" data-ticker="HGLG11">HGLG11</button>
+        <button type="button" class="ticker-chip" data-ticker="XPML11">XPML11</button>
+        <button type="button" class="ticker-chip" data-ticker="BTLG11">BTLG11</button>
+        <button type="button" class="ticker-chip" data-ticker="KNRI11">KNRI11</button>
+        <button type="button" class="ticker-chip" data-ticker="VISC11">VISC11</button>
+        <button type="button" class="ticker-chip" data-ticker="KNCR11">KNCR11</button>
+      </div>
+    </section>
+
+    <section class="card raiox-card" aria-label="Indicadores do fundo selecionado">
+      <div class="raiox-header">
+        <div class="raiox-identity">
+          <div class="raiox-ticker-badge" id="raioxTicker">GARE11</div>
+          <div>
+            <h2 class="raiox-name" id="raioxName">FII GUARDIANCI ER</h2>
+            <span class="raiox-meta" id="raioxMeta">Fundo Imobiliário • Dados B3 em tempo real</span>
+          </div>
+        </div>
+        <div class="raiox-price-box">
+          <span class="raiox-price-label">Cotação Atual</span>
+          <div class="raiox-price-row">
+            <strong class="raiox-price" id="indCotacao">--</strong>
+            <span class="var-pill neutral" id="indVariacao">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="indicators-grid">
+        <div class="indicator-box">
+          <span class="ind-label">DY (12 Meses)</span>
+          <strong class="ind-value val-emerald" id="indDy12m">--</strong>
+          <span class="ind-sub" id="indSum12m">Soma 12m: --</span>
+        </div>
+        <div class="indicator-box">
+          <span class="ind-label">DY Mensal (Último)</span>
+          <strong class="ind-value" id="indDyMensal">--</strong>
+          <span class="ind-sub">Base cotação atual</span>
+        </div>
+        <div class="indicator-box">
+          <span class="ind-label">Último Dividendo</span>
+          <strong class="ind-value val-emerald" id="indUltDiv">--</strong>
+          <span class="ind-sub" id="indUltDivData">Data base: --</span>
+        </div>
+        <div class="indicator-box">
+          <span class="ind-label">Média Div. (12M)</span>
+          <strong class="ind-value" id="indMediaDiv">--</strong>
+          <span class="ind-sub">Provento médio mensal</span>
+        </div>
+        <div class="indicator-box">
+          <span class="ind-label">Mínima 52 Sem.</span>
+          <strong class="ind-value" id="indMin52">--</strong>
+          <span class="ind-sub">Menor preço no ano</span>
+        </div>
+        <div class="indicator-box">
+          <span class="ind-label">Máxima 52 Sem.</span>
+          <strong class="ind-value" id="indMax52">--</strong>
+          <span class="ind-sub">Maior preço no ano</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card inputs-card" aria-label="Parâmetros da simulação">
+      <div class="inputs-header">
+        <h2>Parâmetros da Simulação</h2>
+        <span class="inputs-sub">Edite qualquer campo abaixo para recalcular instantaneamente</span>
+      </div>
+      <div class="inputs-grid">
+        <div class="input-field">
+          <label for="inputFundo">Nome do fundo</label>
+          <div class="input-wrapper has-action">
+            <input id="inputFundo" type="text" value="GARE11" maxlength="12" autocomplete="off" />
+            <button id="btnFetchTicker" class="input-action-btn" type="button" title="Buscar cotação atualizada">Buscar</button>
+          </div>
+          <span class="input-hint" id="fundNameHint">Digite qualquer ticker da B3 e aperte Enter</span>
+        </div>
+
+        <div class="input-field">
+          <label for="inputAporte">Aporte mensal</label>
+          <div class="input-wrapper has-prefix">
+            <span class="prefix">R$</span>
+            <input id="inputAporte" type="number" value="300" min="0" step="10" />
+          </div>
+          <span class="input-hint">Equivalente a 160h/mês</span>
+        </div>
+
+        <div class="input-field">
+          <label for="inputPreco">Preço da cota</label>
+          <div class="input-wrapper has-prefix">
+            <span class="prefix">R$</span>
+            <input id="inputPreco" type="number" value="7.98" min="0.01" step="0.01" />
+          </div>
+          <span class="input-hint">Somente cotas inteiras</span>
+        </div>
+
+        <div class="input-field">
+          <label for="inputDividendo">Dividendo mensal / cota</label>
+          <div class="input-wrapper has-prefix">
+            <span class="prefix">R$</span>
+            <input id="inputDividendo" type="number" value="0.08" min="0" step="0.01" />
+          </div>
+          <span class="input-hint" id="dyHint">DY mensal: 1,00%</span>
+        </div>
+
+        <div class="input-field">
+          <label for="inputMeta">Meta de renda mensal</label>
+          <div class="input-wrapper has-prefix">
+            <span class="prefix">R$</span>
+            <input id="inputMeta" type="number" value="300" min="1" step="10" />
+          </div>
+          <span class="input-hint" id="cotasMetaHint">3.750 cotas necessárias</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="card kpi-card kpi-highlight">
+        <div class="kpi-top">
+          <span class="kpi-label">Tempo para atingir a meta</span>
+          <span class="kpi-tag gold" id="kpiFundoTag">GARE11</span>
+        </div>
+        <div class="kpi-big-value" id="kpiTempoMeta">--</div>
+        <div class="kpi-sub" id="kpiTempoMetaSub">Calculando...</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">1ª cota só com dividendos</span>
+          <span class="kpi-tag gold-outline">Número Mágico</span>
+        </div>
+        <div class="kpi-big-value" id="kpiPrimeiraCota">--</div>
+        <div class="kpi-sub" id="kpiPrimeiraCotaSub">--</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Patrimônio ao atingir a meta</span>
+          <span class="kpi-tag emerald">Investido + Caixa</span>
+        </div>
+        <div class="kpi-big-value" id="kpiPatrimonioMeta">--</div>
+        <div class="kpi-sub" id="kpiPatrimonioVsGuardado">--</div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Horas de trabalho na meta</span>
+          <span class="kpi-tag neutral">Base 160h/mês</span>
+        </div>
+        <div class="kpi-big-value" id="kpiHorasMeta">--</div>
+        <div class="kpi-sub" id="kpiHorasMetaSub">Equivalência do dividendo vs aporte</div>
+      </article>
+    </section>
+
+    <section class="charts-layout">
+      <article class="card chart-card" aria-label="Gráfico da evolução do dividendo mensal">
+        <div class="section-header">
+          <div>
+            <div class="chart-mode-tabs" role="tablist" aria-label="Tipo de gráfico">
+              <button type="button" class="mode-tab active" data-chart-mode="dividend">Evolução do Dividendo</button>
+              <button type="button" class="mode-tab" data-chart-mode="wealth">Patrimônio vs Sem Investir</button>
+            </div>
+            <p class="section-sub" id="chartSubtitle">Crescimento da renda passiva mensal até atingir a meta</p>
+          </div>
+          <div class="horizon-controls" role="group" aria-label="Horizonte de visualização">
+            <button type="button" class="pill-btn active" data-horizon="goal">Até a meta</button>
+            <button type="button" class="pill-btn" data-horizon="120">10 anos</button>
+            <button type="button" class="pill-btn" data-horizon="240">20 anos</button>
+            <button type="button" class="pill-btn" data-horizon="360">30 anos</button>
+          </div>
+        </div>
+
+        <div class="chart-legend" id="chartLegend">
+          <span class="legend-item"><i class="dot emerald"></i> Dividendo mensal</span>
+          <span class="legend-item"><i class="line-dashed"></i> Meta de renda</span>
+          <span class="legend-item"><i class="dot gold"></i> Marcos dourados (1ª cota / Meta)</span>
+        </div>
+
+        <div class="chart-wrapper" id="chartWrapper">
+          <svg id="dividendChart" viewBox="0 0 960 320" preserveAspectRatio="none" role="img" aria-label="Gráfico de evolução"></svg>
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+        </div>
+      </article>
+
+      <article class="card history-card" aria-label="Histórico de proventos nos últimos 12 meses">
+        <div class="section-header">
+          <div>
+            <h2>Proventos (12 Meses)</h2>
+            <p class="section-sub" id="historySub">Pagamentos reais registrados na B3</p>
+          </div>
+          <span class="kpi-tag emerald" id="historyTickerTag">GARE11</span>
+        </div>
+        <div class="bars-container" id="dividendBars">
+          <div class="bars-empty">Carregando histórico...</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card table-card" aria-label="Tabela mês a mês">
+      <div class="section-header table-header-bar">
+        <div>
+          <h2>Projeção Mês a Mês</h2>
+          <p class="section-sub" id="tableSummary">As cotas compradas rendem a partir do mês seguinte. Sobras ficam em caixa.</p>
+        </div>
+        <div class="milestone-jumps">
+          <button type="button" id="btnJumpFirst" class="jump-btn gold-outline" disabled>Ir para 1ª cota pelo dividendo</button>
+          <button type="button" id="btnJumpGoal" class="jump-btn gold" disabled>Ir para mês da meta</button>
+          <button id="btnExportCsv" class="btn-primary btn-sm" type="button" title="Baixar tabela em CSV">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table id="simTable">
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Aporte</th>
+              <th>Cotas compradas</th>
+              <th>Total de cotas</th>
+              <th>Dividendo recebido</th>
+              <th>Cotas pelo dividendo</th>
+              <th>Caixa acumulado</th>
+              <th>Patrimônio</th>
+              <th>Sem investir</th>
+              <th>Horas de trabalho</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW: MINHA CARTEIRA -->
+  <div id="viewCarteira" class="app-shell hidden">
+    <section class="carteira-topbar card">
+      <div class="carteira-top-left">
+        <div class="portfolio-select-group">
+          <label for="selectPortfolio" class="sr-only">Carteira</label>
+          <select id="selectPortfolio" class="portfolio-select"></select>
+          <button id="btnNewPortfolio" class="btn-mini" type="button" title="Criar nova carteira">+ Nova</button>
+        </div>
+        <div class="carteira-subtabs" role="tablist">
+          <button type="button" class="c-subtab active" data-ctab="resumo">Resumo</button>
+          <button type="button" class="c-subtab" data-ctab="posicoes">Posições</button>
+          <button type="button" class="c-subtab" data-ctab="proventos">Proventos</button>
+          <button type="button" class="c-subtab" data-ctab="patrimonio">Patrimônio</button>
+          <button type="button" class="c-subtab" data-ctab="rentabilidade">Rentabilidade</button>
+          <button type="button" class="c-subtab" data-ctab="analise">Análise</button>
+          <button type="button" class="c-subtab" data-ctab="lancamentos">Lançamentos</button>
+          <button type="button" class="c-subtab" data-ctab="metas">Metas</button>
+        </div>
+      </div>
+      <div class="carteira-top-right">
+        <button id="btnOpenLancamento" class="btn-primary" type="button">+ Adicionar Lançamento</button>
+      </div>
+    </section>
+
+    <div id="ctabResumo" class="carteira-tab-pane">
+      <section class="carteira-kpi-grid">
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Patrimônio total</span><span class="var-pill neutral" id="cPatrimonioVar">--</span></div>
+          <div class="c-kpi-val" id="cPatrimonioTotal">R$ 0,00</div>
+          <div class="c-kpi-foot">Valor aplicado: <strong id="cValorInvestido">R$ 0,00</strong></div>
+        </article>
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Lucro total</span></div>
+          <div class="c-kpi-val" id="cLucroTotal">R$ 0,00</div>
+          <div class="c-kpi-foot c-kpi-split">
+            <span>Ganho Capital: <strong id="cGanhoCapital">R$ 0,00</strong></span>
+            <span>Proventos: <strong id="cDividendosRec">R$ 0,00</strong></span>
+          </div>
+        </article>
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Proventos Recebidos (12M)</span></div>
+          <div class="c-kpi-val val-emerald" id="cProventos12m">R$ 0,00</div>
+          <div class="c-kpi-foot">Total histórico: <strong id="cProventosTotal">R$ 0,00</strong></div>
+        </article>
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Rentabilidade</span></div>
+          <div class="c-rent-grid">
+            <div class="c-rent-item"><span class="c-rent-sub">Últimos 12 meses</span><svg id="spark12m" class="c-spark" viewBox="0 0 110 34"></svg><span class="var-pill neutral" id="cRent12m">0,00%</span></div>
+            <div class="c-rent-item"><span class="c-rent-sub">Total</span><svg id="sparkTotal" class="c-spark" viewBox="0 0 110 34"></svg><span class="var-pill neutral" id="cRentTotal">0,00%</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="carteira-charts-grid">
+        <article class="card">
+          <div class="section-header">
+            <div><h2>Evolução do Patrimônio</h2><p class="section-sub">Valor aplicado vs Ganho de capital mês a mês</p></div>
+            <div class="chart-legend" style="margin:0;">
+              <span class="legend-item"><i class="dot emerald"></i> Valor aplicado</span>
+              <span class="legend-item"><i class="dot emerald-light"></i> Ganho de capital</span>
+            </div>
+          </div>
+          <div class="c-evo-wrapper"><svg id="cEvolutionChart" viewBox="0 0 680 250" preserveAspectRatio="none"></svg></div>
+        </article>
+        <article class="card">
+          <div class="section-header"><div><h2>Ativos na Carteira</h2><p class="section-sub">Distribuição por classe</p></div></div>
+          <div class="donut-layout"><svg id="cDonutChart" class="donut-svg" viewBox="0 0 180 180"></svg><div id="cDonutLegend" class="donut-legend"></div></div>
+        </article>
+      </section>
+
+      <section class="meus-ativos-section">
+        <div class="meus-ativos-header">
+          <h2>Meus Ativos <span id="cTotalAtivosCount" class="ativos-count">(0)</span></h2>
+          <button id="btnAddFromList" class="btn-secondary btn-sm" type="button">+ Adicionar Lançamento</button>
+        </div>
+        <div id="cAccordions" class="accordions-list"></div>
+      </section>
+    </div>
+
+    <div id="ctabPosicoes" class="carteira-tab-pane hidden">
+      <section class="carteira-kpi-grid">
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Patrimônio total</span><span class="var-pill neutral" id="pPatrimonioVar">--</span></div>
+          <div class="c-kpi-val" id="pPatrimonioTotal">R$ 0,00</div>
+          <div class="c-kpi-foot">Valor investido: <strong id="pValorInvestido">R$ 0,00</strong></div>
+        </article>
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Destaques da carteira</span></div>
+          <div class="p-highlights">
+            <div><span class="c-rent-sub">Melhor posição</span><strong id="pBestTicker">--</strong><span class="var-pill pos" id="pBestVar">--</span></div>
+            <div><span class="c-rent-sub">Pior posição</span><strong id="pWorstTicker">--</strong><span class="var-pill neg" id="pWorstVar">--</span></div>
+          </div>
+        </article>
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Posições no lucro</span></div>
+          <div class="c-kpi-val" id="pLucroCount">0 de 0</div>
+          <div class="p-profit-bar"><div id="pProfitFill" class="p-profit-fill" style="width:0%"></div></div>
+          <div class="c-kpi-foot c-kpi-split"><span class="val-emerald" id="pProfitYes">0 no lucro</span><span class="val-neg" id="pProfitNo">0 no prejuízo</span></div>
+        </article>
+        <article class="card c-kpi-card">
+          <div class="c-kpi-head"><span class="c-kpi-label">Oportunidades de compra</span></div>
+          <div class="c-kpi-val" id="pOppCount">0 ativos</div>
+          <div class="c-kpi-foot">Abaixo do % ideal definido</div>
+        </article>
+      </section>
+
+      <section class="meus-ativos-section">
+        <div class="meus-ativos-header">
+          <h2>Meus Ativos <span id="pTotalAtivosCount" class="ativos-count">(0)</span></h2>
+          <button id="btnConfigIdeal" class="btn-secondary btn-sm" type="button">Configurar % ideal da carteira</button>
+        </div>
+        <div id="pAccordions" class="accordions-list"></div>
+      </section>
+    </div>
+
+    <div id="ctabProventos" class="carteira-tab-pane hidden">
+      <section class="prov-top-grid">
+        <article class="card prov-summary-card">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Resumo</h2>
+          <div class="prov-stat-block"><span class="c-rent-sub">Média Mensal (últ. 12 meses)</span><div class="prov-big" id="provMedia12m">R$ 0,00</div></div>
+          <div class="prov-stat-block"><span class="c-rent-sub">Total de 12 meses</span><div class="prov-med val-emerald" id="provTotal12m">R$ 0,00</div></div>
+          <div class="prov-stat-block"><span class="c-rent-sub">Total da carteira</span><div class="prov-med" id="provTotalGeral">R$ 0,00</div></div>
+          <div style="margin-top:8px;">
+            <span class="c-rent-sub">Distribuição de proventos em 12 meses</span>
+            <div class="donut-layout" style="min-height:140px;margin-top:8px;">
+              <svg id="provDonutChart" class="donut-svg" style="width:130px;height:130px;" viewBox="0 0 180 180"></svg>
+              <div id="provDonutLegend" class="donut-legend" style="min-width:110px;"></div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="section-header">
+            <div><h2>Evolução de Proventos</h2><p class="section-sub">Proventos recebidos por período</p></div>
+            <div class="horizon-controls">
+              <button type="button" class="pill-btn active" data-prov-mode="mensal">Mensal</button>
+              <button type="button" class="pill-btn" data-prov-mode="anual">Anual</button>
+            </div>
+          </div>
+          <div class="c-evo-wrapper" style="height:280px;"><svg id="provBarChart" viewBox="0 0 680 260" preserveAspectRatio="none"></svg></div>
+        </article>
+      </section>
+      <section class="card">
+        <div class="section-header" style="margin-bottom:12px;"><h2>Histórico mensal</h2><span class="kpi-tag emerald" id="provMatrixTotalTag">Total: R$ 0,00</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ano</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th><th>Média</th><th>Total</th></tr></thead>
+            <tbody id="provMatrixBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <div class="section-header" style="margin-bottom:12px;"><h2>Meus proventos</h2><span class="section-sub" id="provListSub">Pagamentos registrados</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ativo</th><th>Tipo de ativo</th><th>Status</th><th>Tipo</th><th>Data Pagamento</th><th>Quantidade</th><th>Valor do div.</th><th>Total líquido</th></tr></thead>
+            <tbody id="provListBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="ctabPatrimonio" class="carteira-tab-pane hidden">
+      <article class="card">
+        <div class="section-header"><div><h2>Evolução do Patrimônio</h2><p class="section-sub">Valor aplicado + Ganho de capital</p></div></div>
+        <div class="c-evo-wrapper" style="height:260px;"><svg id="patEvolutionChart" viewBox="0 0 900 250" preserveAspectRatio="none"></svg></div>
+      </article>
+      <section class="meus-ativos-section">
+        <h2>Consolidação do patrimônio</h2>
+        <div id="patConsolidationList" class="pat-consolidation-grid"></div>
+      </section>
+    </div>
+
+    <div id="ctabRentabilidade" class="carteira-tab-pane hidden">
+      <section class="rent-top-grid">
+        <div class="rent-left-kpis">
+          <article class="card c-kpi-card"><span class="c-kpi-label">Rentabilidade total</span><div class="c-kpi-val" id="rRentTotalVal">0,00%</div><div class="c-kpi-foot" id="rRentTotalCdi">Comparado ao CDI</div></article>
+          <article class="card c-kpi-card"><span class="c-kpi-label">Últimos 12 meses</span><div class="c-kpi-val" id="rRent12mVal">0,00%</div><div class="c-kpi-foot" id="rRent12mCdi">Comparado ao CDI</div></article>
+          <article class="card c-kpi-card"><span class="c-kpi-label">CDI acumulado no período</span><div class="c-kpi-val val-emerald" id="rCdiTotalVal">0,00%</div><div class="c-kpi-foot">Referência de renda fixa</div></article>
+        </div>
+        <article class="card">
+          <div class="section-header">
+            <div><h2>Rentabilidade comparada com índices</h2><p class="section-sub">Carteira vs CDI</p></div>
+            <div class="chart-legend" style="margin:0;"><span class="legend-item"><i class="dot" style="background:#3b82f6;"></i> Rentabilidade</span><span class="legend-item"><i class="dot gold"></i> CDI</span></div>
+          </div>
+          <div class="c-evo-wrapper" style="height:260px;"><svg id="rentCompareChart" viewBox="0 0 680 250" preserveAspectRatio="none"></svg></div>
+        </article>
+      </section>
+      <section class="card">
+        <div class="section-header" style="margin-bottom:12px;"><h2>Rentabilidade mensal</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ano</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th><th>Retorno anual</th><th>Acumulado</th></tr></thead>
+            <tbody id="rentMatrixBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="ctabAnalise" class="carteira-tab-pane hidden">
+      <section class="analise-top-grid">
+        <article class="card">
+          <h2 style="margin:0 0 14px;font-size:1.05rem;">Saúde financeira da carteira</h2>
+          <div class="health-layout">
+            <div class="health-ring-wrap"><svg id="analiseRing" viewBox="0 0 120 120" class="health-ring"></svg><div class="health-ring-text"><strong id="analiseOverall">0</strong><span>/ 100</span></div></div>
+            <div class="health-bars" id="analiseSubScores"></div>
+          </div>
+        </article>
+        <article class="card">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Maiores altas e baixas</h2>
+          <div class="movers-grid" id="analiseMovers"></div>
+        </article>
+      </section>
+      <section class="card">
+        <h2 style="margin:0 0 12px;font-size:1.05rem;">Diagnóstico dos ativos na carteira</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ativo</th><th>Classe</th><th>Nota</th><th>% Atual</th><th>% Ideal</th><th>Status de Alocação</th><th>Rentabilidade</th></tr></thead>
+            <tbody id="analiseDiagBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="ctabLancamentos" class="carteira-tab-pane hidden">
+      <article class="card">
+        <div class="section-header">
+          <div><h2>Consolidação de aportes</h2><p class="section-sub">Compras vs Vendas por mês</p></div>
+          <div class="chart-legend" style="margin:0;"><span class="legend-item"><i class="dot emerald"></i> Compras</span><span class="legend-item"><i class="dot" style="background:#f43f5e;"></i> Vendas</span></div>
+        </div>
+        <div class="c-evo-wrapper" style="height:230px;"><svg id="lancChart" viewBox="0 0 860 220" preserveAspectRatio="none"></svg></div>
+      </article>
+      <section class="card">
+        <div class="section-header" style="margin-bottom:14px;">
+          <div><h2>Histórico de Lançamentos</h2><p class="section-sub">Registros salvos no banco de dados SQLite (carteira.db)</p></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <input id="lancSearchInput" type="search" class="lanc-search" placeholder="Buscar ativo..." />
+            <button id="btnAddFromTx" class="btn-primary btn-sm" type="button">+ Novo Lançamento</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Data</th><th>Tipo</th><th>Classe</th><th>Ativo</th><th>Quantidade</th><th>Preço Unit.</th><th>Taxas</th><th>Total</th><th>Ação</th></tr></thead>
+            <tbody id="cLancamentosBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="ctabMetas" class="carteira-tab-pane hidden">
+      <section class="meus-ativos-section">
+        <div class="meus-ativos-header"><h2>Metas em andamento</h2><button id="btnOpenMetaModal" class="btn-secondary btn-sm" type="button">+ Criar nova meta</button></div>
+        <div id="metasActiveList" class="metas-list"></div>
+      </section>
+      <section class="meus-ativos-section" style="margin-top:8px;"><h2>Metas concluídas</h2><div id="metasDoneList" class="metas-list"></div></section>
+    </div>
+  </div>
+
+  <!-- VIEW: EXPLORAR FIIs POR CATEGORIAS & FICHA COMPLETA -->
+  <div id="viewExplorar" class="app-shell hidden">
+    <div class="container">
+      <section class="card exp-search-panel">
+        <div class="exp-search-top">
+          <div>
+            <span class="lp-badge">Catálogo B3 &amp; Indicadores Fundamentalistas</span>
+            <h1>Explorar FIIs por Categorias</h1>
+            <p class="subtitle">Pesquise qualquer ticker da B3 ou filtre pelos segmentos mais importantes para abrir a ficha completa do fundo.</p>
+          </div>
+          <form id="expSearchForm" class="exp-search-form" autocomplete="off">
+            <div class="input-wrapper exp-search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+              </svg>
+              <input id="expSearchInput" type="text" placeholder="Buscar por ticker ou nome (ex: GARE11, HGLG11, XPML11)..." />
+            </div>
+            <button id="expSearchBtn" class="btn-primary" type="submit">Buscar FII</button>
+          </form>
+        </div>
+        <div id="expCategoryPills" class="exp-category-pills" role="tablist" aria-label="Categorias de FIIs">
+          <button type="button" class="exp-cat-pill active" data-cat="Todos">Todos</button>
+          <button type="button" class="exp-cat-pill" data-cat="Logística">Logística</button>
+          <button type="button" class="exp-cat-pill" data-cat="Papel (CRI)">Papel (CRI)</button>
+          <button type="button" class="exp-cat-pill" data-cat="Shopping">Shopping</button>
+          <button type="button" class="exp-cat-pill" data-cat="Híbrido / Renda Urbana">Híbrido / Renda Urbana</button>
+          <button type="button" class="exp-cat-pill" data-cat="Fiagro">Fiagro</button>
+        </div>
+      </section>
+
+      <!-- Catálogo em Grid -->
+      <section id="expCatalogSection" class="exp-catalog-section">
+        <div class="exp-catalog-header">
+          <h2 id="expCatalogTitle">Todos os Fundos Imobiliários</h2>
+          <span id="expCatalogCount" class="exp-catalog-count">16 fundos</span>
+        </div>
+        <div id="expCatalogGrid" class="exp-catalog-grid"></div>
+      </section>
+
+      <!-- Ficha Detalhada estilo Investidor10 -->
+      <section id="expDetailSection" class="exp-detail-section hidden">
+        <div class="exp-detail-topbar">
+          <button id="expBackBtn" class="btn-secondary btn-sm" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Voltar às categorias
+          </button>
+          <div class="exp-detail-actions">
+            <button id="expBtnSimulate" class="btn-secondary btn-sm" type="button">Simular Renda Passiva</button>
+            <button id="expBtnAddCarteira" class="btn-primary btn-sm" type="button">+ Adicionar à Carteira</button>
+          </div>
+        </div>
+
+        <div class="card exp-detail-hero">
+          <div class="exp-detail-identity">
+            <div id="expDetBadge" class="exp-det-badge">FII</div>
+            <div>
+              <div class="exp-det-title-row">
+                <h2 id="expDetTicker">GARE11</h2>
+                <span id="expDetCategory" class="exp-det-cat-tag">Híbrido / Renda Urbana</span>
+              </div>
+              <p id="expDetFullName" class="exp-det-fullname">Guardian Real Estate FII</p>
+            </div>
+          </div>
+          <div id="expDetLiveStatus" class="exp-det-updated">Atualizado agora</div>
+        </div>
+
+        <!-- 5 Cards Principais (Cotação, DY 12M, P/VP, Liquidez Diária, Valorização 12M) -->
+        <div class="exp-kpi-5grid">
+          <div class="card exp-kpi-card">
+            <span class="exp-kpi-label">Cotação</span>
+            <strong id="expKpiPrice" class="exp-kpi-val">R$ 0,00</strong>
+            <span id="expKpiDayVar" class="exp-kpi-sub">0,00% hoje</span>
+          </div>
+          <div class="card exp-kpi-card">
+            <span class="exp-kpi-label">DY (12M)</span>
+            <strong id="expKpiDy" class="exp-kpi-val positive">0,00%</strong>
+            <span id="expKpiLastDiv" class="exp-kpi-sub">Último: R$ 0,00</span>
+          </div>
+          <div class="card exp-kpi-card">
+            <span class="exp-kpi-label">P/VP</span>
+            <strong id="expKpiPvp" class="exp-kpi-val">1,00</strong>
+            <span id="expKpiVpa" class="exp-kpi-sub">VP/Cota: R$ 0,00</span>
+          </div>
+          <div class="card exp-kpi-card">
+            <span class="exp-kpi-label">Liquidez Diária</span>
+            <strong id="expKpiLiq" class="exp-kpi-val">R$ 0,00</strong>
+            <span class="exp-kpi-sub">Média últimos 30 dias</span>
+          </div>
+          <div class="card exp-kpi-card">
+            <span class="exp-kpi-label">Valorização (12M)</span>
+            <strong id="expKpiVal12m" class="exp-kpi-val">0,00%</strong>
+            <span id="expKpiRange52" class="exp-kpi-sub">Mín/Máx 52s</span>
+          </div>
+        </div>
+
+        <!-- Gráfico de Cotação 12M -->
+        <div class="card exp-chart-card">
+          <div class="exp-section-head">
+            <h3>Cotação <span id="expChartTickerLabel">GARE11</span> (Últimos 12 meses)</h3>
+            <div class="exp-chart-pills">
+              <span id="expMin52Badge" class="exp-range-pill">Mín 52s: --</span>
+              <span id="expMax52Badge" class="exp-range-pill">Máx 52s: --</span>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <svg id="expPriceChart" viewBox="0 0 760 240" preserveAspectRatio="none" aria-label="Evolução da cotação nos últimos 12 meses"></svg>
+          </div>
+        </div>
+
+        <!-- Informações sobre o FII (Grid 2 colunas estilo Investidor10) -->
+        <div class="card exp-info-card">
+          <div class="exp-section-head">
+            <h3>Informações sobre o FII</h3>
+          </div>
+          <div id="expInfoGrid" class="exp-info-2col"></div>
+        </div>
+
+        <!-- Dividendos 12M (Gráfico + Tabela) -->
+        <div class="exp-div-layout">
+          <div class="card exp-div-chart-card">
+            <div class="exp-section-head">
+              <h3>Histórico de Dividendos (12M)</h3>
+              <span id="expDivTotal12m" class="exp-range-pill">Total 12M: --</span>
+            </div>
+            <div class="chart-wrapper">
+              <svg id="expDivChart" viewBox="0 0 560 220" preserveAspectRatio="none" aria-label="Dividendos pagos nos últimos 12 meses"></svg>
+            </div>
+          </div>
+          <div class="card exp-div-table-card">
+            <div class="exp-section-head">
+              <h3>Últimos Proventos Pagos</h3>
+            </div>
+            <div class="table-scroll" style="max-height:240px;">
+              <table>
+                <thead>
+                  <tr><th>Data</th><th>Valor</th><th>DY Mensal</th></tr>
+                </thead>
+                <tbody id="expDivTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sobre o Fundo & Checklist -->
+        <div class="card exp-about-card">
+          <div class="exp-section-head">
+            <h3>Sobre o <span id="expAboutTickerLabel">FII</span></h3>
+          </div>
+          <p id="expAboutText" class="exp-about-text"></p>
+          <div id="expChecklistGrid" class="exp-checklist-grid"></div>
+        </div>
+
+        <!-- Perguntas Frequentes (FAQ) -->
+        <div class="card exp-faq-card">
+          <div class="exp-section-head">
+            <h3>Perguntas Frequentes</h3>
+          </div>
+          <div id="expFaqList" class="exp-faq-list"></div>
+        </div>
+
+        <!-- FIIs Relacionados -->
+        <div class="card exp-related-card">
+          <div class="exp-section-head">
+            <h3>FIIs Relacionados no Mesmo Segmento</h3>
+          </div>
+          <div id="expRelatedGrid" class="exp-related-grid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- VIEW: RADAR DE DIVIDENDOS INTELIGENTE -->
+  <div id="viewRadar" class="radar-shell hidden">
+    <iframe id="radarFrame" src="radar.html?v=8" title="Radar de Dividendos Inteligente" class="radar-iframe"></iframe>
+  </div>
+
+  <!-- MODAIS -->
+  <div id="modalLancamento" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card card">
+      <div class="modal-header"><h2 id="modalTitle">Adicionar Lançamento</h2><button id="btnCloseModal" class="btn-close-modal" type="button" aria-label="Fechar">✕</button></div>
+      <form id="formLancamento" class="modal-form">
+        <div class="modal-grid">
+          <div class="input-field"><label for="mOpType">Tipo de operação</label><select id="mOpType" class="modal-select"><option value="compra">Compra</option><option value="venda">Venda</option><option value="provento">Provento / Dividendo</option></select></div>
+          <div class="input-field"><label for="mAssetClass">Classe do ativo</label><select id="mAssetClass" class="modal-select"><option value="FIIs">FIIs</option><option value="Ações">Ações</option><option value="Renda Fixa">Renda Fixa</option><option value="ETFs">ETFs</option><option value="Tesouro Direto">Tesouro Direto</option></select></div>
+          <div class="input-field"><label for="mTicker">Ativo / Ticker</label><div class="input-wrapper has-action"><input id="mTicker" type="text" placeholder="Ex: GARE11" required /><button id="btnModalFetchPrice" class="input-action-btn" type="button">Cotação</button></div></div>
+          <div class="input-field"><label for="mDate">Data</label><div class="input-wrapper"><input id="mDate" type="date" required /></div></div>
+          <div class="input-field"><label for="mQty">Quantidade</label><div class="input-wrapper"><input id="mQty" type="number" step="0.0001" min="0" value="1" required /></div></div>
+          <div class="input-field"><label for="mPrice">Preço unitário (R$)</label><div class="input-wrapper has-prefix"><span class="prefix">R$</span><input id="mPrice" type="number" step="0.0001" min="0" value="0" required /></div></div>
+          <div class="input-field"><label for="mFees">Taxas (R$)</label><div class="input-wrapper has-prefix"><span class="prefix">R$</span><input id="mFees" type="number" step="0.01" min="0" value="0" /></div></div>
+          <div class="input-field"><label>Total estimado</label><div class="modal-total-preview" id="mTotalPreview">R$ 0,00</div></div>
+        </div>
+        <div class="modal-actions"><button id="btnCancelModal" class="btn-secondary" type="button">Cancelar</button><button class="btn-primary" type="submit">Salvar Lançamento</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalMeta" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalMetaTitle">
+    <div class="modal-card card" style="max-width:500px;">
+      <div class="modal-header"><h2 id="modalMetaTitle">Criar nova meta</h2><button id="btnCloseMetaModal" class="btn-close-modal" type="button" aria-label="Fechar">✕</button></div>
+      <form id="formMeta" class="modal-form">
+        <div class="modal-grid" style="grid-template-columns:1fr;">
+          <div class="input-field"><label for="metaType">Tipo de meta</label><select id="metaType" class="modal-select"><option value="patrimonio">Total de patrimônio</option><option value="proventos">Média de Proventos Mensais recebidos</option></select></div>
+          <div class="input-field"><label for="metaTitle">Título da meta</label><div class="input-wrapper"><input id="metaTitle" type="text" value="Total de patrimônio" required /></div></div>
+          <div class="input-field"><label for="metaTarget">Objetivo (R$)</label><div class="input-wrapper has-prefix"><span class="prefix">R$</span><input id="metaTarget" type="number" step="10" min="1" value="5000" required /></div></div>
+          <div class="input-field"><label for="metaAporte">Aporte mensal previsto (R$)</label><div class="input-wrapper has-prefix"><span class="prefix">R$</span><input id="metaAporte" type="number" step="10" min="0" value="300" /></div></div>
+        </div>
+        <div class="modal-actions"><button id="btnCancelMetaModal" class="btn-secondary" type="button">Cancelar</button><button class="btn-primary" type="submit">Salvar Meta</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalIdeal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalIdealTitle">
+    <div class="modal-card card" style="max-width:480px;">
+      <div class="modal-header"><h2 id="modalIdealTitle">Configurar % ideal da carteira</h2><button id="btnCloseIdealModal" class="btn-close-modal" type="button" aria-label="Fechar">✕</button></div>
+      <form id="formIdeal" class="modal-form">
+        <div id="idealInputsList" class="modal-grid" style="grid-template-columns:1fr 1fr;"></div>
+        <div class="modal-actions"><button id="btnCancelIdealModal" class="btn-secondary" type="button">Cancelar</button><button class="btn-primary" type="submit">Salvar % Ideal</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js?v=14"></script>
+  <script src="carteira.js?v=15"></script>
+  <script src="explorar.js?v=2"></script>
+  <script src="landing.js?v=17"></script>
+</body>
+</html>

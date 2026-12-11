@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prévia Estrutura Completa • Hub FIIs</title>
+  <meta name="description" content="Hub FIIs: cotações ao vivo da B3, simulador de renda passiva, gestão completa de carteira em SQLite e Radar de Dividendos Inteligente." />
+  <meta property="og:title" content="Hub FIIs • Renda Passiva e Carteira de Fundos Imobiliários" />
+  <meta property="og:description" content="Analise FIIs, simule juros compostos com cotas inteiras e acompanhe seus dividendos da B3 em tempo real." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=24" />
+  <style>
+    .preview-banner-note {
+      background: #4169e1;
+      color: #ffffff;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 16px;
+    }
+
+    /* Elemento visual 3D/Abstrato via CSS no Hero (mantendo Hero sempre escuro) */
+    .lp-hero-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+      text-align: left;
+    }
+    .lp-hero-grid .lp-search-bar {
+      margin: 0 0 18px;
+      max-width: 100%;
+    }
+    .lp-hero-grid .lp-quick-actions {
+      justify-content: flex-start;
+    }
+    .lp-hero-3d-wrap {
+      perspective: 900px;
+      display: flex;
+      justify-content: center;
+    }
+    .lp-hero-3d-card {
+      width: 100%;
+      max-width: 380px;
+      padding: 22px;
+      border-radius: 16px;
+      background: rgba(17, 22, 34, 0.86);
+      border: 1px solid rgba(65, 105, 225, 0.35);
+      backdrop-filter: blur(12px);
+      transform: rotateY(-8deg) rotateX(4deg);
+      transition: transform 0.3s ease;
+    }
+    .lp-hero-3d-card:hover {
+      transform: rotateY(-2deg) rotateX(1deg);
+    }
+    .lp-3d-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .lp-3d-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #22c55e;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .lp-3d-metric {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .lp-3d-sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+    .lp-3d-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 76px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lp-3d-bar {
+      flex: 1;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #4169e1 0%, rgba(65, 105, 225, 0.35) 100%);
+    }
+    .lp-3d-bar.hi {
+      background: linear-gradient(180deg, #22c55e 0%, rgba(34, 197, 94, 0.35) 100%);
+    }
+
+    /* Ícones SVG nos cards de Ferramentas/Features */
+    .lp-tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(65, 105, 225, 0.14);
+      color: #4169e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+    .lp-tool-card {
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    /* Depoimentos (3 cards) */
+    .lp-testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .lp-testi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+    }
+    .lp-testi-quote {
+      color: #4169e1;
+    }
+    .lp-testi-text {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .lp-testi-author {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lp-testi-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(65, 105, 225, 0.16);
+      color: #4169e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lp-testi-author strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+    .lp-testi-author span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Planos / Pricing (3 tiers, destaque no central) */
+    .lp-pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .lp-price-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      position: relative;
+    }
+    .lp-price-card.featured {
+      border: 2px solid #4169e1;
+    }
+    .lp-price-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #4169e1;
+      color: #ffffff;
+    }
+    .lp-price-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .lp-price-val span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .lp-price-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .lp-price-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+    .lp-price-list svg {
+      color: #22c55e;
+      flex-shrink: 0;
+    }
+
+    /* CTA Final */
+    .lp-cta-final {
+      border-radius: 16px;
+      padding: 36px 28px;
+      background: linear-gradient(135deg, rgba(65, 105, 225, 0.16) 0%, rgba(34, 197, 94, 0.12) 100%);
+      border: 1px solid rgba(65, 105, 225, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .lp-cta-final h2 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .lp-cta-final p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+    .lp-cta-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Footer social & legal links */
+    .lp-footer-social {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .lp-social-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .lp-social-btn:hover {
+      background: #4169e1;
+      color: #ffffff;
+    }
+    .lp-footer-legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 6px;
+    }
+    .lp-footer-legal-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lp-footer-legal-links a:hover {
+      color: #22c55e;
+    }
+
+    @media (max-width: 960px) {
+      .lp-hero-grid,
+      .lp-testimonials-grid,
+      .lp-pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .lp-hero-3d-wrap {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner-note">
+    PRÉVIA — Novas seções (Hero 3D, Features com SVG, Depoimentos, Planos, CTA Final e Rodapé Social/SEO) mantendo o design original
+  </div>
+
+  <!-- Navbar -->
+  <nav class="top-navbar">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">FII</div>
+        <div>
+          <span class="brand-name">Hub FIIs</span>
+          <span class="brand-sub">Renda Passiva &amp; Carteira B3</span>
+        </div>
+        <div class="main-nav-tabs" role="tablist" aria-label="Navegação principal">
+          <button type="button" class="main-nav-tab active" data-view="landing">Início</button>
+          <button type="button" class="main-nav-tab" data-view="explorar">Explorar FIIs</button>
+          <button type="button" class="main-nav-tab" data-view="simulador">Simulador</button>
+          <button type="button" class="main-nav-tab" data-view="carteira">Minha Carteira</button>
+          <button type="button" class="main-nav-tab" data-view="radar">Radar de Dividendos</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <span id="liveStatus" class="live-status ok">
+          <i class="live-dot"></i>
+          <span id="liveStatusText">Cotações B3 ao vivo</span>
+        </span>
+        <button id="btnPreviewTheme" class="btn-mini btn-theme" type="button" title="Alternar tema" aria-label="Alternar tema">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="viewLanding" class="landing-shell">
+    <!-- Hero (Sempre Escuro + Elemento Visual 3D CSS) -->
+    <section class="lp-hero">
+      <div class="lp-hero-grid">
+        <div>
+          <span class="badge-pill">Hub FIIs • Portal Completo de Fundos Imobiliários</span>
+          <h1 class="lp-hero-title">Encontre os melhores FIIs e construa sua renda passiva</h1>
+          <p class="lp-hero-sub">
+            Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira em SQLite e Radar de Dividendos inteligente em um só lugar.
+          </p>
+
+          <form id="lpSearchForm" class="lp-search-bar">
+            <input id="lpSearchInput" type="text" placeholder="Digite o ticker do FII (ex: GARE11, MXRF11, HGLG11)..." autocomplete="off" />
+            <button type="submit" class="btn-primary">Buscar e Simular</button>
+          </form>
+
+          <div class="lp-quick-actions">
+            <button type="button" class="btn-primary btn-sm" data-go-view="simulador">Simulador de Renda Passiva</button>
+            <button type="button" class="lp-action-pill" data-go-view="carteira">Minha Carteira (SQLite)</button>
+            <button type="button" class="lp-action-pill" data-go-view="radar">Radar de Dividendos</button>
+          </div>
+        </div>
+
+        <div class="lp-hero-3d-wrap" aria-hidden="true">
+          <div class="lp-hero-3d-card">
+            <div class="lp-3d-head">
+              <span>Projeção Bola de Neve • FIIs B3</span>
+              <span class="lp-3d-pill">+12,4% DY</span>
+            </div>
+            <div class="lp-3d-metric">R$ 1.840,50<span>/mês</span></div>
+            <div class="lp-3d-sub">Renda passiva isenta de IR com reinvestimento automático</div>
+            <div class="lp-3d-bars">
+              <div class="lp-3d-bar" style="height:28%;"></div>
+              <div class="lp-3d-bar" style="height:38%;"></div>
+              <div class="lp-3d-bar" style="height:50%;"></div>
+              <div class="lp-3d-bar" style="height:64%;"></div>
+              <div class="lp-3d-bar" style="height:78%;"></div>
+              <div class="lp-3d-bar hi" style="height:96%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Faixa de Cotações (Sempre Escura) -->
+    <section class="lp-ticker-strip" aria-label="Cotações ao vivo da B3">
+      <div class="lp-ticker-track" id="lpTickerStrip">
+        <span class="lp-strip-loading">Carregando cotações ao vivo da B3...</span>
+      </div>
+    </section>
+
+    <div class="lp-content-full">
+      <!-- FAIXA 1: Rankings -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Rankings de Fundos Imobiliários</h2>
+                <p class="section-sub">Clique em qualquer fundo para abrir no Simulador com cotação e dividendo ao vivo</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" data-go-view="simulador">Abrir Simulador completo</button>
+            </div>
+            <div class="lp-rankings-grid">
+              <article class="card lp-rank-card"><div class="lp-rank-head"><h3>Maiores Dividend Yields</h3><span class="kpi-tag emerald">DY 12M</span></div><div id="lpRankDy" class="lp-rank-list"></div></article>
+              <article class="card lp-rank-card"><div class="lp-rank-head"><h3>FIIs Mais Populares</h3><span class="kpi-tag gold-outline">Liquidez B3</span></div><div id="lpRankPop" class="lp-rank-list"></div></article>
+              <article class="card lp-rank-card"><div class="lp-rank-head"><h3>Melhores Oportunidades</h3><span class="kpi-tag neutral">DY Mensal</span></div><div id="lpRankOpp" class="lp-rank-list"></div></article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA ESCURA: Agenda de Dividendos B3 -->
+      <div class="lp-band lp-band-dark">
+        <div class="lp-band-inner">
+          <section class="lp-section">
+            <div class="lp-section-head">
+              <div>
+                <h2>Agenda de Dividendos B3</h2>
+                <p class="section-sub">Últimos proventos pagos e yield mensal calculado sobre a cotação atual</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" data-go-view="radar">Ver Calendário 12M no Radar</button>
+            </div>
+            <div class="card">
+              <div class="table-scroll" style="max-height:360px;">
+                <table>
+                  <thead><tr><th>Fundo</th><th>Nome</th><th>Cotação Atual</th><th>Último Dividendo</th><th>DY Mensal</th><th>DY (12M)</th><th>Ação</th></tr></thead>
+                  <tbody id="lpAgendaBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 2: Features (3 cards com ícones SVG) -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Todas as Ferramentas do Hub FIIs</h2>
+                <p class="section-sub">Acesse qualquer módulo da plataforma com um clique</p>
+              </div>
+            </div>
+            <div class="lp-tools-grid">
+              <article class="card lp-tool-card" data-go-view="simulador">
+                <div class="lp-tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </div>
+                <span class="kpi-tag emerald">Simulação</span>
+                <h3>Simulador de Renda Passiva</h3>
+                <p>Projeção mês a mês com cotas inteiras, caixa residual, horas de trabalho e destaques dourados.</p>
+                <span class="lp-tool-link">Abrir Simulador →</span>
+              </article>
+
+              <article class="card lp-tool-card" data-go-view="carteira">
+                <div class="lp-tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                </div>
+                <span class="kpi-tag gold-outline">SQLite</span>
+                <h3>Minha Carteira Completa</h3>
+                <p>8 módulos no padrão Investidor10 com banco de dados local, cotações da B3 e metas.</p>
+                <span class="lp-tool-link">Abrir Carteira →</span>
+              </article>
+
+              <article class="card lp-tool-card" data-go-view="radar">
+                <div class="lp-tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/></svg>
+                </div>
+                <span class="kpi-tag gold">Inteligência</span>
+                <h3>Radar de Dividendos</h3>
+                <p>Curva Bola de Neve, calendário sazonal de 12 meses e otimizador de novos aportes.</p>
+                <span class="lp-tool-link">Abrir Radar →</span>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 3: Depoimentos (3 cards) -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>O que dizem os investidores</h2>
+                <p class="section-sub">Feedback de quem acompanha dividendos e metas no Hub FIIs diariamente</p>
+              </div>
+            </div>
+            <div class="lp-testimonials-grid">
+              <article class="card lp-testi-card">
+                <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
+                <p class="lp-testi-text">"O simulador de cotas inteiras com caixa acumulado mostra exatamente quando meus dividendos começam a comprar novas cotas sozinhos."</p>
+                <div class="lp-testi-author">
+                  <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                  <div><strong>Rafael Mendes</strong><span>Investidor em FIIs desde 2021</span></div>
+                </div>
+              </article>
+
+              <article class="card lp-testi-card">
+                <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
+                <p class="lp-testi-text">"Ter a carteira salva localmente em SQLite com comparação contra o CDI e análise de saúde financeira me economiza horas de planilha."</p>
+                <div class="lp-testi-author">
+                  <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                  <div><strong>Camila Duarte</strong><span>Engenheira &amp; Cotista B3</span></div>
+                </div>
+              </article>
+
+              <article class="card lp-testi-card">
+                <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
+                <p class="lp-testi-text">"O Radar de Dividendos e a busca por categorias deixam muito rápido comparar P/VP, liquidez e proventos de Logística, Papel e Shoppings."</p>
+                <div class="lp-testi-author">
+                  <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                  <div><strong>Lucas Ferreira</strong><span>Analista Financeiro</span></div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 4: Planos (3 tiers, destaque no central) -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <section class="lp-section" style="margin-bottom:0;">
+            <div class="lp-section-head">
+              <div>
+                <h2>Planos Hub FIIs</h2>
+                <p class="section-sub">Comece gratuitamente e evolua sua estratégia de renda passiva</p>
+              </div>
+            </div>
+            <div class="lp-pricing-grid">
+              <article class="card lp-price-card">
+                <h3>Essencial</h3>
+                <div class="lp-price-val">R$ 0 <span>/mês</span></div>
+                <ul class="lp-price-list">
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Simulador de Renda Passiva</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Explorar FIIs por Categorias</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Cotações da B3 ao vivo</li>
+                </ul>
+                <button type="button" class="btn-secondary" data-go-view="simulador">Usar Gratuitamente</button>
+              </article>
+
+              <article class="card lp-price-card featured">
+                <span class="lp-price-badge">Mais Popular</span>
+                <h3>Hub Pro</h3>
+                <div class="lp-price-val">R$ 29,90 <span>/mês</span></div>
+                <ul class="lp-price-list">
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Carteira SQLite com 8 módulos</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Radar de Dividendos Inteligente</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Exportação CSV e Metas</li>
+                </ul>
+                <button type="button" class="btn-primary" data-go-view="carteira">Acessar Hub Pro</button>
+              </article>
+
+              <article class="card lp-price-card">
+                <h3>Assessoria &amp; Family</h3>
+                <div class="lp-price-val">R$ 79,90 <span>/mês</span></div>
+                <ul class="lp-price-list">
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Múltiplas carteiras ilimitadas</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Comparador CDI / IPCA / IFIX</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Suporte prioritário</li>
+                </ul>
+                <button type="button" class="btn-secondary" data-go-view="radar">Explorar Recursos</button>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- FAIXA 5: CTA Final -->
+      <div class="lp-band">
+        <div class="lp-band-inner">
+          <div class="lp-cta-final">
+            <div>
+              <h2>Pronto para construir sua renda passiva mensal com FIIs?</h2>
+              <p>Simule seus aportes agora mesmo ou acompanhe sua carteira real com cotações ao vivo da B3.</p>
+            </div>
+            <div class="lp-cta-btns">
+              <button type="button" class="btn-primary" data-go-view="simulador">Começar Simulação</button>
+              <button type="button" class="btn-secondary" data-go-view="explorar">Explorar Categorias</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer completo (sempre escuro, sem ícone FII ao lado de Hub FIIs, com redes sociais e links SEO) -->
+    <footer class="lp-footer">
+      <div class="lp-footer-inner">
+        <div class="lp-footer-brand">
+          <div>
+            <strong>Hub FIIs</strong>
+            <p>Simulador, Carteira em SQLite e Radar de Dividendos com cotações da B3 em tempo real.</p>
+            <div class="lp-footer-social" aria-label="Redes sociais">
+              <a class="lp-social-btn" href="#instagram" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+              <a class="lp-social-btn" href="#youtube" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
+              <a class="lp-social-btn" href="#linkedin" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="lp-footer-cols">
+          <div>
+            <h4>Módulos</h4>
+            <button type="button" data-go-view="explorar">Explorar FIIs</button>
+            <button type="button" data-go-view="simulador">Simulador</button>
+            <button type="button" data-go-view="carteira">Minha Carteira</button>
+            <button type="button" data-go-view="radar">Radar de Dividendos</button>
+          </div>
+          <div>
+            <h4>Categorias SEO</h4>
+            <button type="button" data-go-view="explorar">FIIs de Logística</button>
+            <button type="button" data-go-view="explorar">FIIs de Papel (CRI)</button>
+            <button type="button" data-go-view="explorar">FIIs de Shoppings</button>
+            <button type="button" data-go-view="explorar">Fiagros</button>
+          </div>
+          <div>
+            <h4>Análises</h4>
+            <button type="button" data-go-carteira="rentabilidade">Rentabilidade vs CDI</button>
+            <button type="button" data-go-carteira="analise">Saúde da Carteira</button>
+            <button type="button" data-go-carteira="metas">Metas</button>
+          </div>
+        </div>
+      </div>
+      <div class="lp-footer-bottom">
+        <div class="lp-footer-legal-links">
+          <a href="#privacidade">Política de Privacidade</a>
+          <a href="#termos">Termos de Uso</a>
+          <a href="#contato">Contato</a>
+        </div>
+        <span>© 2026 Hub FIIs. Todos os direitos reservados.</span>
+        <span>O FIIHub tem caráter estritamente informativo e educativo, utilizando apenas dados públicos (como B3 e CVM). O site não faz recomendações de compra de ativos e não se responsabiliza pelas decisões tomadas pelos investidores.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="landing.js?v=17"></script>
+  <script>
+    document.getElementById('btnPreviewTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>

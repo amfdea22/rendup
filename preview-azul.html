@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub FIIs — Prévia Completa do Site (Azul Royal • Amarelo • Verde)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0a0d14;
+      --bg-surface: #111622;
+      --bg-elevated: #182030;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+
+      --royal: #4169e1;
+      --royal-bright: #5c82f2;
+      --royal-soft: rgba(65, 105, 225, 0.16);
+
+      --yellow: #facc15;
+      --yellow-soft: rgba(250, 204, 21, 0.16);
+      --yellow-border: rgba(250, 204, 21, 0.45);
+
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+
+      --red: #ef4444;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e8eefc;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+
+      --royal: #2f55e0;
+      --royal-bright: #2f55e0;
+      --royal-soft: rgba(65, 105, 225, 0.12);
+
+      --yellow: #c26a00;
+      --yellow-soft: rgba(245, 158, 11, 0.16);
+      --yellow-border: rgba(217, 119, 6, 0.45);
+
+      --green: #15803d;
+      --green-soft: rgba(22, 163, 74, 0.14);
+
+      --red: #dc2626;
+      --text-primary: #0b1d45;
+      --text-secondary: #2e477a;
+      --text-muted: #4b6599;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    button { font-family: inherit; border: none; box-shadow: none; cursor: pointer; transition: all 0.16s ease; }
+
+    .preview-strip {
+      background: var(--royal);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .preview-strip a { color: #fde047; text-decoration: underline; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-inner {
+      max-width: 1320px; margin: 0 auto; padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--royal); color: #ffffff;
+      display: grid; place-items: center; font-weight: 800; font-size: 0.8rem;
+    }
+    .brand-title { font-weight: 800; font-size: 0.98rem; display: block; line-height: 1.1; }
+    .brand-sub { font-size: 0.7rem; color: var(--royal-bright); font-weight: 600; display: block; }
+
+    .nav-links { display: flex; gap: 4px; margin-left: 10px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; color: var(--text-secondary);
+      font-size: 0.82rem; font-weight: 700; padding: 7px 14px; border-radius: 8px;
+    }
+    .nav-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .nav-btn.active { background: var(--royal); color: #ffffff; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ticker-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 8px;
+      background: var(--bg-elevated); font-size: 0.76rem; font-weight: 700;
+    }
+    .dot-green { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .btn-theme {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--bg-elevated); color: var(--yellow);
+      display: grid; place-items: center;
+    }
+    .btn-theme svg { width: 17px; height: 17px; }
+    .btn-cta { border-radius: 8px; padding: 8px 15px; background: var(--royal); color: #ffffff; font-size: 0.8rem; font-weight: 700; }
+    .btn-soft { border-radius: 8px; padding: 8px 14px; background: var(--bg-elevated); color: var(--text-primary); font-size: 0.78rem; font-weight: 700; }
+
+    /* Container & Cards */
+    .container {
+      max-width: 1320px; margin: 0 auto; padding: 24px 24px 56px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-head h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .card-head p { margin: 2px 0 0; font-size: 0.78rem; color: var(--text-secondary); }
+
+    .pill-green { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--green-soft); color: var(--green); font-size: 0.73rem; font-weight: 700; }
+    .pill-yellow { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--yellow); color: #1c1302; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
+    .pill-royal { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--royal-soft); color: var(--royal-bright); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
+    .val-green { color: var(--green); font-weight: 700; }
+    .val-royal { color: var(--royal-bright); font-weight: 700; }
+
+    /* Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card { display: flex; flex-direction: column; gap: 6px; }
+    .kpi-card.is-goal { border-color: var(--yellow-border); }
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); }
+    .kpi-num { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-num.royal { color: var(--royal-bright); }
+    .kpi-num.green { color: var(--green); }
+    .kpi-num.yellow { color: var(--yellow); }
+    .kpi-foot { font-size: 0.76rem; color: var(--text-secondary); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .workspace-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+
+    /* Search & Fund Header */
+    .search-bar {
+      display: flex; gap: 8px; padding: 6px; border-radius: 10px;
+      background: var(--bg-base); border: 1px solid var(--border-strong); max-width: 620px;
+    }
+    .search-bar input {
+      flex: 1; border: none; outline: none; background: transparent;
+      color: var(--text-primary); font-family: inherit; font-size: 0.88rem; font-weight: 600; padding: 6px 12px;
+    }
+
+    .fund-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .fund-code { padding: 8px 14px; border-radius: 8px; background: var(--royal); color: #ffffff; font-weight: 800; font-size: 1.05rem; }
+    .fund-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-chip { border-radius: 8px; padding: 6px 12px; background: var(--bg-elevated); color: var(--text-secondary); font-size: 0.76rem; font-weight: 700; }
+    .f-chip.active { background: var(--royal); color: #ffffff; }
+
+    .ind-box { background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 11px 12px; }
+    .ind-box small { display: block; font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .ind-box strong { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .inp-box label { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; }
+    .inp-box div { background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 9px 12px; font-weight: 700; font-size: 0.95rem; }
+
+    /* Charts */
+    .chart-wrap { height: 230px; }
+    .chart-wrap svg { width: 100%; height: 100%; display: block; }
+    .chart-meta-line { stroke: #facc15; }
+    .chart-meta-pill { fill: rgba(250, 204, 21, 0.16); stroke: rgba(250, 204, 21, 0.55); }
+    .chart-meta-label { fill: #facc15; font-weight: 800; font-size: 12px; }
+    [data-theme="light"] .chart-meta-line { stroke: #d97706; }
+    [data-theme="light"] .chart-meta-pill { fill: #fef3c7; stroke: #d97706; }
+    [data-theme="light"] .chart-meta-label { fill: #92400e; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; font-variant-numeric: tabular-nums; }
+    th {
+      text-align: right; padding: 10px 12px; font-size: 0.69rem; font-weight: 700; text-transform: uppercase;
+      color: var(--text-secondary); background: var(--bg-elevated); border-bottom: 1px solid var(--border-strong);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--border-subtle); }
+    tr.row-goal { background: var(--yellow-soft); box-shadow: inset 3px 0 0 var(--yellow); font-weight: 700; }
+    [data-theme="light"] tr.row-goal td { color: #7c2d12; }
+
+    /* Rank row & subtabs */
+    .rank-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 9px 10px;
+      border-radius: 8px; background: var(--bg-base); margin-bottom: 6px; font-size: 0.82rem;
+    }
+    .subtabs { display: flex; gap: 4px; flex-wrap: wrap; background: var(--bg-base); padding: 4px; border-radius: 8px; }
+    .subtab { background: transparent; color: var(--text-secondary); font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 6px; }
+    .subtab.active { background: var(--royal); color: #ffffff; }
+
+    .mod-btn {
+      text-align: left; padding: 12px; border-radius: 8px; background: var(--bg-base);
+      border: 1px solid var(--border-subtle); color: var(--text-primary);
+    }
+    .mod-btn strong { display: block; font-size: 0.84rem; }
+    .mod-btn span { font-size: 0.72rem; color: var(--text-secondary); }
+
+    @media (max-width: 980px) {
+      .kpi-grid, .workspace-grid, .grid-3, .grid-6, .grid-5, .grid-4 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-strip">
+    <span>PRÉVIA COMPLETA DO SITE (4 MÓDULOS • NÃO APLICADO) — Azul Royal + Amarelo + Verde</span>
+    <a href="/">Voltar ao site atual</a>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand">
+          <div class="brand-mark">FII</div>
+          <div>
+            <span class="brand-title">Hub FIIs</span>
+            <span class="brand-sub">Renda Passiva &amp; Carteira B3</span>
+          </div>
+        </div>
+        <div class="nav-links" id="navTabs">
+          <button class="nav-btn active" type="button" data-tab="inicio">Início</button>
+          <button class="nav-btn" type="button" data-tab="simulador">Simulador</button>
+          <button class="nav-btn" type="button" data-tab="carteira">Minha Carteira</button>
+          <button class="nav-btn" type="button" data-tab="radar">Radar de Dividendos</button>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <span class="ticker-badge"><i class="dot-green"></i> GARE11 • R$ 7,83 (+1,06%/mês)</span>
+        <button class="btn-theme" type="button" title="Alternar modo claro/escuro" onclick="toggleTheme()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button class="btn-cta" type="button">Exportar CSV</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MÓDULO 1: INÍCIO (LANDING PAGE DO SISTEMA)
+       ========================================================= -->
+  <section id="tab-inicio" class="container">
+    <article class="card fund-header">
+      <div>
+        <span class="pill-royal">Portal Hub FIIs • B3 em Tempo Real</span>
+        <h1 style="margin:8px 0 6px;font-size:1.75rem;font-weight:800;">Análise de FIIs, Simulação e Gestão de Carteira</h1>
+        <p style="margin:0 0 14px;color:var(--text-secondary);font-size:0.9rem;">Acesse cotações ao vivo, simulador de juros compostos, carteira em SQLite e Radar de Dividendos.</p>
+        <div class="search-bar">
+          <input type="text" placeholder="Buscar ticker B3 (ex: GARE11, MXRF11, HGLG11)..." />
+          <button class="btn-cta" type="button" onclick="switchTab('simulador')">Buscar e Simular</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-cta" type="button" onclick="switchTab('simulador')">Abrir Simulador</button>
+        <button class="btn-soft" type="button" onclick="switchTab('carteira')">Minha Carteira</button>
+        <button class="btn-soft" type="button" onclick="switchTab('radar')">Radar de Dividendos</button>
+      </div>
+    </article>
+
+    <section class="grid-3">
+      <article class="card">
+        <div class="card-head"><h2>Maiores Dividend Yields</h2><span class="pill-green">DY 12M</span></div>
+        <div class="rank-row"><strong>1. MXRF11</strong><span class="val-green">13,94% a.a.</span></div>
+        <div class="rank-row"><strong>2. GARE11</strong><span class="val-green">12,72% a.a.</span></div>
+        <div class="rank-row"><strong>3. KNCR11</strong><span class="val-green">12,15% a.a.</span></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Mais Populares B3</h2><span class="pill-royal">Liquidez</span></div>
+        <div class="rank-row"><strong>1. GARE11</strong><span>R$ 7,83</span></div>
+        <div class="rank-row"><strong>2. MXRF11</strong><span>R$ 8,50</span></div>
+        <div class="rank-row"><strong>3. HGLG11</strong><span>R$ 140,45</span></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Destaques Mensais</h2><span class="pill-yellow">Meta</span></div>
+        <div class="rank-row"><strong>1. MXRF11</strong><span class="val-green">1,12% a.m.</span></div>
+        <div class="rank-row"><strong>2. GARE11</strong><span class="val-green">1,06% a.m.</span></div>
+        <div class="rank-row"><strong>3. XPML11</strong><span class="val-green">0,92% a.m.</span></div>
+      </article>
+    </section>
+
+    <article class="card">
+      <div class="card-head">
+        <div><h2>Minha Carteira • Acesso Rápido aos 8 Módulos</h2><p>Dados salvos em SQLite (carteira.db)</p></div>
+        <button class="btn-cta" type="button" onclick="switchTab('carteira')">Abrir Carteira</button>
+      </div>
+      <div class="grid-4">
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('resumo')"><strong>Resumo</strong><span>KPIs e distribuição</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('posicoes')"><strong>Posições</strong><span>Notas e % ideal</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('proventos')"><strong>Proventos</strong><span>Matriz 12 meses</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('patrimonio')"><strong>Patrimônio</strong><span>Consolidação por classe</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('rentabilidade')"><strong>Rentabilidade</strong><span>Carteira vs CDI</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('analise')"><strong>Análise</strong><span>Saúde financeira 0–100</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('lancamentos')"><strong>Lançamentos</strong><span>Compras e vendas</span></button>
+        <button class="mod-btn" type="button" onclick="openCarteiraSub('metas')"><strong>Metas</strong><span>Progresso em tempo real</span></button>
+      </div>
+    </article>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 2: SIMULADOR
+       ========================================================= -->
+  <section id="tab-simulador" class="container hidden">
+    <article class="card fund-header">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="fund-code">GARE11</div>
+        <div>
+          <h1 style="margin:0;font-size:1.15rem;font-weight:800;">FII GUARDIANCI ER</h1>
+          <span style="font-size:0.78rem;color:var(--text-secondary);">Yahoo Finance (B3) • Atualizado em tempo real</span>
+        </div>
+      </div>
+      <div class="fund-chips">
+        <button class="f-chip active" type="button">GARE11</button>
+        <button class="f-chip" type="button">MXRF11</button>
+        <button class="f-chip" type="button">HGLG11</button>
+        <button class="f-chip" type="button">XPML11</button>
+        <button class="f-chip" type="button">BTLG11</button>
+        <button class="f-chip" type="button">KNRI11</button>
+      </div>
+      <div style="text-align:right;">
+        <span style="font-size:1.6rem;font-weight:800;">R$ 7,83</span>
+        <span class="pill-green">+1,06% a.m.</span>
+      </div>
+    </article>
+
+    <section class="grid-6">
+      <div class="ind-box"><small>DY (12M)</small><strong class="val-green">12,72%</strong></div>
+      <div class="ind-box"><small>DY Mensal</small><strong>1,06%</strong></div>
+      <div class="ind-box"><small>Últ. Dividendo</small><strong class="val-green">R$ 0,083</strong></div>
+      <div class="ind-box"><small>Média 12M</small><strong>R$ 0,083</strong></div>
+      <div class="ind-box"><small>Mín. 52 Sem.</small><strong>R$ 7,75</strong></div>
+      <div class="ind-box"><small>Máx. 52 Sem.</small><strong>R$ 9,22</strong></div>
+    </section>
+
+    <article class="card grid-5">
+      <div class="inp-box"><label>Fundo</label><div>GARE11</div></div>
+      <div class="inp-box"><label>Aporte mensal</label><div>R$ 300,00</div></div>
+      <div class="inp-box"><label>Preço da cota</label><div>R$ 7,83</div></div>
+      <div class="inp-box"><label>Dividendo / cota</label><div>R$ 0,083</div></div>
+      <div class="inp-box"><label>Meta mensal</label><div>R$ 300,00</div></div>
+    </article>
+
+    <section class="kpi-grid">
+      <article class="card kpi-card is-goal">
+        <div class="kpi-head"><span class="kpi-label">Tempo para atingir a meta</span><span class="pill-yellow">Meta</span></div>
+        <div class="kpi-num yellow">67 meses</div>
+        <div class="kpi-foot">5 anos e 7 meses • R$ 302,12/mês</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-head"><span class="kpi-label">1ª cota pelo dividendo</span><span class="pill-royal">Magic Number</span></div>
+        <div class="kpi-num royal">Mês 4</div>
+        <div class="kpi-foot">Dividendo de R$ 9,55 no mês</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Patrimônio na meta</span><span class="pill-green">+44,5%</span></div>
+        <div class="kpi-num green">R$ 29.056,95</div>
+        <div class="kpi-foot">Sem investir: R$ 20.100,00</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Horas de trabalho</span><span class="pill-royal">160h/mês</span></div>
+        <div class="kpi-num">161,1 h</div>
+        <div class="kpi-foot">100,7% do aporte mensal</div>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Evolução do Dividendo Mensal</h2><p>Verde glass com meta destacada em amarelo</p></div>
+          <span class="pill-green">DY 12M: 12,72%</span>
+        </div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="greenGlassGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22c55e" stop-opacity="0.36" />
+                <stop offset="100%" stop-color="#22c55e" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line class="chart-meta-line" x1="20" y1="40" x2="580" y2="40" stroke-width="2" stroke-dasharray="6 5" />
+            <rect class="chart-meta-pill" x="456" y="13" width="124" height="22" rx="6" stroke-width="1" />
+            <text class="chart-meta-label" x="518" y="28" text-anchor="middle">Meta: R$ 300,00</text>
+            <path d="M 20 185 Q 180 170, 320 120 T 580 35 L 580 185 L 20 185 Z" fill="url(#greenGlassGrad)" />
+            <path d="M 20 185 Q 180 170, 320 120 T 580 35" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" />
+            <circle cx="95" cy="176" r="5.5" fill="#facc15" stroke="#0a0d14" stroke-width="2" />
+            <circle cx="580" cy="35" r="6.5" fill="#22c55e" stroke="#facc15" stroke-width="2.5" />
+          </svg>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><h2>Projeção Mês a Mês</h2><p>Marcos destacados em amarelo</p></div><span class="pill-royal">GARE11</span></div>
+        <table>
+          <thead><tr><th>Mês</th><th>Cotas</th><th>Dividendo</th><th>Patrimônio</th><th>Horas</th></tr></thead>
+          <tbody>
+            <tr><td>Mês 1</td><td>38</td><td>R$ 0,00</td><td>R$ 300,00</td><td>0,0 h</td></tr>
+            <tr><td>Mês 2</td><td>76</td><td class="val-green">R$ 3,15</td><td>R$ 603,15</td><td>1,7 h</td></tr>
+            <tr class="row-goal"><td>Mês 4 <span class="pill-yellow">1ª cota</span></td><td>154</td><td class="val-green">R$ 9,55</td><td>R$ 1.219,02</td><td>5,1 h</td></tr>
+            <tr class="row-goal"><td>Mês 67 <span class="pill-yellow">Meta</span></td><td>3.702</td><td class="val-green">R$ 302,12</td><td>R$ 29.056,95</td><td>161,1 h</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 3: MINHA CARTEIRA (SQLITE + 8 ABAS)
+       ========================================================= -->
+  <section id="tab-carteira" class="container hidden">
+    <article class="card fund-header">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="pill-royal">Carteira: Aposentadoria</span>
+        <div class="subtabs" id="carteiraSubtabs">
+          <button class="subtab active" type="button" data-csub="resumo">Resumo</button>
+          <button class="subtab" type="button" data-csub="posicoes">Posições</button>
+          <button class="subtab" type="button" data-csub="proventos">Proventos</button>
+          <button class="subtab" type="button" data-csub="patrimonio">Patrimônio</button>
+          <button class="subtab" type="button" data-csub="rentabilidade">Rentabilidade</button>
+          <button class="subtab" type="button" data-csub="analise">Análise</button>
+          <button class="subtab" type="button" data-csub="lancamentos">Lançamentos</button>
+          <button class="subtab" type="button" data-csub="metas">Metas</button>
+        </div>
+      </div>
+      <button class="btn-cta" type="button">+ Adicionar Lançamento</button>
+    </article>
+
+    <!-- 1. RESUMO -->
+    <div id="csub-resumo" style="display:flex;flex-direction:column;gap:16px;">
+      <section class="kpi-grid">
+        <article class="card kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Patrimônio total</span><span class="pill-green">+370,46%</span></div>
+          <div class="kpi-num">R$ 444,11</div>
+          <div class="kpi-foot">Valor aplicado: R$ 94,40</div>
+        </article>
+        <article class="card kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Lucro total</span><span class="pill-green">P&amp;L</span></div>
+          <div class="kpi-num green">R$ 350,54</div>
+          <div class="kpi-foot">Capital: R$ 349,71 • Proventos: R$ 0,83</div>
+        </article>
+        <article class="card kpi-card">
+          <div class="kpi-head"><span class="kpi-label">Proventos (12M)</span><span class="pill-royal">B3</span></div>
+          <div class="kpi-num green">R$ 0,83</div>
+          <div class="kpi-foot">Média mensal: R$ 0,07</div>
+        </article>
+        <article class="card kpi-card is-goal">
+          <div class="kpi-head"><span class="kpi-label">Rentabilidade vs CDI</span><span class="pill-yellow">Meta</span></div>
+          <div class="kpi-num yellow">+371,34%</div>
+          <div class="kpi-foot">CDI no período: +3,52%</div>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="card">
+          <div class="card-head"><div><h2>Evolução do Patrimônio</h2><p>Valor aplicado vs Ganho de capital</p></div><span class="pill-green">09/26 – 12/26</span></div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 500 180" preserveAspectRatio="none">
+              <rect x="45" y="135" width="60" height="35" rx="4" fill="#22c55e" />
+              <rect x="155" y="122" width="60" height="48" rx="4" fill="#22c55e" />
+              <rect x="265" y="95" width="60" height="75" rx="4" fill="#22c55e" />
+              <rect x="375" y="55" width="60" height="115" rx="4" fill="#22c55e" />
+              <rect x="375" y="18" width="60" height="34" rx="4" fill="#4169e1" />
+            </svg>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Ativos na Carteira</h2><p>Distribuição por classe</p></div><span class="pill-royal">5 ativos</span></div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:24px;min-height:190px;flex-wrap:wrap;">
+            <svg width="150" height="150" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="60" fill="none" stroke="#4169e1" stroke-width="28" stroke-dasharray="360 17" transform="rotate(-90 90 90)" />
+              <circle cx="90" cy="90" r="60" fill="none" stroke="#22c55e" stroke-width="28" stroke-dasharray="17 360" stroke-dashoffset="-360" transform="rotate(-90 90 90)" />
+            </svg>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem;">
+              <div><strong class="val-royal">FIIs:</strong> 95,50%</div>
+              <div><strong class="val-green">Renda Fixa:</strong> 4,50%</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <article class="card">
+        <div class="card-head"><div><h2>Meus Ativos • FIIs (4)</h2><p>Posições consolidadas do banco SQLite</p></div><span class="pill-royal">95,5% da carteira</span></div>
+        <table>
+          <thead><tr><th>Ativo</th><th>Qtd</th><th>Preço Médio</th><th>Cotação</th><th>Saldo Total</th><th>Variação</th><th>% Carteira</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GARE11</strong></td><td>2</td><td>R$ 8,15</td><td>R$ 7,83</td><td>R$ 15,66</td><td style="color:var(--red);font-weight:700;">-3,93%</td><td>3,5%</td></tr>
+            <tr><td><strong>MXRF11</strong></td><td>1</td><td>R$ 9,60</td><td>R$ 8,50</td><td>R$ 8,50</td><td style="color:var(--red);font-weight:700;">-11,46%</td><td>1,9%</td></tr>
+            <tr><td><strong>HGLG11</strong></td><td>1</td><td>R$ 15,80</td><td>R$ 140,45</td><td>R$ 140,45</td><td class="val-green">+788,92%</td><td>31,6%</td></tr>
+            <tr><td><strong>XPML11</strong></td><td>3</td><td>R$ 10,90</td><td>R$ 86,50</td><td>R$ 259,50</td><td class="val-green">+693,58%</td><td>58,4%</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+
+    <!-- 2. POSIÇÕES -->
+    <div id="csub-posicoes" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <section class="kpi-grid">
+        <article class="card kpi-card"><div class="kpi-head"><span class="kpi-label">Patrimônio total</span><span class="pill-green">+370,46%</span></div><div class="kpi-num">R$ 444,11</div><div class="kpi-foot">Investido: R$ 94,40</div></article>
+        <article class="card kpi-card"><div class="kpi-head"><span class="kpi-label">Destaques</span><span class="pill-royal">Posição</span></div><div class="kpi-num green">HGLG11</div><div class="kpi-foot">Melhor: +788,9% • Pior: MXRF11 (-11,4%)</div></article>
+        <article class="card kpi-card"><div class="kpi-head"><span class="kpi-label">Posições no lucro</span><span class="pill-green">60%</span></div><div class="kpi-num">3 de 5</div><div class="kpi-foot">3 no lucro • 2 no prejuízo</div></article>
+        <article class="card kpi-card is-goal"><div class="kpi-head"><span class="kpi-label">Oportunidades</span><span class="pill-yellow">Comprar</span></div><div class="kpi-num yellow">3 ativos</div><div class="kpi-foot">Abaixo do % ideal</div></article>
+      </section>
+      <article class="card">
+        <div class="card-head"><div><h2>Posições com Nota &amp; % Ideal</h2><p>Configuração salva por ativo</p></div><span class="pill-royal">FIIs</span></div>
+        <table>
+          <thead><tr><th>Ativo</th><th>Qtd</th><th>Preço Médio</th><th>Cotação</th><th>Nota</th><th>% Atual</th><th>% Ideal</th><th>Comprar?</th></tr></thead>
+          <tbody>
+            <tr class="row-goal"><td><strong>GARE11</strong></td><td>2</td><td>R$ 8,15</td><td>R$ 7,83</td><td>10</td><td>3,5%</td><td>10,0%</td><td><span class="pill-green">Sim</span></td></tr>
+            <tr class="row-goal"><td><strong>MXRF11</strong></td><td>1</td><td>R$ 9,60</td><td>R$ 8,50</td><td>10</td><td>1,9%</td><td>10,0%</td><td><span class="pill-green">Sim</span></td></tr>
+            <tr><td><strong>HGLG11</strong></td><td>1</td><td>R$ 15,80</td><td>R$ 140,45</td><td>10</td><td>31,6%</td><td>10,0%</td><td><span class="pill-royal">Não</span></td></tr>
+            <tr><td><strong>XPML11</strong></td><td>3</td><td>R$ 10,90</td><td>R$ 86,50</td><td>10</td><td>58,4%</td><td>10,0%</td><td><span class="pill-royal">Não</span></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+
+    <!-- 3. PROVENTOS -->
+    <div id="csub-proventos" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <section class="workspace-grid">
+        <article class="card">
+          <div class="card-head"><div><h2>Evolução de Proventos</h2><p>Recebimentos mensais em Azul Royal</p></div><span class="pill-royal">Mensal</span></div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 500 180" preserveAspectRatio="none">
+              <rect x="65" y="105" width="85" height="65" rx="6" fill="#4169e1" />
+              <rect x="205" y="75" width="85" height="95" rx="6" fill="#4169e1" />
+              <rect x="345" y="30" width="85" height="140" rx="6" fill="#22c55e" />
+            </svg>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Resumo de Proventos</h2><p>Últimos 12 meses</p></div><span class="pill-green">Pago</span></div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="ind-box"><small>Média Mensal (12M)</small><strong class="val-green">R$ 0,07</strong></div>
+            <div class="ind-box"><small>Total 12 Meses</small><strong class="val-green">R$ 0,83</strong></div>
+            <div class="ind-box"><small>Maior Pagador</small><strong class="val-royal">GARE11 (59,8%)</strong></div>
+          </div>
+        </article>
+      </section>
+      <article class="card">
+        <div class="card-head"><div><h2>Meus Proventos</h2><p>Pagamentos registrados</p></div><span class="pill-green">6 registros</span></div>
+        <table>
+          <thead><tr><th>Ativo</th><th>Classe</th><th>Status</th><th>Data</th><th>Qtd</th><th>Valor/cota</th><th>Total Líquido</th></tr></thead>
+          <tbody>
+            <tr><td><strong>HGLG11</strong></td><td>FIIs</td><td><span class="pill-green">Pago</span></td><td>01/12/2026</td><td>1</td><td>R$ 0,145</td><td class="val-green">R$ 0,15</td></tr>
+            <tr><td><strong>MXRF11</strong></td><td>FIIs</td><td><span class="pill-green">Pago</span></td><td>01/12/2026</td><td>1</td><td>R$ 0,095</td><td class="val-green">R$ 0,10</td></tr>
+            <tr><td><strong>GARE11</strong></td><td>FIIs</td><td><span class="pill-green">Pago</span></td><td>01/12/2026</td><td>2</td><td>R$ 0,083</td><td class="val-green">R$ 0,17</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+
+    <!-- 4. PATRIMÔNIO -->
+    <div id="csub-patrimonio" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <article class="card">
+        <div class="card-head"><div><h2>Consolidação do Patrimônio</h2><p>Distribuição detalhada por classe e ativo</p></div><span class="pill-royal">R$ 444,11</span></div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="rank-row"><strong>FIIs</strong><span>R$ 424,11 (95,50%)</span></div>
+          <div class="rank-row"><strong>Renda Fixa (CDB 100% CDI)</strong><span>R$ 20,00 (4,50%)</span></div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 5. RENTABILIDADE -->
+    <div id="csub-rentabilidade" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <section class="kpi-grid">
+        <article class="card kpi-card"><div class="kpi-head"><span class="kpi-label">Rentabilidade Total</span><span class="pill-green">Carteira</span></div><div class="kpi-num green">+371,34%</div><div class="kpi-foot">Acumulada</div></article>
+        <article class="card kpi-card"><div class="kpi-head"><span class="kpi-label">Últimos 12 meses</span><span class="pill-royal">12M</span></div><div class="kpi-num royal">+371,34%</div><div class="kpi-foot">Acima do CDI</div></article>
+        <article class="card kpi-card is-goal"><div class="kpi-head"><span class="kpi-label">CDI no Período</span><span class="pill-yellow">Benchmark</span></div><div class="kpi-num yellow">+3,52%</div><div class="kpi-foot">Referência</div></article>
+        <article class="card kpi-card"><div class="kpi-head"><span class="kpi-label">Alpha vs CDI</span><span class="pill-green">Ganho</span></div><div class="kpi-num green">+367,82%</div><div class="kpi-foot">Diferença</div></article>
+      </section>
+      <article class="card">
+        <div class="card-head"><div><h2>Rentabilidade Comparada (Carteira vs CDI)</h2><p>Curva em Azul Royal vs CDI em Amarelo</p></div></div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 600 180" preserveAspectRatio="none">
+            <path d="M 20 160 L 200 155 L 380 150 L 580 144" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4" />
+            <path d="M 20 160 L 200 120 L 380 75 L 580 20" fill="none" stroke="#4169e1" stroke-width="3" />
+          </svg>
+        </div>
+      </article>
+    </div>
+
+    <!-- 6. ANÁLISE -->
+    <div id="csub-analise" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <section class="workspace-grid">
+        <article class="card">
+          <div class="card-head"><div><h2>Saúde Financeira da Carteira</h2><p>Pontuação automática 0–100</p></div><span class="pill-green">82 / 100</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="rank-row"><strong>Diversificação</strong><span class="val-royal">60 / 100</span></div>
+            <div class="rank-row"><strong>Qualidade dos ativos</strong><span class="val-green">100 / 100</span></div>
+            <div class="rank-row"><strong>Pagamentos de dividendos</strong><span class="val-royal">70 / 100</span></div>
+            <div class="rank-row"><strong>Rentabilidade</strong><span class="val-green">100 / 100</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h2>Maiores Altas e Baixas</h2><p>Variação sobre preço médio</p></div></div>
+          <div class="rank-row"><strong>HGLG11</strong><span class="pill-green">+788,92%</span></div>
+          <div class="rank-row"><strong>XPML11</strong><span class="pill-green">+693,58%</span></div>
+          <div class="rank-row"><strong>MXRF11</strong><span style="color:var(--red);font-weight:700;">-11,46%</span></div>
+        </article>
+      </section>
+    </div>
+
+    <!-- 7. LANÇAMENTOS -->
+    <div id="csub-lancamentos" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <article class="card">
+        <div class="card-head"><div><h2>Histórico de Lançamentos (SQLite)</h2><p>Compras, vendas e proventos</p></div><span class="pill-royal">11 registros</span></div>
+        <table>
+          <thead><tr><th>Data</th><th>Tipo</th><th>Classe</th><th>Ativo</th><th>Qtd</th><th>Preço Unit.</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>02/12/2026</td><td><span class="pill-green">Compra</span></td><td>Renda Fixa</td><td><strong>CDB 100% CDI</strong></td><td>1</td><td>R$ 20,00</td><td>R$ 20,00</td></tr>
+            <tr><td>01/12/2026</td><td><span class="pill-green">Compra</span></td><td>FIIs</td><td><strong>XPML11</strong></td><td>3</td><td>R$ 10,90</td><td>R$ 32,70</td></tr>
+            <tr><td>10/09/2026</td><td><span class="pill-green">Compra</span></td><td>FIIs</td><td><strong>GARE11</strong></td><td>2</td><td>R$ 8,15</td><td>R$ 16,30</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+
+    <!-- 8. METAS -->
+    <div id="csub-metas" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <article class="card is-goal">
+        <div class="card-head"><div><h2>Total de patrimônio</h2><p>Meta em andamento</p></div><span class="pill-yellow">44,41%</span></div>
+        <div style="height:12px;border-radius:6px;background:var(--bg-elevated);overflow:hidden;margin-bottom:12px;">
+          <div style="width:44.41%;height:100%;background:var(--green);"></div>
+        </div>
+        <div class="grid-4">
+          <div class="ind-box"><small>Atual</small><strong>R$ 444,11</strong></div>
+          <div class="ind-box"><small>Aporte mensal</small><strong>R$ 100,00</strong></div>
+          <div class="ind-box"><small>Faltam</small><strong>R$ 555,89</strong></div>
+          <div class="ind-box" style="background:var(--royal);color:#fff;"><small style="color:#dbeafe;">Objetivo</small><strong>R$ 1.000,00</strong></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><h2>Média de Proventos Mensais</h2><p>Meta em andamento</p></div><span class="pill-royal">0,01%</span></div>
+        <div style="height:12px;border-radius:6px;background:var(--bg-elevated);overflow:hidden;margin-bottom:12px;">
+          <div style="width:2%;height:100%;background:var(--royal);"></div>
+        </div>
+        <div class="grid-3">
+          <div class="ind-box"><small>Média mensal (12M)</small><strong>R$ 0,07</strong></div>
+          <div class="ind-box"><small>Faltam</small><strong>R$ 499,93</strong></div>
+          <div class="ind-box" style="background:var(--royal);color:#fff;"><small style="color:#dbeafe;">Objetivo</small><strong>R$ 500,00</strong></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MÓDULO 4: RADAR DE DIVIDENDOS
+       ========================================================= -->
+  <section id="tab-radar" class="container hidden">
+    <article class="card fund-header">
+      <div>
+        <span class="pill-royal">FIIHub Intelligence • Motor Preditivo</span>
+        <h1 style="margin:6px 0 0;font-size:1.2rem;font-weight:800;">Radar de Dividendos Inteligente</h1>
+      </div>
+      <div class="subtabs">
+        <button class="subtab active" type="button">Projeção Bola de Neve</button>
+        <button class="subtab" type="button">Calendário 12 Meses</button>
+        <button class="subtab" type="button">Otimizador de Aportes</button>
+      </div>
+    </article>
+
+    <section class="kpi-grid">
+      <article class="card kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Renda Passiva Atual</span><span class="pill-green">YoC 0,85%</span></div>
+        <div class="kpi-num">R$ 227,30/mês</div>
+        <div class="kpi-foot">Patrimônio: R$ 26.899,00</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Próximo Ciclo</span><span class="pill-royal">Data Com 2d</span></div>
+        <div class="kpi-num royal">R$ 227,30</div>
+        <div class="kpi-foot">CPTS11 • Dia 12</div>
+      </article>
+      <article class="card kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Renda Projetada (10a)</span><span class="pill-green">+1.600%</span></div>
+        <div class="kpi-num green">R$ 3.863,52</div>
+        <div class="kpi-foot">Patrimônio: R$ 457.214,26</div>
+      </article>
+      <article class="card kpi-card is-goal">
+        <div class="kpi-head"><span class="kpi-label">Magic Number</span><span class="pill-yellow">2 / 8 FIIs</span></div>
+        <div class="kpi-num yellow">25%</div>
+        <div class="kpi-foot">Mais próximo: KNCR11</div>
+      </article>
+    </section>
+
+    <article class="card">
+      <div class="card-head"><div><h2>Otimizador: Onde Alocar Hoje?</h2><p>Sugestão automática para aporte de R$ 1.500,00</p></div><span class="pill-royal">Maximizar Renda</span></div>
+      <table>
+        <thead><tr><th>Prioridade</th><th>Ativo</th><th>Segmento</th><th>Sugestão</th><th>Custo Est.</th><th>Renda Extra</th></tr></thead>
+        <tbody>
+          <tr class="row-goal"><td><span class="pill-yellow">#1 • 50%</span></td><td><strong>CPTS11</strong></td><td>Papel</td><td>89 cotas</td><td>R$ 743,15</td><td class="val-green">+R$ 7,30/mês</td></tr>
+          <tr><td><span class="pill-royal">#2 • 30%</span></td><td><strong>KNCR11</strong></td><td>Papel</td><td>4 cotas</td><td>R$ 418,00</td><td class="val-green">+R$ 4,20/mês</td></tr>
+          <tr><td><span class="pill-royal">#3 • 20%</span></td><td><strong>MXRF11</strong></td><td>Papel</td><td>29 cotas</td><td>R$ 295,22</td><td class="val-green">+R$ 2,90/mês</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+
+  <script>
+    function switchTab(tabName) {
+      document.querySelectorAll('#navTabs .nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['inicio', 'simulador', 'carteira', 'radar'].forEach((name) => {
+        const el = document.getElementById(`tab-${name}`);
+        if (el) el.classList.toggle('hidden', name !== tabName);
+      });
+    }
+
+    document.querySelectorAll('#navTabs .nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchCarteiraSub(subName) {
+      document.querySelectorAll('#carteiraSubtabs .subtab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.csub === subName);
+      });
+      ['resumo', 'posicoes', 'proventos', 'patrimonio', 'rentabilidade', 'analise', 'lancamentos', 'metas'].forEach((name) => {
+        const el = document.getElementById(`csub-${name}`);
+        if (el) el.classList.toggle('hidden', name !== subName);
+      });
+    }
+
+    function openCarteiraSub(subName) {
+      switchTab('carteira');
+      switchCarteiraSub(subName);
+    }
+
+    document.querySelectorAll('#carteiraSubtabs .subtab').forEach((btn) => {
+      btn.addEventListener('click', () => switchCarteiraSub(btn.dataset.csub));
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isLight = html.getAttribute('data-theme') === 'light';
+      html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>
