@@ -854,8 +854,12 @@
   }
 
   window.openExplorarFii = function (ticker) {
-    const tab = document.querySelector('.main-nav-tab[data-view="explorar"]');
-    if (tab) tab.click();
+    if (typeof window.switchMainView === 'function') {
+      window.switchMainView('explorar');
+    } else {
+      const tab = document.querySelector('.main-nav-tab[data-view="explorar"]');
+      if (tab) tab.click();
+    }
     openFiiDetail(ticker);
   };
 

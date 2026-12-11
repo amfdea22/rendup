@@ -1,0 +1,1189 @@
+(() => {
+  const btnMega = document.getElementById('btnExplorarMega');
+  const megaMenu = document.getElementById('explorarMegaMenu');
+  const hubRoot = document.getElementById('hubToolRoot');
+  if (!btnMega || !megaMenu || !hubRoot) return;
+
+  const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmtBRLCompact = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    notation: 'compact',
+    maximumFractionDigits: 2,
+  });
+  const fmtNum = (v, d = 2) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtPct = (v, sign = false) => {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return '--';
+    const n = Number(v);
+    return `${sign && n > 0 ? '+' : ''}${fmtNum(n, 2)}%`;
+  };
+
+  // Curated B3 Screener Universe (FIIs + Ações para todas as Top Listas & Rastreador)
+  const ASSETS = [
+    { ticker: 'GARE11', name: 'Guardian Real Estate FII', cls: 'FIIs', sector: 'Híbrido / Renda Urbana', price: 7.83, dy: 12.72, pvp: 0.85, pl: 6.7, roe: 13.1, lpa: 1.15, vpa: 9.18, div: 0.996, netProfitBi: 0.16, revBi: 0.21, mktCapBi: 1.38, anosLucro: 6, smallCap: false, popular: 92 },
+    { ticker: 'MXRF11', name: 'Maxi Renda FII', cls: 'FIIs', sector: 'Papel (CRI)', price: 8.50, dy: 12.80, pvp: 0.87, pl: 7.8, roe: 12.9, lpa: 1.10, vpa: 9.75, div: 1.09, netProfitBi: 0.48, revBi: 0.56, mktCapBi: 4.25, anosLucro: 13, smallCap: false, popular: 100 },
+    { ticker: 'HGLG11', name: 'Patria Logística FII', cls: 'FIIs', sector: 'Logística', price: 140.45, dy: 9.40, pvp: 0.89, pl: 10.6, roe: 9.8, lpa: 13.20, vpa: 158.4, div: 13.20, netProfitBi: 0.51, revBi: 0.62, mktCapBi: 5.35, anosLucro: 15, smallCap: false, popular: 97 },
+    { ticker: 'XPML11', name: 'XP Malls FII', cls: 'FIIs', sector: 'Shoppings', price: 86.50, dy: 12.60, pvp: 0.77, pl: 8.1, roe: 11.4, lpa: 10.70, vpa: 112.8, div: 10.92, netProfitBi: 0.68, revBi: 0.84, mktCapBi: 6.40, anosLucro: 8, smallCap: false, popular: 96 },
+    { ticker: 'BTLG11', name: 'BTG Pactual Logística FII', cls: 'FIIs', sector: 'Logística', price: 95.90, dy: 9.75, pvp: 0.93, pl: 10.2, roe: 10.1, lpa: 9.40, vpa: 103.5, div: 9.36, netProfitBi: 0.42, revBi: 0.49, mktCapBi: 4.48, anosLucro: 14, smallCap: false, popular: 94 },
+    { ticker: 'KNRI11', name: 'Kinea Renda Imobiliária FII', cls: 'FIIs', sector: 'Híbrido / Renda Urbana', price: 146.50, dy: 8.60, pvp: 0.91, pl: 11.5, roe: 8.9, lpa: 12.70, vpa: 161.2, div: 12.60, netProfitBi: 0.39, revBi: 0.46, mktCapBi: 4.55, anosLucro: 15, smallCap: false, popular: 91 },
+    { ticker: 'VISC11', name: 'Vinci Shopping Centers FII', cls: 'FIIs', sector: 'Shoppings', price: 96.82, dy: 10.15, pvp: 0.79, pl: 9.8, roe: 10.4, lpa: 9.85, vpa: 121.9, div: 9.84, netProfitBi: 0.34, revBi: 0.43, mktCapBi: 3.51, anosLucro: 9, smallCap: false, popular: 89 },
+    { ticker: 'KNCR11', name: 'Kinea Rendimentos Imobiliários', cls: 'FIIs', sector: 'Papel (CRI)', price: 101.93, dy: 11.90, pvp: 1.00, pl: 8.4, roe: 12.1, lpa: 12.15, vpa: 101.6, div: 12.12, netProfitBi: 0.85, revBi: 0.94, mktCapBi: 7.20, anosLucro: 13, smallCap: false, popular: 95 },
+    { ticker: 'BBAS3', name: 'Banco do Brasil ON', cls: 'Ações', sector: 'Bancos', price: 27.40, dy: 9.45, pvp: 0.84, pl: 4.2, roe: 21.3, lpa: 6.52, vpa: 32.60, div: 2.59, netProfitBi: 37.9, revBi: 142.0, mktCapBi: 156.8, anosLucro: 26, smallCap: false, popular: 99 },
+    { ticker: 'PETR4', name: 'Petrobras PN', cls: 'Ações', sector: 'Petróleo e Gás', price: 37.80, dy: 14.20, pvp: 1.18, pl: 4.9, roe: 24.1, lpa: 7.71, vpa: 32.03, div: 5.37, netProfitBi: 95.4, revBi: 498.0, mktCapBi: 488.0, anosLucro: 9, smallCap: false, popular: 98 },
+    { ticker: 'VALE3', name: 'Vale ON', cls: 'Ações', sector: 'Mineração', price: 54.60, dy: 8.85, pvp: 1.09, pl: 5.8, roe: 18.8, lpa: 9.41, vpa: 50.09, div: 4.83, netProfitBi: 44.2, revBi: 205.0, mktCapBi: 247.0, anosLucro: 10, smallCap: false, popular: 96 },
+    { ticker: 'ITSA4', name: 'Itaúsa PN', cls: 'Ações', sector: 'Holdings / Bancos', price: 9.85, dy: 8.10, pvp: 1.15, pl: 6.9, roe: 16.7, lpa: 1.43, vpa: 8.56, div: 0.80, netProfitBi: 14.8, revBi: 15.6, mktCapBi: 102.0, anosLucro: 30, smallCap: false, popular: 95 },
+    { ticker: 'TAEE11', name: 'Taesa Unit', cls: 'Ações', sector: 'Energia Elétrica', price: 33.90, dy: 9.60, pvp: 1.68, pl: 8.9, roe: 19.2, lpa: 3.81, vpa: 20.18, div: 3.25, netProfitBi: 1.32, revBi: 2.55, mktCapBi: 11.7, anosLucro: 19, smallCap: false, popular: 93 },
+    { ticker: 'WEGE3', name: 'WEG ON', cls: 'Ações', sector: 'Bens Industriais', price: 48.20, dy: 1.65, pvp: 9.40, pl: 31.5, roe: 29.8, lpa: 1.53, vpa: 5.12, div: 0.80, netProfitBi: 6.04, revBi: 37.9, mktCapBi: 202.0, anosLucro: 28, smallCap: false, popular: 94 },
+    { ticker: 'BBSE3', name: 'BB Seguridade ON', cls: 'Ações', sector: 'Seguros', price: 36.10, dy: 8.95, pvp: 6.10, pl: 8.7, roe: 69.5, lpa: 4.15, vpa: 5.92, div: 3.23, netProfitBi: 8.15, revBi: 10.4, mktCapBi: 72.2, anosLucro: 13, smallCap: false, popular: 92 },
+    { ticker: 'SAPR11', name: 'Sanepar Unit', cls: 'Ações', sector: 'Saneamento', price: 27.90, dy: 6.20, pvp: 0.81, pl: 5.4, roe: 15.1, lpa: 5.17, vpa: 34.44, div: 1.73, netProfitBi: 1.55, revBi: 6.80, mktCapBi: 8.4, anosLucro: 22, smallCap: true, popular: 86 },
+    { ticker: 'CSMG3', name: 'Copasa ON', cls: 'Ações', sector: 'Saneamento', price: 22.10, dy: 8.40, pvp: 1.02, pl: 6.3, roe: 16.2, lpa: 3.51, vpa: 21.66, div: 1.86, netProfitBi: 1.34, revBi: 6.95, mktCapBi: 8.4, anosLucro: 20, smallCap: true, popular: 83 },
+    { ticker: 'ABCB4', name: 'Banco ABC Brasil PN', cls: 'Ações', sector: 'Bancos', price: 21.40, dy: 8.20, pvp: 0.79, pl: 5.3, roe: 14.9, lpa: 4.04, vpa: 27.08, div: 1.75, netProfitBi: 0.98, revBi: 3.10, mktCapBi: 5.2, anosLucro: 18, smallCap: true, popular: 80 },
+    { ticker: 'KEPL3', name: 'Kepler Weber ON', cls: 'Ações', sector: 'Agro / Máquinas', price: 9.80, dy: 7.50, pvp: 2.05, pl: 8.4, roe: 24.5, lpa: 1.17, vpa: 4.78, div: 0.74, netProfitBi: 0.22, revBi: 1.62, mktCapBi: 1.75, anosLucro: 11, smallCap: true, popular: 82 },
+    { ticker: 'RECV3', name: 'PetroReconcavo ON', cls: 'Ações', sector: 'Petróleo e Gás', price: 16.40, dy: 6.90, pvp: 0.98, pl: 6.8, roe: 14.4, lpa: 2.41, vpa: 16.73, div: 1.13, netProfitBi: 0.71, revBi: 3.25, mktCapBi: 4.8, anosLucro: 7, smallCap: true, popular: 79 },
+  ];
+
+  const liveMktCache = new Map();
+  let activeTool = null;
+
+  function closeMega() {
+    megaMenu.classList.add('hidden');
+    btnMega.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleMega(forceState) {
+    const open = forceState !== undefined ? forceState : megaMenu.classList.contains('hidden');
+    megaMenu.classList.toggle('hidden', !open);
+    btnMega.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  btnMega.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMega();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!megaMenu.classList.contains('hidden') && !megaMenu.contains(e.target) && e.target !== btnMega) {
+      closeMega();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMega();
+  });
+
+  async function fetchMarket(symbol) {
+    const key = String(symbol || '').toUpperCase();
+    if (liveMktCache.has(key)) return liveMktCache.get(key);
+    const res = await fetch(`/api/market?symbol=${encodeURIComponent(key)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erro ao buscar ativo');
+    liveMktCache.set(key, data);
+    return data;
+  }
+
+  async function enrichAssetsBatch(list) {
+    const missing = list.filter((a) => !liveMktCache.has(a.ticker));
+    for (let i = 0; i < missing.length; i += 4) {
+      await Promise.all(
+        missing.slice(i, i + 4).map(async (asset) => {
+          try {
+            const d = await fetchMarket(asset.ticker);
+            if (d && d.price) {
+              asset.price = d.price;
+              asset.changePct = d.changePct;
+              if (d.dy12m) asset.dy = d.dy12m;
+              if (d.sumDividend12m) asset.div = d.sumDividend12m;
+              if (asset.vpa > 0) asset.pvp = +(d.price / asset.vpa).toFixed(2);
+            }
+          } catch (_) {}
+        })
+      );
+    }
+  }
+
+  function themePalette() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      isLight,
+      gridStroke: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)',
+      axisFill: isLight ? '#0b1d45' : '#e2e8f0',
+    };
+  }
+
+  function drawLineSvg(svgEl, series, color = '#4169e1', prefix = 'R$ ', decimals = 2) {
+    if (!svgEl) return;
+    svgEl.innerHTML = '';
+    if (!series || series.length < 2) {
+      svgEl.innerHTML = `<text x="380" y="120" text-anchor="middle" fill="${themePalette().axisFill}" font-size="13">Série histórica indisponível.</text>`;
+      return;
+    }
+    const W = 760, H = 240, pad = { top: 20, right: 20, bottom: 32, left: 74 };
+    const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+    const vals = series.map((p) => p.close);
+    const minV = Math.min(...vals), maxV = Math.max(...vals);
+    const span = Math.max(0.01, maxV - minV);
+    const yMin = minV - span * 0.12, yMax = maxV + span * 0.12;
+    const { gridStroke, axisFill } = themePalette();
+    const xFor = (i) => pad.left + (i / (series.length - 1)) * plotW;
+    const yFor = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+    let out = '';
+    for (let i = 0; i <= 4; i++) {
+      const val = yMin + ((yMax - yMin) / 4) * i;
+      const y = yFor(val);
+      out += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="${gridStroke}"/>`;
+      out += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="${axisFill}" font-size="11" font-family="Montserrat, sans-serif">${prefix}${fmtNum(val, decimals)}</text>`;
+    }
+    const pts = series.map((p, i) => `${xFor(i).toFixed(1)},${yFor(p.close).toFixed(1)}`);
+    const area = `M ${xFor(0).toFixed(1)},${(pad.top + plotH).toFixed(1)} L ${pts.join(' L ')} L ${xFor(series.length - 1).toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
+    const gid = `hg${Math.random().toString(36).slice(2, 7)}`;
+    out += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.34"/><stop offset="100%" stop-color="${color}" stop-opacity="0.02"/></linearGradient></defs>`;
+    out += `<path d="${area}" fill="url(#${gid})"/><polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    [0, Math.floor(series.length / 3), Math.floor((series.length * 2) / 3), series.length - 1].forEach((idx) => {
+      const p = series[idx];
+      if (!p) return;
+      const [yy, mm] = p.date.split('-');
+      out += `<text x="${xFor(idx)}" y="${H - 10}" text-anchor="middle" fill="${axisFill}" font-size="11" font-family="Montserrat, sans-serif">${mm}/${yy.slice(2)}</text>`;
+    });
+    svgEl.innerHTML = out;
+  }
+
+  function hubHeader(badge, title, desc, actionsHtml = '') {
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hub-head" style="margin-bottom:0;">
+          <div>
+            <span class="lp-badge">${badge}</span>
+            <h1>${title}</h1>
+            <p>${desc}</p>
+          </div>
+          <div class="hub-head-actions">
+            ${actionsHtml}
+            <button type="button" class="btn-secondary btn-sm" data-hub-action="view:explorar">Catálogo FIIs</button>
+            <button type="button" class="btn-primary btn-sm" data-hub-action="view:simulador">Abrir Simulador</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function goSimTicker(ticker) {
+    const found = ASSETS.find((a) => a.ticker === ticker);
+    const fName = document.getElementById('fundName');
+    const sPrice = document.getElementById('sharePrice');
+    const dPerShare = document.getElementById('dividendPerShare');
+    if (fName) fName.value = ticker;
+    if (sPrice && found) sPrice.value = Number(found.price).toFixed(2);
+    if (dPerShare && found) dPerShare.value = Number(found.div / 12).toFixed(2);
+    if (typeof window.switchMainView === 'function') window.switchMainView('simulador');
+    if (fName) fName.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  async function addFavorite(ticker, cls = 'FIIs') {
+    await fetch('/api/favorites', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticker, asset_class: cls }),
+    });
+  }
+
+  // ==================== 1. RASTREADOR DE ATIVOS ====================
+  async function renderRastreador() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Mais Destaques', 'Rastreador de Ativos B3', 'Filtre FIIs e Ações por Dividend Yield, P/VP, P/L e segmento com cotações ao vivo.')}
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hub-filter-bar">
+          <div class="hub-field"><label for="scrQuery">Buscar Ticker ou Nome</label><input id="scrQuery" class="hub-input" type="text" placeholder="Ex: GARE11, BBAS3, Logística..." /></div>
+          <div class="hub-field"><label for="scrCls">Classe</label><select id="scrCls" class="hub-select"><option value="Todos">Todos</option><option value="FIIs">FIIs</option><option value="Ações">Ações</option></select></div>
+          <div class="hub-field"><label for="scrMinDy">DY Mínimo (%)</label><input id="scrMinDy" class="hub-input" type="number" step="0.5" value="0" /></div>
+          <div class="hub-field"><label for="scrMaxPvp">P/VP Máximo</label><input id="scrMaxPvp" class="hub-input" type="number" step="0.1" value="10" /></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ticker</th><th>Empresa / Fundo</th><th>Classe</th><th>Setor</th><th>Cotação</th><th>DY (12M)</th><th>P/VP</th><th>P/L</th><th>Ações</th></tr></thead>
+            <tbody id="scrBody"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const draw = () => {
+      const q = (document.getElementById('scrQuery').value || '').trim().toUpperCase();
+      const cls = document.getElementById('scrCls').value;
+      const minDy = parseFloat(document.getElementById('scrMinDy').value) || 0;
+      const maxPvp = parseFloat(document.getElementById('scrMaxPvp').value) || 99;
+      const rows = ASSETS.filter((a) => {
+        if (cls !== 'Todos' && a.cls !== cls) return false;
+        if (a.dy < minDy || a.pvp > maxPvp) return false;
+        if (q && !a.ticker.includes(q) && !a.name.toUpperCase().includes(q) && !a.sector.toUpperCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('scrBody').innerHTML = rows.map((a) => `
+        <tr>
+          <td><strong>${a.ticker}</strong></td>
+          <td>${a.name}</td>
+          <td>${a.cls}</td>
+          <td>${a.sector}</td>
+          <td>${fmtBRL.format(a.price)}</td>
+          <td class="positive">${fmtPct(a.dy)}</td>
+          <td>${fmtNum(a.pvp, 2)}</td>
+          <td>${fmtNum(a.pl, 1)}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary btn-sm" data-scr-fav="${a.ticker}" data-scr-cls="${a.cls}">Favoritar</button>
+              <button type="button" class="btn-primary btn-sm" data-scr-sim="${a.ticker}">Simular</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="9">Nenhum ativo encontrado com esses filtros.</td></tr>';
+
+      hubRoot.querySelectorAll('[data-scr-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.scrSim)));
+      hubRoot.querySelectorAll('[data-scr-fav]').forEach((b) => b.addEventListener('click', async () => {
+        await addFavorite(b.dataset.scrFav, b.dataset.scrCls);
+        b.textContent = 'Salvo';
+      }));
+    };
+
+    ['scrQuery', 'scrCls', 'scrMinDy', 'scrMaxPvp'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', draw);
+    });
+    draw();
+    enrichAssetsBatch(ASSETS).then(() => { if (activeTool === 'rastreador') draw(); });
+  }
+
+  // ==================== 2. FAVORITOS (SQLite) ====================
+  async function renderFavoritos() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Membros', 'Meus Ativos Favoritos', 'Lista de monitoramento persistida no banco SQLite com cotações da B3 em tempo real.')}
+      <div class="card" style="margin-bottom:16px;">
+        <form id="favForm" class="hub-filter-bar" style="margin-bottom:0;">
+          <div class="hub-field"><label for="favTicker">Ticker B3</label><input id="favTicker" class="hub-input" type="text" placeholder="Ex: XPML11, BBAS3..." required /></div>
+          <div class="hub-field"><label for="favCls">Classe</label><select id="favCls" class="hub-select"><option value="FIIs">FIIs</option><option value="Ações">Ações</option><option value="ETFs">ETFs</option></select></div>
+          <button type="submit" class="btn-primary">Adicionar aos Favoritos</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ticker</th><th>Classe</th><th>Cotação Atual</th><th>Var. Dia</th><th>DY (12M)</th><th>Ações</th></tr></thead>
+            <tbody id="favBody"><tr><td colspan="6">Carregando favoritos...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const loadFavs = async () => {
+      const res = await fetch('/api/favorites');
+      const items = await res.json();
+      const quotes = await Promise.all(items.map((it) => fetchMarket(it.ticker).catch(() => null)));
+      document.getElementById('favBody').innerHTML = items.map((it, idx) => {
+        const q = quotes[idx];
+        const fallback = ASSETS.find((a) => a.ticker === it.ticker);
+        const price = q?.price ?? fallback?.price ?? null;
+        const dy = q?.dy12m ?? fallback?.dy ?? null;
+        const varPct = q?.changePct ?? null;
+        return `
+          <tr>
+            <td><strong>${it.ticker}</strong></td>
+            <td>${it.asset_class}</td>
+            <td>${price ? fmtBRL.format(price) : '--'}</td>
+            <td class="${(varPct || 0) >= 0 ? 'positive' : 'negative'}">${fmtPct(varPct, true)}</td>
+            <td class="positive">${fmtPct(dy)}</td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-primary btn-sm" data-fav-sim="${it.ticker}">Simular</button>
+                <button type="button" class="btn-secondary btn-sm" data-fav-del="${it.ticker}">Remover</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6">Nenhum ativo favoritado ainda.</td></tr>';
+
+      hubRoot.querySelectorAll('[data-fav-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.favSim)));
+      hubRoot.querySelectorAll('[data-fav-del]').forEach((b) => b.addEventListener('click', async () => {
+        await fetch(`/api/favorites?ticker=${encodeURIComponent(b.dataset.favDel)}`, { method: 'DELETE' });
+        loadFavs();
+      }));
+    };
+
+    document.getElementById('favForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ticker = document.getElementById('favTicker').value.trim().toUpperCase();
+      const cls = document.getElementById('favCls').value;
+      if (!ticker) return;
+      await addFavorite(ticker, cls);
+      document.getElementById('favTicker').value = '';
+      loadFavs();
+    });
+    loadFavs();
+  }
+
+  // ==================== 3. MEU PREÇO-ALVO (SQLite) ====================
+  async function renderPrecoAlvo() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Mais Destaques', 'Meu Preço-Alvo', 'Defina o preço-teto dos seus ativos favoritos no SQLite e veja em tempo real quando está abaixo do alvo.')}
+      <div class="card" style="margin-bottom:16px;">
+        <form id="ptForm" class="hub-filter-bar" style="margin-bottom:0;">
+          <div class="hub-field"><label for="ptTicker">Ticker</label><input id="ptTicker" class="hub-input" type="text" placeholder="Ex: GARE11, BBAS3" required /></div>
+          <div class="hub-field"><label for="ptVal">Preço-Alvo (R$)</label><input id="ptVal" class="hub-input" type="number" step="0.01" min="0.1" placeholder="8.20" required /></div>
+          <div class="hub-field" style="flex:2 1 220px;"><label for="ptNotes">Tese / Observação</label><input id="ptNotes" class="hub-input" type="text" placeholder="Ex: Comprar se P/VP < 0,90" /></div>
+          <button type="submit" class="btn-primary">Salvar Preço-Alvo</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ativo</th><th>Cotação Atual</th><th>Seu Preço-Alvo</th><th>Margem / Distância</th><th>Sinal</th><th>Observação</th><th>Ação</th></tr></thead>
+            <tbody id="ptBody"><tr><td colspan="7">Carregando alvos...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const loadPt = async () => {
+      const res = await fetch('/api/price-targets');
+      const items = await res.json();
+      const quotes = await Promise.all(items.map((it) => fetchMarket(it.ticker).catch(() => null)));
+      document.getElementById('ptBody').innerHTML = items.map((it, idx) => {
+        const q = quotes[idx];
+        const fallback = ASSETS.find((a) => a.ticker === it.ticker);
+        const price = q?.price ?? fallback?.price ?? null;
+        const marginPct = price && price > 0 ? ((it.target_price - price) / price) * 100 : null;
+        const canBuy = price && price <= it.target_price;
+        return `
+          <tr>
+            <td><strong>${it.ticker}</strong></td>
+            <td>${price ? fmtBRL.format(price) : '--'}</td>
+            <td><strong>${fmtBRL.format(it.target_price)}</strong></td>
+            <td class="${(marginPct || 0) >= 0 ? 'positive' : 'negative'}">${fmtPct(marginPct, true)}</td>
+            <td><span class="${canBuy ? 'hub-badge-buy' : 'hub-badge-wait'}">${canBuy ? 'Abaixo do Alvo' : 'Acima do Alvo'}</span></td>
+            <td>${it.notes || '--'}</td>
+            <td><button type="button" class="btn-secondary btn-sm" data-pt-del="${it.id}">Excluir</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7">Nenhum preço-alvo cadastrado.</td></tr>';
+
+      hubRoot.querySelectorAll('[data-pt-del]').forEach((b) => b.addEventListener('click', async () => {
+        await fetch(`/api/price-targets?id=${b.dataset.ptDel}`, { method: 'DELETE' });
+        loadPt();
+      }));
+    };
+
+    document.getElementById('ptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/price-targets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticker: document.getElementById('ptTicker').value.trim().toUpperCase(),
+          target_price: parseFloat(document.getElementById('ptVal').value) || 0,
+          notes: document.getElementById('ptNotes').value.trim(),
+        }),
+      });
+      document.getElementById('ptTicker').value = '';
+      document.getElementById('ptVal').value = '';
+      document.getElementById('ptNotes').value = '';
+      loadPt();
+    });
+    loadPt();
+  }
+
+  // ==================== 4. COMUNIDADE (SQLite) ====================
+  async function renderComunidade() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Membros', 'Comunidade RendUP', 'Compartilhe análises de FIIs, ações e estratégias de dividendos com outros investidores.')}
+      <div class="hub-grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">Nova Publicação</h3>
+          <form id="comForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="hub-filter-bar" style="margin-bottom:0;">
+              <div class="hub-field"><label for="comAuthor">Seu Nome</label><input id="comAuthor" class="hub-input" type="text" value="Antonio" required /></div>
+              <div class="hub-field"><label for="comTicker">Ticker (opcional)</label><input id="comTicker" class="hub-input" type="text" placeholder="GARE11" /></div>
+              <div class="hub-field"><label for="comCat">Tema</label><select id="comCat" class="hub-select"><option>Dividendos</option><option>Tijolo</option><option>Papel (CRI)</option><option>Ações</option><option>Estratégia</option></select></div>
+            </div>
+            <div class="hub-field"><label for="comContent">Análise ou Comentário</label><textarea id="comContent" class="hub-textarea" placeholder="Escreva sua visão sobre algum fundo ou estratégia..." required></textarea></div>
+            <div><button type="submit" class="btn-primary">Publicar na Comunidade</button></div>
+          </form>
+        </div>
+        <div id="comFeed" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    `;
+
+    const loadPosts = async () => {
+      const res = await fetch('/api/community');
+      const posts = await res.json();
+      document.getElementById('comFeed').innerHTML = posts.map((p) => `
+        <article class="card hub-post-card">
+          <div class="hub-post-top">
+            <div>
+              <strong>${p.author}</strong>
+              ${p.ticker ? `<span class="exp-fii-cat" style="margin-left:6px;">${p.ticker}</span>` : ''}
+              <span class="hub-badge-buy" style="margin-left:6px;">${p.category}</span>
+            </div>
+            <span class="hub-post-meta">${p.created_at}</span>
+          </div>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.88rem;line-height:1.55;">${p.content}</p>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn-secondary btn-sm" data-com-like="${p.id}">Curtir (${p.likes})</button>
+          </div>
+        </article>
+      `).join('');
+
+      hubRoot.querySelectorAll('[data-com-like]').forEach((b) => b.addEventListener('click', async () => {
+        const resL = await fetch('/api/community/like', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: Number(b.dataset.comLike) }),
+        });
+        const d = await resL.json();
+        b.textContent = `Curtir (${d.likes})`;
+      }));
+    };
+
+    document.getElementById('comForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/community', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author: document.getElementById('comAuthor').value.trim(),
+          ticker: document.getElementById('comTicker').value.trim().toUpperCase(),
+          category: document.getElementById('comCat').value,
+          content: document.getElementById('comContent').value.trim(),
+        }),
+      });
+      document.getElementById('comContent').value = '';
+      loadPosts();
+    });
+    loadPosts();
+  }
+
+  // ==================== 5. AGENTE IA (ASSISTENTE) ====================
+  async function renderChatIA() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Membros • Agente IA', 'Assistente RendUP (Chat IA)', 'Consulte sua carteira SQLite, preço justo de Graham/Bazin, Selic/CDI atual ou peça análise de qualquer ativo da B3.')}
+      <div class="card">
+        <div class="hub-pill-bar">
+          <button type="button" class="hub-pill" data-ia-prompt="Analisar minha carteira atual">Analisar minha carteira</button>
+          <button type="button" class="hub-pill" data-ia-prompt="Qual o preço justo e análise do GARE11?">Analisar GARE11</button>
+          <button type="button" class="hub-pill" data-ia-prompt="Como estão CDI, Selic e IPCA hoje?">CDI e IPCA hoje</button>
+          <button type="button" class="hub-pill" data-ia-prompt="Melhores FIIs e Ações por Bazin e Graham">Top Graham &amp; Bazin</button>
+        </div>
+        <div id="iaLog" class="hub-chat-log">
+          <div class="hub-chat-bubble bot">Olá! Sou o Assistente Financeiro do RendUP. Pergunte sobre qualquer ticker (ex.: "Analise MXRF11" ou "BBAS3"), sobre sua carteira em SQLite ou sobre Selic, CDI e IPCA.</div>
+        </div>
+        <form id="iaForm" style="display:flex;gap:10px;">
+          <input id="iaInput" class="hub-input" type="text" placeholder="Digite sua pergunta (ex: vale a pena analisar HGLG11?)..." required />
+          <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+      </div>
+    `;
+
+    const appendMsg = (text, who) => {
+      const log = document.getElementById('iaLog');
+      const div = document.createElement('div');
+      div.className = `hub-chat-bubble ${who}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    };
+
+    const replyTo = async (q) => {
+      appendMsg(q, 'user');
+      const thinking = appendMsg('Consultando dados ao vivo da B3 e SQLite...', 'bot');
+      const up = q.toUpperCase();
+      const tickerMatch = up.match(/\b([A-Z]{4}\d{1,2})\b/);
+
+      try {
+        if (up.includes('CARTEIRA')) {
+          const p = await fetch('/api/portfolio?id=1').then((r) => r.json());
+          const s = p.summary || {};
+          const pos = (p.classes || []).flatMap((c) => c.items || []);
+          thinking.textContent =
+            `Resumo da carteira "${p.portfolio?.name || 'Aposentadoria'}":\n` +
+            `• Patrimônio Total: ${fmtBRL.format(s.patrimonio_total || 0)}\n` +
+            `• Valor Investido: ${fmtBRL.format(s.valor_investido || 0)}\n` +
+            `• Proventos (12M): ${fmtBRL.format(s.proventos_12m || 0)}\n` +
+            `• Rentabilidade acumulada: ${fmtPct(s.rentabilidade_total_pct, true)}\n` +
+            `• Posições (${pos.length}): ${pos.map((x) => `${x.ticker} (${x.quantity} un.)`).join(', ') || 'nenhuma'}`;
+          return;
+        }
+        if (up.includes('CDI') || up.includes('SELIC') || up.includes('IPCA')) {
+          const m = await fetch('/api/macro').then((r) => r.json());
+          thinking.textContent =
+            `Indicadores macroeconômicos (${m.source}):\n` +
+            `• Selic Meta: ${fmtNum(m.selic, 2)}% a.a.\n` +
+            `• CDI estimado: ${fmtNum(m.cdi, 2)}% a.a.\n` +
+            `• IPCA acumulado 12M: ${fmtNum(m.ipca12m, 2)}% a.a.\n` +
+            `Dica: um FII com DY de 12% ao ano isento de IR equivale a cerca de 14,1% em renda fixa tributada em 15%.`;
+          return;
+        }
+        if (tickerMatch) {
+          const tk = tickerMatch[1];
+          const live = await fetchMarket(tk);
+          const base = ASSETS.find((a) => a.ticker === tk);
+          const graham = base && base.lpa > 0 && base.vpa > 0 ? Math.sqrt(22.5 * base.lpa * base.vpa) : null;
+          const bazin = live.sumDividend12m ? live.sumDividend12m / 0.06 : base ? base.div / 0.06 : null;
+          thinking.textContent =
+            `Análise rápida de ${tk} (${live.shortName}):\n` +
+            `• Cotação B3 atual: ${fmtBRL.format(live.price)} (${fmtPct(live.changePct, true)} hoje)\n` +
+            `• Dividend Yield (12M): ${live.dy12m ? fmtPct(live.dy12m) : base ? fmtPct(base.dy) : '--'}\n` +
+            `• Preço-teto Bazin (6% a.a.): ${bazin ? fmtBRL.format(bazin) : '--'}\n` +
+            `${graham ? `• Preço Justo de Graham: ${fmtBRL.format(graham)}\n` : ''}` +
+            `• Mín/Máx 52 semanas: ${live.low52w ? fmtBRL.format(live.low52w) : '--'} / ${live.high52w ? fmtBRL.format(live.high52w) : '--'}`;
+          return;
+        }
+        if (up.includes('GRAHAM') || up.includes('BAZIN')) {
+          const topG = [...ASSETS].map((a) => ({ ...a, g: Math.sqrt(22.5 * a.lpa * a.vpa) })).filter((a) => a.g > a.price).slice(0, 3);
+          const topB = [...ASSETS].sort((a, b) => b.dy - a.dy).slice(0, 3);
+          thinking.textContent =
+            `Destaques Graham (maior margem sobre √(22,5·LPA·VPA)):\n` +
+            topG.map((a) => `• ${a.ticker}: ${fmtBRL.format(a.price)} vs Justo ${fmtBRL.format(a.g)}`).join('\n') +
+            `\n\nMaiores Dividend Yields (Bazin 6%):\n` +
+            topB.map((a) => `• ${a.ticker}: DY ${fmtPct(a.dy)} | Teto Bazin ${fmtBRL.format(a.div / 0.06)}`).join('\n');
+          return;
+        }
+        thinking.textContent =
+          'Posso analisar qualquer ticker da B3 (digite por exemplo "Analisar HGLG11" ou "BBAS3"), resumir sua "carteira", comparar "CDI e IPCA" ou listar destaques de "Graham e Bazin".';
+      } catch (err) {
+        thinking.textContent = `Não consegui completar a consulta: ${err.message}`;
+      }
+    };
+
+    document.getElementById('iaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('iaInput');
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = '';
+      replyTo(v);
+    });
+    hubRoot.querySelectorAll('[data-ia-prompt]').forEach((b) => b.addEventListener('click', () => replyTo(b.dataset.iaPrompt)));
+  }
+
+  // ==================== 6. ÁREA PRO & MINHAS CONQUISTAS ====================
+  async function renderAreaPro() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Membros', 'Área PRO RendUP', 'Comparativo de recursos exclusivos para otimização tributária, preço-teto e múltiplos benchmarks.')}
+      <div class="hub-grid-3">
+        <article class="card">
+          <span class="kpi-tag emerald">Incluído</span>
+          <h3>IRPF Automático SQLite</h3>
+          <p style="color:var(--text-secondary);font-size:0.88rem;">Geração instantânea dos textos de Bens e Direitos e Rendimentos Isentos direto da sua carteira.</p>
+          <button type="button" class="btn-primary btn-sm" data-hub-action="tool:irpf-auto">Abrir IRPF Automático</button>
+        </article>
+        <article class="card">
+          <span class="kpi-tag gold-outline">Estratégia</span>
+          <h3>Preço-Alvo &amp; Alertas</h3>
+          <p style="color:var(--text-secondary);font-size:0.88rem;">Acompanhe a distância percentual entre a cotação ao vivo da B3 e o seu preço-teto.</p>
+          <button type="button" class="btn-primary btn-sm" data-hub-action="tool:preco-alvo">Abrir Preço-Alvo</button>
+        </article>
+        <article class="card">
+          <span class="kpi-tag neutral">Análise IA</span>
+          <h3>Agente IA + Carteira Gurus</h3>
+          <p style="color:var(--text-secondary);font-size:0.88rem;">Compare seus múltiplos com estratégias Barsi, Graham, Bazin e Buy &amp; Hold.</p>
+          <button type="button" class="btn-primary btn-sm" data-hub-action="tool:carteira-gurus">Abrir Carteira dos Gurus</button>
+        </article>
+      </div>
+    `;
+  }
+
+  async function renderConquistas() {
+    const [port, favs] = await Promise.all([
+      fetch('/api/portfolio?id=1').then((r) => r.json()).catch(() => ({ classes: [], summary: {}, goals: [] })),
+      fetch('/api/favorites').then((r) => r.json()).catch(() => []),
+    ]);
+    const posCount = (port.classes || []).flatMap((c) => c.items || []).length;
+    const prov12 = port.summary?.proventos_12m || 0;
+    const pat = port.summary?.patrimonio_total || 0;
+    const badges = [
+      { title: 'Primeiro Aporte Registrado', desc: 'Cadastrou seu primeiro lançamento na carteira SQLite.', ok: posCount >= 1 },
+      { title: 'Carteira Diversificada', desc: 'Possui 3 ou mais ativos diferentes em carteira.', ok: posCount >= 3 },
+      { title: 'Chuva de Dividendos', desc: 'Recebeu proventos registrados nos últimos 12 meses.', ok: prov12 > 0 },
+      { title: 'Rumo aos R$ 1.000', desc: 'Atingiu R$ 1.000,00 em patrimônio acumulado.', ok: pat >= 1000 },
+      { title: 'Observador B3', desc: 'Acompanha pelo menos 3 ativos na lista de Favoritos.', ok: favs.length >= 3 },
+      { title: 'Mestre da Bola de Neve', desc: 'Patrimônio superior a R$ 10.000,00 investidos.', ok: pat >= 10000 },
+    ];
+    const unlocked = badges.filter((b) => b.ok).length;
+    hubRoot.innerHTML = `
+      ${hubHeader('Membros', 'Minhas Conquistas', `${unlocked} de ${badges.length} medalhas desbloqueadas com base nos seus dados reais no SQLite.`)}
+      <div class="hub-grid-3">
+        ${badges.map((b) => `
+          <article class="card">
+            <span class="${b.ok ? 'hub-badge-buy' : 'hub-badge-wait'}">${b.ok ? 'Desbloqueada' : 'Em Progresso'}</span>
+            <h3 style="margin:10px 0 6px;">${b.title}</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.86rem;">${b.desc}</p>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // ==================== 7. AGENDA DE DIVIDENDOS ====================
+  async function renderAgendaDividendos() {
+    hubRoot.innerHTML = `
+      ${hubHeader('Dividendos', 'Agenda de Dividendos B3', 'Acompanhamento de proventos recentes, último dividendo por cota e Dividend Yield anualizado.')}
+      <div class="card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ticker</th><th>Ativo</th><th>Classe</th><th>Cotação</th><th>Dividendo 12M</th><th>DY (12M)</th><th>Teto Bazin (6%)</th><th>Ação</th></tr></thead>
+            <tbody id="agBody"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    const draw = () => {
+      document.getElementById('agBody').innerHTML = [...ASSETS].sort((a, b) => b.dy - a.dy).map((a) => `
+        <tr>
+          <td><strong>${a.ticker}</strong></td>
+          <td>${a.name}</td>
+          <td>${a.cls}</td>
+          <td>${fmtBRL.format(a.price)}</td>
+          <td>${fmtBRL.format(a.div)}</td>
+          <td class="positive">${fmtPct(a.dy)}</td>
+          <td>${fmtBRL.format(a.div / 0.06)}</td>
+          <td><button type="button" class="btn-primary btn-sm" data-ag-sim="${a.ticker}">Simular</button></td>
+        </tr>
+      `).join('');
+      hubRoot.querySelectorAll('[data-ag-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.agSim)));
+    };
+    draw();
+    enrichAssetsBatch(ASSETS).then(() => { if (activeTool === 'agenda-dividendos') draw(); });
+  }
+
+  // ==================== 8. CARTEIRAS RECOMENDADAS & GURUS ====================
+  function renderCarteirasRecomendadas(isGurus = false) {
+    const decks = isGurus ? [
+      { name: 'Método Luiz Barsi (BESST)', focus: 'Ações previdenciárias com dividendos crescentes', tickers: ['BBAS3 (30%)', 'TAEE11 (25%)', 'BBSE3 (25%)', 'ITSA4 (20%)'] },
+      { name: 'Fórmula de Benjamin Graham', focus: 'Margem de segurança com P/L × P/VP abaixo de 22,5', tickers: ['BBAS3 (30%)', 'VALE3 (25%)', 'SAPR11 (25%)', 'PETR4 (20%)'] },
+      { name: 'Estratégia Décio Bazin', focus: 'DY mínimo de 6% em dinheiro e baixo endividamento', tickers: ['PETR4 (25%)', 'TAEE11 (25%)', 'BBAS3 (25%)', 'CSMG3 (25%)'] },
+      { name: 'Qualidade & Fosso (Buffett BR)', focus: 'ROE elevado e liderança de mercado no longo prazo', tickers: ['WEGE3 (35%)', 'BBSE3 (25%)', 'ITSA4 (20%)', 'HGLG11 (20%)'] },
+    ] : [
+      { name: 'Renda Mensal em FIIs', focus: 'Equilíbrio entre Tijolo, Papel e Shoppings da B3', tickers: ['GARE11 (25%)', 'MXRF11 (25%)', 'HGLG11 (25%)', 'XPML11 (25%)'] },
+      { name: 'Dividendos Perenes B3', focus: 'Forte geração de caixa com proventos trimestrais e mensais', tickers: ['BBAS3 (30%)', 'TAEE11 (25%)', 'BBSE3 (25%)', 'KNCR11 (20%)'] },
+      { name: 'Valor & Margem de Segurança', focus: 'Ativos descontados em P/VP e P/L historicamente baixos', tickers: ['GARE11 (25%)', 'SAPR11 (25%)', 'ABCB4 (25%)', 'VISC11 (25%)'] },
+      { name: 'Crescimento + Proteção', focus: 'Combinação de expansão industrial com logística AAA', tickers: ['WEGE3 (30%)', 'KEPL3 (25%)', 'BTLG11 (25%)', 'KNRI11 (20%)'] },
+    ];
+    hubRoot.innerHTML = `
+      ${hubHeader(isGurus ? 'Mais Destaques • Novo' : 'Mais Destaques', isGurus ? 'Carteira dos Gurus' : 'Carteiras Recomendadas (Modelo)', isGurus ? 'Inspirações clássicas adaptadas ao mercado brasileiro de B3.' : 'Modelos educativos por objetivo para inspirar sua alocação.')}
+      <div class="hub-grid-2">
+        ${decks.map((d) => `
+          <article class="card">
+            <h3 style="margin-top:0;">${d.name}</h3>
+            <p style="color:var(--text-secondary);font-size:0.86rem;">${d.focus}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              ${d.tickers.map((t) => `<span class="exp-fii-cat">${t}</span>`).join('')}
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // ==================== 9. IRPF AUTOMÁTICO (SQLite) ====================
+  async function renderIrpfAuto() {
+    const port = await fetch('/api/portfolio?id=1').then((r) => r.json());
+    const pos = (port.classes || []).flatMap((c) => c.items || []);
+    const totalProv = port.summary?.proventos_12m || 0;
+    hubRoot.innerHTML = `
+      ${hubHeader('Mais Destaques', 'IRPF Automático da Minha Carteira', 'Resumo pronto para declaração anual de Imposto de Renda calculado direto dos seus lançamentos no SQLite.')}
+      <div class="hub-kpis">
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Ativos na Custódia</span><strong class="exp-kpi-val">${pos.length}</strong><span class="exp-kpi-sub">Carteira ${port.portfolio?.name || ''}</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Custo Total (Bens e Direitos)</span><strong class="exp-kpi-val">${fmtBRL.format(port.summary?.valor_investido || 0)}</strong><span class="exp-kpi-sub">Base de custo média</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Rendimentos Isentos (12M)</span><strong class="exp-kpi-val positive">${fmtBRL.format(totalProv)}</strong><span class="exp-kpi-sub">Dividendos &amp; FIIs</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Código Receita FIIs</span><strong class="exp-kpi-val">Grupo 07 / 03</strong><span class="exp-kpi-sub">Rend. Isentos Cód. 26/09</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Discriminação para Bens e Direitos (Copiar e Colar)</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${pos.map((p) => {
+            const text = `${p.quantity} cotas/ações de ${p.ticker} (${p.asset_class}), adquiridas ao preço médio de ${fmtBRL.format(p.avg_price)}, custo total de aquisição de ${fmtBRL.format(p.invested)}.`;
+            return `
+              <div class="hub-copy-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong>${p.ticker} • ${p.asset_class} (Custo: ${fmtBRL.format(p.invested)})</strong>
+                  <button type="button" class="btn-primary btn-sm" data-copy="${text.replace(/"/g, '&quot;')}">Copiar Texto</button>
+                </div>
+                <div>${text}</div>
+              </div>
+            `;
+          }).join('') || '<p>Sem posições em carteira para declarar.</p>'}
+        </div>
+      </div>
+    `;
+    hubRoot.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+      navigator.clipboard?.writeText(b.dataset.copy);
+      b.textContent = 'Copiado!';
+    }));
+  }
+
+  // ==================== 10. CALCULADORAS ====================
+  function renderCalculadoras(sub = 'calc-1m') {
+    const tabs = [
+      ['calc-1m', 'Calculadora do 1 Milhão'],
+      ['calc-dividendos', 'Calculadora de Dividendos'],
+      ['calc-reserva', 'Reserva de Emergência'],
+      ['calc-irpf', 'Calculadora do IRPF'],
+    ];
+    const current = sub === 'calc-todas' ? 'calc-1m' : sub;
+    hubRoot.innerHTML = `
+      ${hubHeader('Calculadoras', 'Central de Calculadoras Financeiras', 'Planeje seu primeiro milhão, sua renda passiva em dividendos, reserva de emergência e imposto sobre vendas.')}
+      <div class="hub-pill-bar">
+        ${tabs.map(([k, lbl]) => `<button type="button" class="hub-pill ${k === current ? 'active' : ''}" data-calc-tab="${k}">${lbl}</button>`).join('')}
+      </div>
+      <div id="calcBody"></div>
+    `;
+    hubRoot.querySelectorAll('[data-calc-tab]').forEach((b) => b.addEventListener('click', () => renderCalculadoras(b.dataset.calcTab)));
+
+    const body = document.getElementById('calcBody');
+    if (current === 'calc-1m') {
+      body.innerHTML = `
+        <div class="hub-grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Calculadora do 1º Milhão</h3>
+            <div class="hub-filter-bar">
+              <div class="hub-field"><label>Valor Inicial (R$)</label><input id="c1mInit" class="hub-input" type="number" value="10000" /></div>
+              <div class="hub-field"><label>Aporte Mensal (R$)</label><input id="c1mAporte" class="hub-input" type="number" value="1500" /></div>
+              <div class="hub-field"><label>Rentabilidade Anual (%)</label><input id="c1mRate" class="hub-input" type="number" step="0.5" value="12" /></div>
+              <div class="hub-field"><label>Objetivo (R$)</label><input id="c1mGoal" class="hub-input" type="number" value="1000000" /></div>
+            </div>
+            <div id="c1mOut" class="hub-copy-box"></div>
+          </div>
+          <div class="card"><h3 style="margin-top:0;">Curva até a Meta</h3><svg id="c1mSvg" viewBox="0 0 760 240" style="width:100%;height:auto;"></svg></div>
+        </div>
+      `;
+      const calc1m = () => {
+        const init = parseFloat(document.getElementById('c1mInit').value) || 0;
+        const ap = parseFloat(document.getElementById('c1mAporte').value) || 0;
+        const rAnual = (parseFloat(document.getElementById('c1mRate').value) || 0) / 100;
+        const goal = Math.max(1000, parseFloat(document.getElementById('c1mGoal').value) || 1000000);
+        const rMes = Math.pow(1 + rAnual, 1 / 12) - 1;
+        let bal = init, inv = init, m = 0;
+        const pts = [{ date: '2026-01', close: init }];
+        while (bal < goal && m < 600) {
+          m++;
+          bal = bal * (1 + rMes) + ap;
+          inv += ap;
+          if (m % 6 === 0 || bal >= goal) pts.push({ date: `${2026 + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}`, close: bal });
+        }
+        const anos = (m / 12).toFixed(1).replace('.', ',');
+        document.getElementById('c1mOut').innerHTML =
+          `<strong>Tempo estimado:</strong> ${m} meses (~${anos} anos)<br>` +
+          `<strong>Total investido do bolso:</strong> ${fmtBRL.format(inv)}<br>` +
+          `<strong>Juros compostos ganhos:</strong> ${fmtBRL.format(Math.max(0, bal - inv))}`;
+        drawLineSvg(document.getElementById('c1mSvg'), pts, '#22c55e', 'R$ ', 0);
+      };
+      ['c1mInit', 'c1mAporte', 'c1mRate', 'c1mGoal'].forEach((id) => document.getElementById(id).addEventListener('input', calc1m));
+      calc1m();
+    } else if (current === 'calc-dividendos') {
+      body.innerHTML = `
+        <div class="card">
+          <h3 style="margin-top:0;">Calculadora de Dividendos Mensais</h3>
+          <div class="hub-filter-bar">
+            <div class="hub-field"><label>Renda Mensal Desejada (R$)</label><input id="cdRenda" class="hub-input" type="number" value="2000" /></div>
+            <div class="hub-field"><label>Preço da Cota (R$)</label><input id="cdPrice" class="hub-input" type="number" step="0.01" value="7.83" /></div>
+            <div class="hub-field"><label>Dividendo por Cota/Mês (R$)</label><input id="cdDiv" class="hub-input" type="number" step="0.01" value="0.08" /></div>
+          </div>
+          <div id="cdOut" class="hub-kpis" style="margin-bottom:0;"></div>
+        </div>
+      `;
+      const calcDiv = () => {
+        const renda = parseFloat(document.getElementById('cdRenda').value) || 0;
+        const price = Math.max(0.01, parseFloat(document.getElementById('cdPrice').value) || 1);
+        const div = Math.max(0.001, parseFloat(document.getElementById('cdDiv').value) || 0.01);
+        const cotas = Math.ceil(renda / div);
+        const cap = cotas * price;
+        const dyAno = ((div * 12) / price) * 100;
+        document.getElementById('cdOut').innerHTML = `
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Cotas Necessárias</span><strong class="exp-kpi-val">${cotas.toLocaleString('pt-BR')}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Patrimônio Necessário</span><strong class="exp-kpi-val">${fmtBRL.format(cap)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">DY Anual Estimado</span><strong class="exp-kpi-val positive">${fmtPct(dyAno)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Renda Anual</span><strong class="exp-kpi-val positive">${fmtBRL.format(renda * 12)}</strong></div>
+        `;
+      };
+      ['cdRenda', 'cdPrice', 'cdDiv'].forEach((id) => document.getElementById(id).addEventListener('input', calcDiv));
+      calcDiv();
+    } else if (current === 'calc-reserva') {
+      body.innerHTML = `
+        <div class="card">
+          <h3 style="margin-top:0;">Calculadora de Reserva de Emergência</h3>
+          <div class="hub-filter-bar">
+            <div class="hub-field"><label>Custo de Vida Mensal (R$)</label><input id="crCusto" class="hub-input" type="number" value="4000" /></div>
+            <div class="hub-field"><label>Meses de Cobertura</label><select id="crMeses" class="hub-select"><option value="3">3 meses (Funcionário Público)</option><option value="6" selected>6 meses (CLT Padrão)</option><option value="12">12 meses (Autônomo / Empresário)</option></select></div>
+            <div class="hub-field"><label>Poupança Mensal p/ Reserva (R$)</label><input id="crAporte" class="hub-input" type="number" value="800" /></div>
+          </div>
+          <div id="crOut" class="hub-kpis" style="margin-bottom:0;"></div>
+        </div>
+      `;
+      const calcRes = () => {
+        const custo = parseFloat(document.getElementById('crCusto').value) || 0;
+        const meses = parseInt(document.getElementById('crMeses').value, 10) || 6;
+        const ap = Math.max(1, parseFloat(document.getElementById('crAporte').value) || 1);
+        const total = custo * meses;
+        const tempo = Math.ceil(total / ap);
+        document.getElementById('crOut').innerHTML = `
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Reserva Ideal</span><strong class="exp-kpi-val positive">${fmtBRL.format(total)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Prazo Estimado</span><strong class="exp-kpi-val">${tempo} meses</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Onde Alocar</span><strong class="exp-kpi-val" style="font-size:1rem;">Tesouro Selic / CDB 100%</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Liquidez Exigida</span><strong class="exp-kpi-val" style="font-size:1rem;">Diária (D+0 / D+1)</strong></div>
+        `;
+      };
+      ['crCusto', 'crMeses', 'crAporte'].forEach((id) => document.getElementById(id).addEventListener('input', calcRes));
+      calcRes();
+    } else {
+      body.innerHTML = `
+        <div class="card">
+          <h3 style="margin-top:0;">Calculadora de DARF / IRPF (Ganho de Capital em Vendas)</h3>
+          <div class="hub-filter-bar">
+            <div class="hub-field"><label>Classe Vendida</label><select id="ciCls" class="hub-select"><option value="FII">FIIs (20% sobre lucro)</option><option value="ACAO">Ações Swing Trade (15% > R$ 20k/mês)</option></select></div>
+            <div class="hub-field"><label>Valor Total das Vendas no Mês (R$)</label><input id="ciVenda" class="hub-input" type="number" value="18000" /></div>
+            <div class="hub-field"><label>Lucro Líquido Apurado (R$)</label><input id="ciLucro" class="hub-input" type="number" value="2500" /></div>
+          </div>
+          <div id="ciOut" class="hub-kpis" style="margin-bottom:0;"></div>
+        </div>
+      `;
+      const calcIr = () => {
+        const cls = document.getElementById('ciCls').value;
+        const venda = parseFloat(document.getElementById('ciVenda').value) || 0;
+        const lucro = parseFloat(document.getElementById('ciLucro').value) || 0;
+        const isentoAcao = cls === 'ACAO' && venda <= 20000;
+        const aliq = cls === 'FII' ? 0.20 : isentoAcao ? 0 : 0.15;
+        const ir = Math.max(0, lucro * aliq);
+        document.getElementById('ciOut').innerHTML = `
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Alíquota Aplicada</span><strong class="exp-kpi-val">${(aliq * 100).toFixed(0)}%</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">DARF 6015 Estimado</span><strong class="exp-kpi-val ${ir > 0 ? 'negative' : 'positive'}">${fmtBRL.format(ir)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Status</span><strong class="exp-kpi-val" style="font-size:1rem;">${isentoAcao ? 'Isento (< R$ 20 mil)' : ir >= 10 ? 'Emitir DARF' : ir > 0 ? 'Acumular (< R$ 10)' : 'Sem imposto'}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Vencimento</span><strong class="exp-kpi-val" style="font-size:1rem;">Último dia útil próx. mês</strong></div>
+        `;
+      };
+      ['ciCls', 'ciVenda', 'ciLucro'].forEach((id) => document.getElementById(id).addEventListener('input', calcIr));
+      calcIr();
+    }
+  }
+
+  // ==================== 11. TOP LISTAS & BASILEIA ====================
+  async function renderTopListas(sub = 'graham') {
+    const listTabs = [
+      ['nunca-prejuizo', 'Nunca Tiveram Prejuízo'],
+      ['graham', 'Ranking de Graham'],
+      ['bazin', 'Ranking de Bazin'],
+      ['maior-dy', 'Ranking de Maior DY'],
+      ['buy-and-hold', 'Buy And Hold'],
+      ['valor-mercado', 'Maior Valor de Mercado'],
+      ['mais-queridas', 'As Mais Queridas'],
+      ['maior-lucro', 'Maior Lucro'],
+      ['maior-receita', 'Maior Receita'],
+      ['small-caps', 'Small Caps'],
+      ['basileia', 'Índice de Basileia'],
+    ];
+    const current = sub === 'listas-todas' ? 'nunca-prejuizo' : sub;
+    hubRoot.innerHTML = `
+      ${hubHeader('Top Listas', listTabs.find((x) => x[0] === current)?.[1] || 'Top Listas', 'Rankings fundamentalistas e quantitativos atualizados com cotações ao vivo da B3.')}
+      <div class="hub-pill-bar">
+        ${listTabs.map(([k, lbl]) => `<button type="button" class="hub-pill ${k === current ? 'active' : ''}" data-list-tab="${k}">${lbl}</button>`).join('')}
+      </div>
+      <div id="topListBody" class="card"></div>
+    `;
+    hubRoot.querySelectorAll('[data-list-tab]').forEach((b) => b.addEventListener('click', () => renderTopListas(b.dataset.listTab)));
+
+    const body = document.getElementById('topListBody');
+    if (current === 'basileia') {
+      const banks = [
+        { bank: 'Itaú Unibanco (ITUB4)', basileia: 16.4, tier1: 14.8, roe: '22,1%' },
+        { bank: 'Banco ABC Brasil (ABCB4)', basileia: 16.2, tier1: 14.1, roe: '14,9%' },
+        { bank: 'BTG Pactual (BPAC11)', basileia: 15.8, tier1: 13.7, roe: '23,0%' },
+        { bank: 'Bradesco (BBDC4)', basileia: 15.1, tier1: 13.2, roe: '12,4%' },
+        { bank: 'Banco do Brasil (BBAS3)', basileia: 14.6, tier1: 13.0, roe: '21,3%' },
+        { bank: 'Santander Brasil (SANB11)', basileia: 14.4, tier1: 12.6, roe: '15,8%' },
+      ];
+      body.innerHTML = `
+        <p style="margin-top:0;color:var(--text-secondary);">Mínimo regulatório exigido pelo Banco Central do Brasil (BACEN): <strong>10,5%</strong>.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Banco</th><th>Índice de Basileia</th><th>Nível I (Tier 1)</th><th>ROE</th><th>Solidez</th></tr></thead>
+            <tbody>
+              ${banks.map((b) => `<tr><td><strong>${b.bank}</strong></td><td class="positive">${fmtNum(b.basileia, 1)}%</td><td>${fmtNum(b.tier1, 1)}%</td><td>${b.roe}</td><td><span class="hub-badge-buy">Acima do BACEN</span></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return;
+    }
+
+    const buildRows = () => {
+      let rows = [...ASSETS];
+      let extraHdr = 'DY (12M)';
+      let metricFn = (a) => fmtPct(a.dy);
+      if (current === 'nunca-prejuizo') {
+        rows.sort((a, b) => b.anosLucro - a.anosLucro);
+        extraHdr = 'Anos sem Prejuízo';
+        metricFn = (a) => `${a.anosLucro} anos`;
+      } else if (current === 'graham') {
+        rows = rows.map((a) => {
+          const fair = Math.sqrt(22.5 * Math.max(0.01, a.lpa) * Math.max(0.01, a.vpa));
+          return { ...a, extra: fair, upside: ((fair - a.price) / a.price) * 100 };
+        }).sort((a, b) => b.upside - a.upside);
+        extraHdr = 'Preço Justo (Graham)';
+        metricFn = (a) => `${fmtBRL.format(a.extra)} (${fmtPct(a.upside, true)})`;
+      } else if (current === 'bazin') {
+        rows = rows.map((a) => {
+          const ceil = a.div / 0.06;
+          return { ...a, extra: ceil, upside: ((ceil - a.price) / a.price) * 100 };
+        }).sort((a, b) => b.upside - a.upside);
+        extraHdr = 'Teto Bazin (6%)';
+        metricFn = (a) => `${fmtBRL.format(a.extra)} (${fmtPct(a.upside, true)})`;
+      } else if (current === 'maior-dy') {
+        rows.sort((a, b) => b.dy - a.dy);
+      } else if (current === 'buy-and-hold') {
+        rows = rows.map((a) => ({ ...a, score: +(a.roe * 0.4 + a.anosLucro * 0.8 + a.dy * 0.5).toFixed(1) })).sort((a, b) => b.score - a.score);
+        extraHdr = 'Score Buy & Hold';
+        metricFn = (a) => `${fmtNum(a.score, 1)} pts`;
+      } else if (current === 'valor-mercado') {
+        rows.sort((a, b) => b.mktCapBi - a.mktCapBi);
+        extraHdr = 'Valor de Mercado';
+        metricFn = (a) => `R$ ${fmtNum(a.mktCapBi, 2)} bi`;
+      } else if (current === 'mais-queridas') {
+        rows.sort((a, b) => b.popular - a.popular);
+        extraHdr = 'Popularidade';
+        metricFn = (a) => `${a.popular}/100`;
+      } else if (current === 'maior-lucro') {
+        rows.sort((a, b) => b.netProfitBi - a.netProfitBi);
+        extraHdr = 'Lucro Líquido (12M)';
+        metricFn = (a) => `R$ ${fmtNum(a.netProfitBi, 2)} bi`;
+      } else if (current === 'maior-receita') {
+        rows.sort((a, b) => b.revBi - a.revBi);
+        extraHdr = 'Receita Líquida (12M)';
+        metricFn = (a) => `R$ ${fmtNum(a.revBi, 2)} bi`;
+      } else if (current === 'small-caps') {
+        rows = rows.filter((a) => a.smallCap).sort((a, b) => b.dy - a.dy);
+        extraHdr = 'Cap. Mercado';
+        metricFn = (a) => `R$ ${fmtNum(a.mktCapBi, 2)} bi`;
+      }
+
+      body.innerHTML = `
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Ticker</th><th>Empresa / Fundo</th><th>Cotação</th><th>${extraHdr}</th><th>DY (12M)</th><th>P/VP</th><th>Ação</th></tr></thead>
+            <tbody>
+              ${rows.slice(0, 12).map((a, idx) => `
+                <tr>
+                  <td><strong>${idx + 1}</strong></td>
+                  <td><strong>${a.ticker}</strong></td>
+                  <td>${a.name}</td>
+                  <td>${fmtBRL.format(a.price)}</td>
+                  <td class="positive"><strong>${metricFn(a)}</strong></td>
+                  <td>${fmtPct(a.dy)}</td>
+                  <td>${fmtNum(a.pvp, 2)}</td>
+                  <td><button type="button" class="btn-primary btn-sm" data-lst-sim="${a.ticker}">Simular</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      hubRoot.querySelectorAll('[data-lst-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.lstSim)));
+    };
+    buildRows();
+    enrichAssetsBatch(ASSETS).then(() => { if (activeTool === sub) buildRows(); });
+  }
+
+  // ==================== 12. MERCADO EM MOVIMENTO ====================
+  async function renderMercado(sub) {
+    if (sub === 'ibov' || sub === 'pl-sp' || sub === 'dolar' || sub === 'euro-hoje' || sub === 'ouro') {
+      const cfg = {
+        ibov: { sym: '^BVSP', title: 'IBOV Hoje (Ibovespa B3)', prefix: '', dec: 0, conv: null },
+        'pl-sp': { sym: '^GSPC', title: 'S&P 500 & P/L Histórico', prefix: '', dec: 2, conv: 'sp' },
+        dolar: { sym: 'USDBRL=X', title: 'Dólar Hoje (USD / BRL)', prefix: 'R$ ', dec: 2, conv: 'fx' },
+        'euro-hoje': { sym: 'EURBRL=X', title: 'Euro Hoje (EUR / BRL)', prefix: 'R$ ', dec: 2, conv: 'fx' },
+        ouro: { sym: 'GC=F', title: 'Ouro Hoje (Onça & Grama BRL)', prefix: 'US$ ', dec: 2, conv: 'gold' },
+      }[sub];
+
+      hubRoot.innerHTML = `
+        ${hubHeader('Mercado em Movimento', cfg.title, 'Cotação ao vivo e evolução nos últimos 12 meses via Yahoo Finance.')}
+        <div id="mktKpis" class="hub-kpis">
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Valor Atual</span><strong class="exp-kpi-val">Carregando...</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Variação Dia</span><strong class="exp-kpi-val">--</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Acumulado 12M</span><strong class="exp-kpi-val">--</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Faixa 52 Semanas</span><strong class="exp-kpi-val">--</strong></div>
+        </div>
+        ${cfg.conv ? `<div id="mktConv" class="card" style="margin-bottom:16px;"></div>` : ''}
+        <div class="card"><h3 style="margin-top:0;">Histórico 12 Meses</h3><svg id="mktSvg" viewBox="0 0 760 240" style="width:100%;height:auto;"></svg></div>
+      `;
+
+      const d = await fetchMarket(cfg.sym);
+      let extraVal = `${cfg.prefix}${fmtNum(d.price, cfg.dec)}`;
+      if (sub === 'ouro') {
+        const usd = await fetchMarket('USDBRL=X').catch(() => ({ price: 5.8 }));
+        const brlGram = (d.price * usd.price) / 31.1035;
+        extraVal = `R$ ${fmtNum(brlGram, 2)}/g`;
+      }
+      document.getElementById('mktKpis').innerHTML = `
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">${sub === 'ouro' ? 'Ouro no Brasil (g)' : 'Valor Atual'}</span><strong class="exp-kpi-val">${extraVal}</strong><span class="exp-kpi-sub">Atualizado ${d.updatedAt}</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Variação Dia</span><strong class="exp-kpi-val ${(d.changePct || 0) >= 0 ? 'positive' : 'negative'}">${fmtPct(d.changePct, true)}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Valorização 12M</span><strong class="exp-kpi-val ${(d.change12mPct || 0) >= 0 ? 'positive' : 'negative'}">${fmtPct(d.change12mPct, true)}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Mín / Máx 52s</span><strong class="exp-kpi-val" style="font-size:1rem;">${fmtNum(d.low52w, cfg.dec)} – ${fmtNum(d.high52w, cfg.dec)}</strong></div>
+      `;
+      drawLineSvg(document.getElementById('mktSvg'), d.priceSeries, '#4169e1', cfg.prefix, cfg.dec);
+
+      if (cfg.conv === 'fx') {
+        const code = sub === 'dolar' ? 'USD' : 'EUR';
+        document.getElementById('mktConv').innerHTML = `
+          <h3 style="margin-top:0;">Conversor Rápido ${code} → BRL</h3>
+          <div class="hub-filter-bar" style="margin-bottom:0;">
+            <div class="hub-field"><label>Valor em ${code}</label><input id="fxIn" class="hub-input" type="number" value="100" /></div>
+            <div class="hub-field"><label>Equivalente em Reais (BRL)</label><div id="fxOut" class="hub-input" style="font-weight:700;">${fmtBRL.format(100 * d.price)}</div></div>
+          </div>
+        `;
+        document.getElementById('fxIn').addEventListener('input', (e) => {
+          document.getElementById('fxOut').textContent = fmtBRL.format((parseFloat(e.target.value) || 0) * d.price);
+        });
+      } else if (cfg.conv === 'sp') {
+        document.getElementById('mktConv').innerHTML = `
+          <div class="hub-kpis" style="margin-bottom:0;">
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">P/L Atual S&amp;P 500</span><strong class="exp-kpi-val">24,8x</strong></div>
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">Média Histórica</span><strong class="exp-kpi-val">18,6x</strong></div>
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">Earnings Yield</span><strong class="exp-kpi-val positive">4,03%</strong></div>
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">Prêmio vs US10Y</span><strong class="exp-kpi-val">Estreito</strong></div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (sub === 'cdi' || sub === 'ipca' || sub === 'pl-ibov') {
+      const m = await fetch('/api/macro').then((r) => r.json());
+      if (sub === 'pl-ibov') {
+        hubRoot.innerHTML = `
+          ${hubHeader('Mercado • Novo', 'P/L Ibovespa (Valuation da Bolsa)', 'Termômetro do Preço/Lucro da bolsa brasileira em relação à sua média histórica.')}
+          <div class="hub-kpis">
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">P/L Ibovespa Atual</span><strong class="exp-kpi-val positive">8,9x</strong></div>
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">Média Histórica (15 anos)</span><strong class="exp-kpi-val">11,4x</strong></div>
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">Desconto vs Média</span><strong class="exp-kpi-val positive">-21,9%</strong></div>
+            <div class="card exp-kpi-card"><span class="exp-kpi-label">Earnings Yield</span><strong class="exp-kpi-val positive">11,2% a.a.</strong></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Termômetro de Valuation (6x Barato → 16x Caro)</h3>
+            <div class="hub-thermo-bar"><div class="hub-thermo-pin" style="left:29%;"></div></div>
+            <p style="margin:8px 0 0;color:var(--text-secondary);font-size:0.86rem;">Com P/L em torno de 8,9x lucros, o Ibovespa negocia na zona de desconto histórico frente à média de 11,4x.</p>
+          </div>
+        `;
+        return;
+      }
+
+      hubRoot.innerHTML = `
+        ${hubHeader('Mercado em Movimento', sub === 'cdi' ? 'CDI & Selic Hoje' : 'IPCA Acumulado 12 Meses', `Fonte: ${m.source} • Atualizado em ${m.updatedAt}`)}
+        <div class="hub-kpis">
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Selic Meta</span><strong class="exp-kpi-val">${fmtPct(m.selic)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">CDI Anual</span><strong class="exp-kpi-val positive">${fmtPct(m.cdi)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">IPCA (12M)</span><strong class="exp-kpi-val">${fmtPct(m.ipca12m)}</strong></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Juro Real (Fisher)</span><strong class="exp-kpi-val positive">${fmtPct(((1 + m.cdi / 100) / (1 + m.ipca12m / 100) - 1) * 100)}</strong></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Simulador Renda Fixa (% do CDI) vs FII Isento</h3>
+          <div class="hub-filter-bar">
+            <div class="hub-field"><label>Valor Aplicado (R$)</label><input id="mcVal" class="hub-input" type="number" value="50000" /></div>
+            <div class="hub-field"><label>% do CDI</label><input id="mcPct" class="hub-input" type="number" value="100" /></div>
+            <div class="hub-field"><label>Rendimento Líquido Anual (IR 15%)</label><div id="mcOut" class="hub-input" style="font-weight:700;">--</div></div>
+          </div>
+        </div>
+      `;
+      const calcCdi = () => {
+        const val = parseFloat(document.getElementById('mcVal').value) || 0;
+        const pct = (parseFloat(document.getElementById('mcPct').value) || 0) / 100;
+        const net = val * ((m.cdi / 100) * pct) * 0.85;
+        document.getElementById('mcOut').textContent = `${fmtBRL.format(net)}/ano (${fmtBRL.format(net / 12)}/mês)`;
+      };
+      ['mcVal', 'mcPct'].forEach((id) => document.getElementById(id).addEventListener('input', calcCdi));
+      calcCdi();
+      return;
+    }
+
+    if (sub === 'maiores-altas') {
+      hubRoot.innerHTML = `
+        ${hubHeader('Mercado em Movimento', 'Maiores Altas e Baixas do Dia B3', 'Variação diária em tempo real dos principais FIIs e Ações acompanhados pelo RendUP.')}
+        <div class="card">
+          <div class="table-scroll">
+            <table><thead><tr><th>Ticker</th><th>Ativo</th><th>Classe</th><th>Cotação</th><th>Var. Dia</th><th>DY (12M)</th></tr></thead><tbody id="maBody"></tbody></table>
+          </div>
+        </div>
+      `;
+      await enrichAssetsBatch(ASSETS);
+      const sorted = [...ASSETS].filter((a) => typeof a.changePct === 'number').sort((a, b) => b.changePct - a.changePct);
+      document.getElementById('maBody').innerHTML = (sorted.length ? sorted : ASSETS).map((a) => `
+        <tr><td><strong>${a.ticker}</strong></td><td>${a.name}</td><td>${a.cls}</td><td>${fmtBRL.format(a.price)}</td><td class="${(a.changePct || 0) >= 0 ? 'positive' : 'negative'}"><strong>${fmtPct(a.changePct, true)}</strong></td><td>${fmtPct(a.dy)}</td></tr>
+      `).join('');
+      return;
+    }
+
+    // agenda-resultados ou comunicados
+    const isRes = sub === 'agenda-resultados';
+    const items = isRes ? [
+      { ticker: 'BBAS3', date: '12/02/2027', event: 'Resultado 4T26 (Após fechamento B3)', status: 'Confirmado' },
+      { ticker: 'WEGE3', date: '18/02/2027', event: 'Resultado 4T26 e teleconferência', status: 'Previsto' },
+      { ticker: 'PETR4', date: '26/02/2027', event: 'Balanço 4T26 + anúncio de dividendos', status: 'Previsto' },
+      { ticker: 'HGLG11', date: '10/01/2027', event: 'Relatório Gerencial Mensal Dez/26', status: 'Mensal' },
+      { ticker: 'GARE11', date: '08/01/2027', event: 'Divulgação de proventos e relatório gerencial', status: 'Mensal' },
+    ] : [
+      { ticker: 'GARE11', date: '01/12/2026', event: 'Fato Relevante: manutenção da adimplência em 100% dos imóveis de renda urbana.', status: 'Fato Relevante' },
+      { ticker: 'HGLG11', date: '28/11/2026', event: 'Comunicado ao Mercado: nova locação de módulo logístico em Extrema/MG.', status: 'Comunicado' },
+      { ticker: 'XPML11', date: '24/11/2026', event: 'Aviso aos Cotistas: distribuição mensal de rendimentos isentos de IR.', status: 'Proventos' },
+      { ticker: 'MXRF11', date: '19/11/2026', event: 'Relatório Gerencial: carteira de CRIs com taxa média IPCA + 8,1% a.a.', status: 'Relatório' },
+    ];
+    hubRoot.innerHTML = `
+      ${hubHeader('Mercado em Movimento', isRes ? 'Agenda de Resultados B3' : 'Comunicados e Fatos Relevantes', isRes ? 'Próximas datas de divulgação de balanços e relatórios gerenciais.' : 'Últimos comunicados oficiais e fatos relevantes acompanhados.')}
+      <div class="card"><div class="table-scroll"><table><thead><tr><th>Ativo</th><th>Data</th><th>Descrição</th><th>Tipo</th></tr></thead><tbody>
+        ${items.map((x) => `<tr><td><strong>${x.ticker}</strong></td><td>${x.date}</td><td>${x.event}</td><td><span class="exp-fii-cat">${x.status}</span></td></tr>`).join('')}
+      </tbody></table></div></div>
+    `;
+  }
+
+  async function openHubTool(toolKey) {
+    activeTool = toolKey;
+    closeMega();
+    if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
+
+    if (toolKey === 'rastreador') return renderRastreador();
+    if (toolKey === 'favoritos') return renderFavoritos();
+    if (toolKey === 'preco-alvo') return renderPrecoAlvo();
+    if (toolKey === 'comunidade') return renderComunidade();
+    if (toolKey === 'chat-ia') return renderChatIA();
+    if (toolKey === 'area-pro') return renderAreaPro();
+    if (toolKey === 'conquistas') return renderConquistas();
+    if (toolKey === 'agenda-dividendos') return renderAgendaDividendos();
+    if (toolKey === 'carteiras-recomendadas') return renderCarteirasRecomendadas(false);
+    if (toolKey === 'carteira-gurus') return renderCarteirasRecomendadas(true);
+    if (toolKey === 'irpf-auto') return renderIrpfAuto();
+    if (toolKey.startsWith('calc-')) return renderCalculadoras(toolKey);
+    if (['listas-todas', 'nunca-prejuizo', 'graham', 'bazin', 'maior-dy', 'buy-and-hold', 'valor-mercado', 'mais-queridas', 'maior-lucro', 'maior-receita', 'small-caps', 'basileia'].includes(toolKey)) {
+      return renderTopListas(toolKey);
+    }
+    return renderMercado(toolKey);
+  }
+
+  window.openHubTool = openHubTool;
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-hub-action]');
+    if (!trigger) return;
+    const action = trigger.dataset.hubAction || '';
+    const [kind, target] = action.split(':');
+    closeMega();
+    if (kind === 'view' && typeof window.switchMainView === 'function') {
+      window.switchMainView(target);
+      return;
+    }
+    if (kind === 'tool' && target) {
+      openHubTool(target);
+    }
+  });
+
+  // Atualiza gráficos SVG do HubTool ao alternar tema Claro/Escuro
+  new MutationObserver(() => {
+    const viewHub = document.getElementById('viewHubTool');
+    if (activeTool && viewHub && !viewHub.classList.contains('hidden')) {
+      if (activeTool.startsWith('calc-')) renderCalculadoras(activeTool);
+      else if (['ibov', 'pl-sp', 'dolar', 'euro-hoje', 'ouro'].includes(activeTool)) renderMercado(activeTool);
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();

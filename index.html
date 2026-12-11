@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -28,7 +28,10 @@
         </div>
         <div class="main-nav-tabs" role="tablist" aria-label="Navegação principal">
           <button type="button" class="main-nav-tab active" data-view="landing">Início</button>
-          <button type="button" class="main-nav-tab" data-view="explorar">Explorar FIIs</button>
+          <button type="button" id="btnExplorarMega" class="main-nav-tab main-nav-explorar" aria-expanded="false" aria-controls="explorarMegaMenu">
+            Explorar
+            <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <button type="button" class="main-nav-tab" data-view="simulador">Simulador</button>
           <button type="button" class="main-nav-tab" data-view="carteira">Minha Carteira</button>
           <button type="button" class="main-nav-tab" data-view="radar">Radar de Dividendos</button>
@@ -49,6 +52,254 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
+      </div>
+    </div>
+
+    <!-- Mega Menu Explorar -->
+    <div id="explorarMegaMenu" class="mega-menu hidden" role="menu" aria-label="Menu Explorar RendUP">
+      <div class="mega-menu-inner">
+        <div class="mega-top-grid">
+          <button type="button" class="mega-top-card" data-hub-action="view:carteira">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span>Minha Carteira</span>
+          </button>
+          <button type="button" class="mega-top-card" data-hub-action="tool:rastreador">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Rastreador de Ativos</span>
+          </button>
+          <button type="button" class="mega-top-card" data-hub-action="tool:agenda-dividendos">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v4M10 16h4"/></svg>
+            <span>Agenda de Dividendos</span>
+          </button>
+          <button type="button" class="mega-top-card" data-hub-action="tool:maior-dy">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="15" r="5"/><path d="M9 10.5 7 3h10l-2 7.5"/></svg>
+            <span>Ações de Maior DY</span>
+          </button>
+          <button type="button" class="mega-top-card" data-hub-action="tool:chat-ia">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9 16h6"/></svg>
+            <span>Agente IA</span>
+          </button>
+          <button type="button" class="mega-top-card" data-hub-action="tool:comunidade">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Comunidade</span>
+          </button>
+        </div>
+
+        <div class="mega-cols">
+          <!-- Coluna 1: Membros + Dividendos -->
+          <div class="mega-col">
+            <div class="mega-group">
+              <div class="mega-group-head"><h3>Membros</h3></div>
+              <button type="button" class="mega-item" data-hub-action="tool:area-pro">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+                <span>Área PRO</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="view:carteira">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>
+                <span>Minha Carteira</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:favoritos">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span>Favoritos</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:comunidade">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Comunidade</span>
+                <span class="mega-badge-new">Novo</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:chat-ia">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+                <span>Assistente (Chat IA)</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:conquistas">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <span>Minhas Conquistas</span>
+              </button>
+            </div>
+
+            <div class="mega-group">
+              <div class="mega-group-head"><h3>Dividendos</h3></div>
+              <button type="button" class="mega-item" data-hub-action="tool:agenda-dividendos">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Agenda de Dividendos</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="view:radar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/></svg>
+                <span>Radar de Dividendos Inteligente</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:calc-dividendos">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+                <span>Calculadora de Dividendos</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:maior-dy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="15" r="5"/><path d="M9 10.5 7 3h10l-2 7.5"/></svg>
+                <span>Ranking de Maior DY</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Coluna 2: Mais Destaques + Calculadoras -->
+          <div class="mega-col">
+            <div class="mega-group">
+              <div class="mega-group-head"><h3>Mais Destaques</h3></div>
+              <button type="button" class="mega-item" data-hub-action="tool:rastreador">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                <span>Rastreador de Ativos</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:preco-alvo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+                <span>Meu Preço-Alvo</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:carteiras-recomendadas">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span>Carteiras Recomendadas</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:euro-hoje">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a4 4 0 1 0 0 5"/><path d="M7 11h5M7 13h5"/></svg>
+                <span>Euro Hoje</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:irpf-auto">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span>IRPF Automático</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:carteira-gurus">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>
+                <span>Carteira dos Gurus</span>
+                <span class="mega-badge-new">Novo</span>
+              </button>
+            </div>
+
+            <div class="mega-group">
+              <div class="mega-group-head">
+                <h3>Calculadoras</h3>
+                <button type="button" class="mega-more-link" data-hub-action="tool:calc-todas">Ver todas →</button>
+              </div>
+              <button type="button" class="mega-item" data-hub-action="tool:calc-1m">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 12h8M8 16h4"/></svg>
+                <span>Calculadora do 1 Milhão</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:calc-dividendos">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 12h8M8 16h4"/></svg>
+                <span>Calculadora de Dividendos</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:calc-reserva">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 12h8M8 16h4"/></svg>
+                <span>Reserva de Emergência</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:calc-irpf">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><path d="M8 12h8M8 16h4"/></svg>
+                <span>Calculadora do IRPF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Coluna 3: Top Listas -->
+          <div class="mega-col">
+            <div class="mega-group">
+              <div class="mega-group-head">
+                <h3>Top Listas</h3>
+                <button type="button" class="mega-more-link" data-hub-action="tool:listas-todas">Ver todas →</button>
+              </div>
+              <button type="button" class="mega-item" data-hub-action="tool:nunca-prejuizo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span>Nunca Tiveram Prejuízo</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:graham">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="15" r="5"/><path d="M9 10.5 7 3h10l-2 7.5"/></svg>
+                <span>Ranking de Graham</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:bazin">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="15" r="5"/><path d="M9 10.5 7 3h10l-2 7.5"/></svg>
+                <span>Ranking de Bazin</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:maior-dy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="15" r="5"/><path d="M9 10.5 7 3h10l-2 7.5"/></svg>
+                <span>Ranking de Maior DY</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:buy-and-hold">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+                <span>Ranking Buy And Hold</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:valor-mercado">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="4" width="3" height="13"/></svg>
+                <span>Maior Valor de Mercado</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:mais-queridas">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>As Mais Queridas</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:maior-lucro">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"/></svg>
+                <span>Empresas de Maior Lucro</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:maior-receita">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>
+                <span>Empresas de Maior Receita</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:small-caps">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span>Lista de Small Caps</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:basileia">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
+                <span>Índice de Basileia dos Bancos</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Coluna 4: Mercado em Movimento -->
+          <div class="mega-col">
+            <div class="mega-group">
+              <div class="mega-group-head"><h3>Mercado em Movimento</h3></div>
+              <button type="button" class="mega-item" data-hub-action="tool:ibov">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="4" width="3" height="13"/></svg>
+                <span>IBOV Hoje</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:dolar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"/></svg>
+                <span>Dólar Hoje</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:ouro">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6 18 9 11 15 11 18 18"/><polygon points="9 9 11 4 15 4 17 9"/></svg>
+                <span>Ouro Hoje</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:cdi">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M8 14v3M12 10v7M16 6v11"/></svg>
+                <span>CDI Hoje</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:maiores-altas">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                <span>Maiores Altas do Dia</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:ipca">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+                <span>IPCA Acumulado 12M</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:pl-ibov">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+                <span>P/L Ibovespa</span>
+                <span class="mega-badge-new">Novo</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:pl-sp">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+                <span>P/L do S&amp;P</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:agenda-resultados">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Agenda de Resultados</span>
+              </button>
+              <button type="button" class="mega-item" data-hub-action="tool:comunicados">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Comunicados</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mega-footer-bar">
+          <span>Catálogo dedicado de Fundos Imobiliários B3</span>
+          <button type="button" class="btn-primary btn-sm" data-hub-action="view:explorar">Explorar FIIs por Categorias →</button>
+        </div>
       </div>
     </div>
   </nav>
@@ -1168,6 +1419,13 @@
     </div>
   </div>
 
+  <!-- VIEW: HUB DE FERRAMENTAS DO MENU EXPLORAR -->
+  <div id="viewHubTool" class="app-shell hidden">
+    <div class="container">
+      <div id="hubToolRoot"></div>
+    </div>
+  </div>
+
   <!-- VIEW: RADAR DE DIVIDENDOS INTELIGENTE -->
   <div id="viewRadar" class="radar-shell hidden">
     <iframe id="radarFrame" src="radar.html?v=9" title="Radar de Dividendos Inteligente" class="radar-iframe"></iframe>
@@ -1219,8 +1477,9 @@
   </div>
 
   <script src="app.js?v=14"></script>
-  <script src="carteira.js?v=19"></script>
-  <script src="explorar.js?v=3"></script>
+  <script src="carteira.js?v=20"></script>
+  <script src="explorar.js?v=4"></script>
+  <script src="explorar-hub.js?v=2"></script>
   <script src="landing.js?v=17"></script>
 </body>
 </html>

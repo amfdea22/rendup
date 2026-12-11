@@ -36,7 +36,10 @@
     viewSimulador: document.getElementById('viewSimulador'),
     viewCarteira: document.getElementById('viewCarteira'),
     viewExplorar: document.getElementById('viewExplorar'),
+    viewHubTool: document.getElementById('viewHubTool'),
     viewRadar: document.getElementById('viewRadar'),
+    btnExplorarMega: document.getElementById('btnExplorarMega'),
+    explorarMegaMenu: document.getElementById('explorarMegaMenu'),
     selectPortfolio: document.getElementById('selectPortfolio'),
     btnNewPortfolio: document.getElementById('btnNewPortfolio'),
     cSubtabs: Array.from(document.querySelectorAll('.c-subtab[data-ctab]')),
@@ -805,11 +808,20 @@
   }
 
   function switchMainView(viewName) {
-    els.mainNavTabs.forEach((t) => t.classList.toggle('active', t.dataset.view === viewName));
+    els.mainNavTabs.forEach((t) => {
+      if (t.id === 'btnExplorarMega') {
+        t.classList.toggle('active', viewName === 'explorar' || viewName === 'hub-tool');
+      } else {
+        t.classList.toggle('active', t.dataset.view === viewName);
+      }
+    });
+    if (els.explorarMegaMenu) els.explorarMegaMenu.classList.add('hidden');
+    if (els.btnExplorarMega) els.btnExplorarMega.setAttribute('aria-expanded', 'false');
     if (els.viewLanding) els.viewLanding.classList.toggle('hidden', viewName !== 'landing');
     els.viewSimulador.classList.toggle('hidden', viewName !== 'simulador');
     els.viewCarteira.classList.toggle('hidden', viewName !== 'carteira');
     if (els.viewExplorar) els.viewExplorar.classList.toggle('hidden', viewName !== 'explorar');
+    if (els.viewHubTool) els.viewHubTool.classList.toggle('hidden', viewName !== 'hub-tool');
     if (els.viewRadar) els.viewRadar.classList.toggle('hidden', viewName !== 'radar');
     if (viewName === 'carteira' && !portfolioLoadedOnce) {
       loadPortfoliosList().then(() => loadPortfolio(activePortfolioId));
@@ -837,7 +849,11 @@
   }
 
   // Event listeners
-  els.mainNavTabs.forEach((tab) => tab.addEventListener('click', () => switchMainView(tab.dataset.view)));
+  els.mainNavTabs.forEach((tab) => {
+    if (tab.dataset.view) {
+      tab.addEventListener('click', () => switchMainView(tab.dataset.view));
+    }
+  });
 
   els.cSubtabs.forEach((tab) => {
     tab.addEventListener('click', () => {

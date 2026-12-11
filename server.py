@@ -91,6 +91,31 @@ def init_db():
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (portfolio_id) REFERENCES portfolios(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS favorites (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticker TEXT NOT NULL UNIQUE,
+                asset_class TEXT NOT NULL DEFAULT 'FIIs',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS price_targets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticker TEXT NOT NULL UNIQUE,
+                target_price REAL NOT NULL,
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS community_posts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                author TEXT NOT NULL,
+                ticker TEXT NOT NULL DEFAULT '',
+                category TEXT NOT NULL DEFAULT 'Discussão',
+                content TEXT NOT NULL,
+                likes INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
             """
         )
 
@@ -151,6 +176,35 @@ def init_db():
                     """,
                     (pid, now_iso),
                 )
+
+        if conn.execute("SELECT COUNT(*) FROM favorites").fetchone()[0] == 0:
+            conn.executemany(
+                "INSERT INTO favorites (ticker, asset_class, created_at) VALUES (?, ?, ?)",
+                [
+                    ("GARE11", "FIIs", now_iso),
+                    ("MXRF11", "FIIs", now_iso),
+                    ("HGLG11", "FIIs", now_iso),
+                ],
+            )
+
+        if conn.execute("SELECT COUNT(*) FROM price_targets").fetchone()[0] == 0:
+            conn.executemany(
+                "INSERT INTO price_targets (ticker, target_price, notes, created_at) VALUES (?, ?, ?, ?)",
+                [
+                    ("GARE11", 8.10, "Aporte mensal renda urbana", now_iso),
+                    ("HGLG11", 155.00, "Logística AAA com desconto", now_iso),
+                ],
+            )
+
+        if conn.execute("SELECT COUNT(*) FROM community_posts").fetchone()[0] == 0:
+            conn.executemany(
+                "INSERT INTO community_posts (author, ticker, category, content, likes, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                [
+                    ("Rafael M.", "GARE11", "Dividendos", "GARE11 mantendo R$ 0,083 por cota com P/VP abaixo de 0,90. Excelente relação risco-retorno para renda mensal.", 14, now_iso),
+                    ("Camila D.", "HGLG11", "Tijolo", "Acompanho a vacância do HGLG11 trimestre a trimestre; galpões em SP seguem com demanda forte de e-commerce.", 9, now_iso),
+                    ("Lucas F.", "BBAS3", "Ações", "Para quem combina FIIs com ações perenes, bancos com Basileia acima de 15% e DY > 8% equilibram muito a carteira.", 11, now_iso),
+                ],
+            )
 
 
 def fetch_yahoo_fii(raw_ticker: str, force_refresh: bool = False) -> dict:
@@ -302,6 +356,163 @@ def safe_live_quote(ticker: str) -> dict | None:
         return fetch_yahoo_fii(ticker, force_refresh=False)
     except Exception:
         return None
+
+
+def fetch_yahoo_symbol(raw_symbol: str, force_refresh: bool = False) -> dict:
+    clean = (raw_symbol or "").strip().upper()
+    if not clean:
+        raise ValueError("Símbolo inválido.")
+    if any(c in clean for c in (" ", "/", "\\", "..")):
+        raise ValueError("Símbolo inválido.")
+
+    if "." in clean or clean.startswith("^") or "=" in clean:
+        yahoo_symbol = clean
+    else:
+        yahoo_symbol = f"{clean}.SA"
+
+    cache_key = f"MKT::{yahoo_symbol}"
+    now = time.time()
+    if not force_refresh and cache_key in _CACHE:
+        cached_at, payload = _CACHE[cache_key]
+        if now - cached_at < 120:
+            return {**payload, "cached": True}
+
+    url = (
+        f"https://query1.finance.yahoo.com/v8/finance/chart/"
+        f"{urllib.parse.quote(yahoo_symbol)}?range=1y&interval=1d&events=div"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    chart = data.get("chart", {})
+    if chart.get("error"):
+        raise LookupError(chart["error"].get("description") or f"Ativo {yahoo_symbol} não encontrado.")
+    results = chart.get("result") or []
+    if not results:
+        raise LookupError(f"Nenhum dado encontrado para {yahoo_symbol}.")
+
+    res = results[0]
+    meta = res.get("meta", {})
+    price = meta.get("regularMarketPrice")
+    if price is None:
+        raise LookupError(f"Cotação indisponível para {yahoo_symbol}.")
+    price_f = float(price)
+
+    quote = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    timestamps = res.get("timestamp") or []
+    closes_raw = quote.get("close") or []
+    highs = [float(x) for x in (quote.get("high") or []) if x is not None]
+    lows = [float(x) for x in (quote.get("low") or []) if x is not None]
+    high_52w = round(max(highs), 4) if highs else meta.get("fiftyTwoWeekHigh")
+    low_52w = round(min(lows), 4) if lows else meta.get("fiftyTwoWeekLow")
+
+    valid_points = []
+    for idx, ts in enumerate(timestamps):
+        c_val = closes_raw[idx] if idx < len(closes_raw) else None
+        if c_val is None:
+            continue
+        valid_points.append({
+            "date": datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d"),
+            "close": round(float(c_val), 4),
+        })
+
+    if len(valid_points) > 65:
+        step = max(1, len(valid_points) // 60)
+        price_series = valid_points[::step]
+        if price_series[-1]["date"] != valid_points[-1]["date"]:
+            price_series.append(valid_points[-1])
+    else:
+        price_series = valid_points
+
+    prev_close = meta.get("chartPreviousClose") or meta.get("previousClose")
+    change_pct = round(((price_f - float(prev_close)) / float(prev_close)) * 100, 2) if prev_close else None
+    change_12m_pct = (
+        round(((price_f - valid_points[0]["close"]) / valid_points[0]["close"]) * 100, 2)
+        if valid_points and valid_points[0]["close"] > 0
+        else None
+    )
+
+    divs_dict = (res.get("events") or {}).get("dividends") or {}
+    divs_sorted = sorted(divs_dict.values(), key=lambda d: d.get("date", 0))
+    last_div = round(float(divs_sorted[-1]["amount"]), 4) if divs_sorted else None
+    cutoff_1y = time.time() - 366 * 86400
+    divs_12m = [d for d in divs_sorted if d.get("date", 0) >= cutoff_1y]
+    sum_12m = sum(float(d["amount"]) for d in divs_12m) if divs_12m else 0.0
+    dy_12m = round((sum_12m / price_f) * 100, 2) if (divs_12m and price_f > 0) else None
+
+    payload = {
+        "symbol": yahoo_symbol,
+        "displayTicker": yahoo_symbol.replace(".SA", ""),
+        "shortName": meta.get("shortName") or meta.get("longName") or yahoo_symbol,
+        "price": round(price_f, 4),
+        "previousClose": round(float(prev_close), 4) if prev_close else None,
+        "changePct": change_pct,
+        "change12mPct": change_12m_pct,
+        "high52w": high_52w,
+        "low52w": low_52w,
+        "priceSeries": price_series,
+        "lastDividend": last_div,
+        "sumDividend12m": round(sum_12m, 4) if divs_12m else None,
+        "dy12m": dy_12m,
+        "currency": meta.get("currency", "BRL"),
+        "updatedAt": datetime.now().strftime("%H:%M:%S"),
+        "cached": False,
+    }
+    _CACHE[cache_key] = (now, payload)
+    return payload
+
+
+def fetch_macro_indicators() -> dict:
+    cache_key = "MACRO_INDICATORS"
+    now = time.time()
+    if cache_key in _CACHE:
+        cached_at, payload = _CACHE[cache_key]
+        if now - cached_at < 3600:
+            return {**payload, "cached": True}
+
+    selic = 14.25
+    ipca12m = 4.83
+    source = "Referência BCB (fallback)"
+
+    def _get_bcb_last(serie_id: int) -> float | None:
+        url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie_id}/dados/ultimos/1?formato=json"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+        if rows and isinstance(rows, list) and "valor" in rows[-1]:
+            return float(str(rows[-1]["valor"]).replace(",", "."))
+        return None
+
+    try:
+        s_val = _get_bcb_last(432)
+        i_val = _get_bcb_last(13522)
+        if s_val is not None:
+            selic = round(s_val, 2)
+            source = "Banco Central do Brasil (SGS)"
+        if i_val is not None:
+            ipca12m = round(i_val, 2)
+            source = "Banco Central do Brasil (SGS)"
+    except Exception:
+        pass
+
+    cdi = round(max(0.0, selic - 0.10), 2)
+    payload = {
+        "selic": selic,
+        "cdi": cdi,
+        "ipca12m": ipca12m,
+        "source": source,
+        "updatedAt": datetime.now().strftime("%d/%m/%Y %H:%M"),
+        "cached": False,
+    }
+    _CACHE[cache_key] = (now, payload)
+    return payload
 
 
 def compute_portfolio(portfolio_id: int) -> dict:
@@ -749,6 +960,43 @@ class FiiHandler(SimpleHTTPRequestHandler):
             self.send_json(200, {"status": "ok"})
             return
 
+        if parsed.path == "/api/market":
+            symbol = (qs.get("symbol") or [""])[0]
+            force = (qs.get("refresh") or ["0"])[0] == "1"
+            try:
+                self.send_json(200, fetch_yahoo_symbol(symbol, force_refresh=force))
+            except ValueError as exc:
+                self.send_json(400, {"error": str(exc)})
+            except LookupError as exc:
+                self.send_json(404, {"error": str(exc)})
+            except urllib.error.HTTPError as exc:
+                self.send_json(404 if exc.code == 404 else 502, {"error": f"Ativo '{symbol.upper()}' não encontrado."})
+            except Exception as exc:
+                self.send_json(502, {"error": f"Erro ao consultar mercado: {exc}"})
+            return
+
+        if parsed.path == "/api/macro":
+            self.send_json(200, fetch_macro_indicators())
+            return
+
+        if parsed.path == "/api/favorites":
+            with get_db() as conn:
+                rows = conn.execute("SELECT id, ticker, asset_class, created_at FROM favorites ORDER BY id DESC").fetchall()
+            self.send_json(200, [dict(r) for r in rows])
+            return
+
+        if parsed.path == "/api/price-targets":
+            with get_db() as conn:
+                rows = conn.execute("SELECT id, ticker, target_price, notes, created_at FROM price_targets ORDER BY id DESC").fetchall()
+            self.send_json(200, [dict(r) for r in rows])
+            return
+
+        if parsed.path == "/api/community":
+            with get_db() as conn:
+                rows = conn.execute("SELECT id, author, ticker, category, content, likes, created_at FROM community_posts ORDER BY id DESC").fetchall()
+            self.send_json(200, [dict(r) for r in rows])
+            return
+
         super().do_GET()
 
     def do_POST(self):
@@ -880,6 +1128,66 @@ class FiiHandler(SimpleHTTPRequestHandler):
             self.send_json(201, {"id": gid, "ok": True})
             return
 
+        if parsed.path == "/api/favorites":
+            ticker = (body.get("ticker") or "").strip().upper().replace(".SA", "")
+            asset_class = (body.get("asset_class") or "FIIs").strip() or "FIIs"
+            if not ticker:
+                self.send_json(400, {"error": "Ticker é obrigatório."})
+                return
+            now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with get_db() as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO favorites (ticker, asset_class, created_at) VALUES (?, ?, ?)",
+                    (ticker, asset_class, now_iso),
+                )
+            self.send_json(201, {"ok": True, "ticker": ticker, "asset_class": asset_class})
+            return
+
+        if parsed.path == "/api/price-targets":
+            ticker = (body.get("ticker") or "").strip().upper().replace(".SA", "")
+            target_price = float(body.get("target_price") or 0)
+            notes = (body.get("notes") or "").strip()
+            if not ticker or target_price <= 0:
+                self.send_json(400, {"error": "Informe ticker e preço-alvo positivo."})
+                return
+            now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with get_db() as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO price_targets (ticker, target_price, notes, created_at) VALUES (?, ?, ?, ?)",
+                    (ticker, target_price, notes, now_iso),
+                )
+            self.send_json(201, {"ok": True, "ticker": ticker, "target_price": target_price})
+            return
+
+        if parsed.path == "/api/community":
+            author = (body.get("author") or "Investidor RendUP").strip() or "Investidor RendUP"
+            ticker = (body.get("ticker") or "").strip().upper().replace(".SA", "")
+            category = (body.get("category") or "Discussão").strip() or "Discussão"
+            content = (body.get("content") or "").strip()
+            if not content:
+                self.send_json(400, {"error": "Escreva sua mensagem antes de publicar."})
+                return
+            now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with get_db() as conn:
+                cur = conn.execute(
+                    "INSERT INTO community_posts (author, ticker, category, content, likes, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+                    (author, ticker, category, content, now_iso),
+                )
+                post_id = cur.lastrowid
+            self.send_json(201, {"ok": True, "id": post_id})
+            return
+
+        if parsed.path == "/api/community/like":
+            post_id = body.get("id")
+            if not post_id:
+                self.send_json(400, {"error": "ID inválido."})
+                return
+            with get_db() as conn:
+                conn.execute("UPDATE community_posts SET likes = likes + 1 WHERE id = ?", (int(post_id),))
+                row = conn.execute("SELECT likes FROM community_posts WHERE id = ?", (int(post_id),)).fetchone()
+            self.send_json(200, {"ok": True, "likes": row["likes"] if row else 0})
+            return
+
         self.send_json(404, {"error": "Rota não encontrada."})
 
     def do_DELETE(self):
@@ -902,6 +1210,26 @@ class FiiHandler(SimpleHTTPRequestHandler):
                 return
             with get_db() as conn:
                 conn.execute("DELETE FROM goals WHERE id = ?", (int(gid),))
+            self.send_json(200, {"ok": True})
+            return
+
+        if parsed.path == "/api/favorites":
+            ticker = (qs.get("ticker") or [""])[0].strip().upper().replace(".SA", "")
+            if not ticker:
+                self.send_json(400, {"error": "Ticker inválido."})
+                return
+            with get_db() as conn:
+                conn.execute("DELETE FROM favorites WHERE ticker = ?", (ticker,))
+            self.send_json(200, {"ok": True})
+            return
+
+        if parsed.path == "/api/price-targets":
+            ptid = (qs.get("id") or [""])[0]
+            if not ptid.isdigit():
+                self.send_json(400, {"error": "ID inválido."})
+                return
+            with get_db() as conn:
+                conn.execute("DELETE FROM price_targets WHERE id = ?", (int(ptid),))
             self.send_json(200, {"ok": True})
             return
 
