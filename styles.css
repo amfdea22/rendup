@@ -1799,6 +1799,21 @@ tbody tr.row-gold td { border-bottom-color: rgba(251, 191, 36, 0.28); color: #fe
   gap: 10px;
 }
 
+.lp-band-dark .lp-cta-final {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.24) 0%, rgba(17, 22, 34, 0.92) 62%, rgba(34, 197, 94, 0.14) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+.lp-band-dark .lp-cta-final h2 {
+  color: #ffffff;
+}
+.lp-band-dark .lp-cta-final p {
+  color: #cbd5e1;
+}
+.lp-band-dark .lp-cta-final .btn-secondary {
+  background: #182030 !important;
+  color: #ffffff !important;
+}
+
 .lp-footer-social {
   display: flex;
   gap: 10px;
