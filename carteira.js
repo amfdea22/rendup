@@ -31,7 +31,7 @@
   };
 
   const els = {
-    mainNavTabs: Array.from(document.querySelectorAll('.main-nav-tab[data-view]')),
+    mainNavTabs: Array.from(document.querySelectorAll('.main-nav-tab')),
     viewLanding: document.getElementById('viewLanding'),
     viewSimulador: document.getElementById('viewSimulador'),
     viewCarteira: document.getElementById('viewCarteira'),
@@ -810,7 +810,7 @@
   function switchMainView(viewName) {
     els.mainNavTabs.forEach((t) => {
       if (t.id === 'btnExplorarMega') {
-        t.classList.toggle('active', viewName === 'explorar' || viewName === 'hub-tool');
+        t.classList.toggle('active', viewName === 'explorar' || viewName === 'hub-tool' || viewName === 'radar');
       } else {
         t.classList.toggle('active', t.dataset.view === viewName);
       }
