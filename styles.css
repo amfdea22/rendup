@@ -1774,8 +1774,8 @@ tbody tr.row-gold td { border-bottom-color: rgba(251, 191, 36, 0.28); color: #fe
 .lp-cta-final {
   border-radius: 16px;
   padding: 36px 28px;
-  background: linear-gradient(135deg, rgba(65, 105, 225, 0.16) 0%, rgba(34, 197, 94, 0.12) 100%);
-  border: 1px solid rgba(65, 105, 225, 0.25);
+  background: linear-gradient(135deg, #0b193b 0%, #0a0e17 62%, #0c1f2e 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1786,30 +1786,20 @@ tbody tr.row-gold td { border-bottom-color: rgba(251, 191, 36, 0.28); color: #fe
   margin: 0 0 6px;
   font-size: 1.45rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: #ffffff;
 }
 .lp-cta-final p {
   margin: 0;
   font-size: 0.92rem;
-  color: var(--text-secondary);
+  color: #cbd5e1;
 }
 .lp-cta-btns {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-
-.lp-band-dark .lp-cta-final {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.24) 0%, rgba(17, 22, 34, 0.92) 62%, rgba(34, 197, 94, 0.14) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-}
-.lp-band-dark .lp-cta-final h2 {
-  color: #ffffff;
-}
-.lp-band-dark .lp-cta-final p {
-  color: #cbd5e1;
-}
-.lp-band-dark .lp-cta-final .btn-secondary {
+.lp-cta-final .btn-secondary,
+[data-theme="light"] .lp-cta-final .btn-secondary {
   background: #182030 !important;
   color: #ffffff !important;
 }
