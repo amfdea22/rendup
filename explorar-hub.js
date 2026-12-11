@@ -1174,6 +1174,7 @@
       return;
     }
     if (kind === 'tool' && target) {
+      window._activeMenuOwner = 'explorar';
       openHubTool(target);
     }
   });

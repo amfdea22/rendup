@@ -40,6 +40,8 @@
     viewRadar: document.getElementById('viewRadar'),
     btnExplorarMega: document.getElementById('btnExplorarMega'),
     explorarMegaMenu: document.getElementById('explorarMegaMenu'),
+    btnFiisMega: document.getElementById('btnFiisMega'),
+    fiisMegaMenu: document.getElementById('fiisMegaMenu'),
     selectPortfolio: document.getElementById('selectPortfolio'),
     btnNewPortfolio: document.getElementById('btnNewPortfolio'),
     cSubtabs: Array.from(document.querySelectorAll('.c-subtab[data-ctab]')),
@@ -809,14 +811,18 @@
 
   function switchMainView(viewName) {
     els.mainNavTabs.forEach((t) => {
-      if (t.id === 'btnExplorarMega') {
-        t.classList.toggle('active', viewName === 'explorar' || viewName === 'hub-tool' || viewName === 'radar');
+      if (t.id === 'btnFiisMega') {
+        t.classList.toggle('active', viewName === 'explorar' || (viewName === 'hub-tool' && window._activeMenuOwner === 'fiis'));
+      } else if (t.id === 'btnExplorarMega') {
+        t.classList.toggle('active', viewName === 'radar' || (viewName === 'hub-tool' && window._activeMenuOwner !== 'fiis'));
       } else {
         t.classList.toggle('active', t.dataset.view === viewName);
       }
     });
     if (els.explorarMegaMenu) els.explorarMegaMenu.classList.add('hidden');
     if (els.btnExplorarMega) els.btnExplorarMega.setAttribute('aria-expanded', 'false');
+    if (els.fiisMegaMenu) els.fiisMegaMenu.classList.add('hidden');
+    if (els.btnFiisMega) els.btnFiisMega.setAttribute('aria-expanded', 'false');
     if (els.viewLanding) els.viewLanding.classList.toggle('hidden', viewName !== 'landing');
     els.viewSimulador.classList.toggle('hidden', viewName !== 'simulador');
     els.viewCarteira.classList.toggle('hidden', viewName !== 'carteira');

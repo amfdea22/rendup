@@ -365,7 +365,7 @@ def fetch_yahoo_symbol(raw_symbol: str, force_refresh: bool = False) -> dict:
     if any(c in clean for c in (" ", "/", "\\", "..")):
         raise ValueError("Símbolo inválido.")
 
-    if "." in clean or clean.startswith("^") or "=" in clean:
+    if "." in clean or "-" in clean or clean.startswith("^") or "=" in clean or not clean[-1].isdigit():
         yahoo_symbol = clean
     else:
         yahoo_symbol = f"{clean}.SA"

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -30,6 +30,10 @@
           <button type="button" class="main-nav-tab active" data-view="landing">Início</button>
           <button type="button" id="btnExplorarMega" class="main-nav-tab main-nav-explorar" aria-expanded="false" aria-controls="explorarMegaMenu">
             Explorar
+            <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button type="button" id="btnFiisMega" class="main-nav-tab main-nav-explorar" aria-expanded="false" aria-controls="fiisMegaMenu">
+            FIIs
             <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <button type="button" class="main-nav-tab" data-view="simulador">Simulador</button>
@@ -299,6 +303,65 @@
           <span>Catálogo dedicado de Fundos Imobiliários B3</span>
           <button type="button" class="btn-primary btn-sm" data-hub-action="view:explorar">Explorar FIIs por Categorias →</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Mega Menu FIIs (estilo Investidor10) -->
+    <div id="fiisMegaMenu" class="mega-menu fiis-mega-menu hidden" role="menu" aria-label="Menu FIIs e Classes de Ativos">
+      <div class="fiis-mega-layout">
+        <aside id="fiisSidebar" class="fiis-mega-sidebar" aria-label="Classes de ativos">
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Ideias">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span>Ideias</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Ações">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8"/><path d="M14.5 10c0-1-1.1-1.5-2.5-1.5s-2.5.6-2.5 1.5 1.1 1.5 2.5 1.5 2.5.6 2.5 1.5-1.1 1.5-2.5 1.5-2.5-.6-2.5-1.5"/></svg>
+            <span>Ações</span>
+          </button>
+          <button type="button" class="fiis-side-btn active" data-fiis-cat="Fundos Imobiliários">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>
+            <span>Fundos Imobiliários</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Stocks">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>
+            <span>Stocks</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="ETFs">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 14v-4M12 14V8M16 14v-2"/></svg>
+            <span>ETFs</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="BDRs">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>BDRs</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Criptomoedas">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Criptomoedas</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Índices">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>Índices</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Commodities">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/></svg>
+            <span>Commodities</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Renda Fixa">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Renda Fixa</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Tesouro Direto">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
+            <span>Tesouro Direto</span>
+          </button>
+          <button type="button" class="fiis-side-btn" data-fiis-cat="Mais">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Mais</span>
+          </button>
+        </aside>
+        <div id="fiisColBuscados" class="fiis-mega-col"></div>
+        <div id="fiisColSegmentos" class="fiis-mega-col"></div>
+        <div id="fiisColFerramentas" class="fiis-mega-col"></div>
       </div>
     </div>
   </nav>
@@ -1267,6 +1330,7 @@
         </div>
         <div id="expCategoryPills" class="exp-category-pills" role="tablist" aria-label="Categorias de FIIs">
           <button type="button" class="exp-cat-pill active" data-cat="Todos">Todos</button>
+          <button type="button" class="exp-cat-pill" data-cat="Tijolo">Tijolo</button>
           <button type="button" class="exp-cat-pill" data-cat="Logística">Logística</button>
           <button type="button" class="exp-cat-pill" data-cat="Papel (CRI)">Papel (CRI)</button>
           <button type="button" class="exp-cat-pill" data-cat="Shopping">Shopping</button>
@@ -1476,9 +1540,10 @@
   </div>
 
   <script src="app.js?v=14"></script>
-  <script src="carteira.js?v=22"></script>
-  <script src="explorar.js?v=4"></script>
+  <script src="carteira.js?v=23"></script>
+  <script src="explorar.js?v=5"></script>
   <script src="explorar-hub.js?v=2"></script>
+  <script src="fiis-menu.js?v=1"></script>
   <script src="landing.js?v=17"></script>
 </body>
 </html>

@@ -354,7 +354,9 @@
   function getFilteredCatalog() {
     const q = searchQuery.trim().toUpperCase();
     return FII_CATALOG.filter((item) => {
-      const catOk = activeCategory === 'Todos' || item.category === activeCategory;
+      const catOk =
+        activeCategory === 'Todos' ||
+        (activeCategory === 'Tijolo' ? item.tipoFundo === 'Fundo de Tijolo' : item.category === activeCategory);
       const qOk =
         !q ||
         item.ticker.includes(q) ||
@@ -852,6 +854,20 @@
       }
     });
   }
+
+  window.openExplorarCategory = function (catName) {
+    const target = catName || 'Todos';
+    activeCategory = target;
+    els.categoryPills.forEach((p) => p.classList.toggle('active', p.dataset.cat === target));
+    els.detailSection.classList.add('hidden');
+    els.catalogSection.classList.remove('hidden');
+    if (typeof window.switchMainView === 'function') {
+      window.switchMainView('explorar');
+    }
+    renderCatalog();
+  };
+
+  window.FII_CATALOG_DATA = FII_CATALOG;
 
   window.openExplorarFii = function (ticker) {
     if (typeof window.switchMainView === 'function') {
