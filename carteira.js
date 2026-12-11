@@ -193,23 +193,30 @@
     svg.appendChild(svgEl('circle', { cx: 106, cy: isNeg ? 27 : 7, r: 3, fill: stroke }));
   }
 
-  function renderEvolutionChart(svg, evolution, W = 680, H = 250) {
+  function renderEvolutionChart(svg, evolution, fallbackW = 680, fallbackH = 250) {
     svg.innerHTML = '';
     if (!evolution || !evolution.length) return;
-    const pad = { top: 20, right: 16, bottom: 32, left: 68 };
+    const parentW = svg.parentElement ? svg.parentElement.clientWidth : 0;
+    const parentH = svg.parentElement ? svg.parentElement.clientHeight : 0;
+    const W = parentW > 200 ? Math.round(parentW) : fallbackW;
+    const H = parentH > 120 ? Math.round(parentH) : fallbackH;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const pad = { top: 20, right: 18, bottom: 34, left: 78 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
     const maxVal = Math.max(...evolution.map((e) => Math.max(e.applied, e.total, 1)), 10);
     const yMax = maxVal * 1.15;
-    const { gridStroke, axisFill } = themeColors();
+    const { isLight, gridStroke } = themeColors();
+    const textFill = isLight ? '#0b1d45' : '#ffffff';
 
     for (let i = 0; i <= 4; i++) {
       const val = (yMax / 4) * i;
       const y = pad.top + plotH - (val / yMax) * plotH;
       svg.appendChild(svgEl('line', { x1: pad.left, y1: y, x2: W - pad.right, y2: y, stroke: gridStroke }));
       const txt = svgEl('text', {
-        x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: axisFill,
-        'font-size': 11, 'font-family': 'Montserrat, sans-serif',
+        x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: textFill,
+        'font-size': 12, 'font-weight': 600, 'font-family': 'Montserrat, sans-serif',
       });
       txt.textContent = fmtBRL.format(val);
       svg.appendChild(txt);
@@ -229,7 +236,10 @@
       if (gainH > 1) {
         svg.appendChild(svgEl('rect', { x, y: yApplied - gainH, width: barW, height: gainH, rx: 4, fill: '#6ee7b7' }));
       }
-      const lbl = svgEl('text', { x: cx, y: H - 10, 'text-anchor': 'middle', fill: axisFill, 'font-size': 11 });
+      const lbl = svgEl('text', {
+        x: cx, y: H - 10, 'text-anchor': 'middle', fill: textFill,
+        'font-size': 12, 'font-weight': 600, 'font-family': 'Montserrat, sans-serif',
+      });
       lbl.textContent = item.label;
       svg.appendChild(lbl);
     });
@@ -836,6 +846,10 @@
       Object.entries(els.panes).forEach(([k, pane]) => {
         if (pane) pane.classList.toggle('hidden', k !== target);
       });
+      if (lastPortfolioData) {
+        if (target === 'resumo') renderEvolutionChart(els.cEvolutionChart, lastPortfolioData.evolution, 680, 250);
+        if (target === 'patrimonio') renderEvolutionChart(els.patEvolutionChart, lastPortfolioData.evolution, 900, 260);
+      }
     });
   });
 
@@ -972,4 +986,15 @@
       await loadPortfolio(activePortfolioId);
     }
   });
+
+  // Re-renderiza gráficos da carteira ao alternar entre modo claro e escuro
+  const themeObserver = new MutationObserver(() => {
+    if (!lastPortfolioData) return;
+    renderEvolutionChart(els.cEvolutionChart, lastPortfolioData.evolution, 680, 250);
+    renderEvolutionChart(els.patEvolutionChart, lastPortfolioData.evolution, 900, 260);
+    renderProventosTab(lastPortfolioData);
+    renderRentabilidadeTab(lastPortfolioData);
+    renderLancamentosChart(lastPortfolioData.lancamentos_chart);
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();

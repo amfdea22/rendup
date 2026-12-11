@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2" />
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -792,7 +792,7 @@
       </section>
 
       <section class="carteira-charts-grid">
-        <article class="card">
+        <article class="card evo-card">
           <div class="section-header">
             <div><h2>Evolução do Patrimônio</h2><p class="section-sub">Valor aplicado vs Ganho de capital mês a mês</p></div>
             <div class="chart-legend" style="margin:0;">
@@ -800,7 +800,7 @@
               <span class="legend-item"><i class="dot emerald-light"></i> Ganho de capital</span>
             </div>
           </div>
-          <div class="c-evo-wrapper"><svg id="cEvolutionChart" viewBox="0 0 680 250" preserveAspectRatio="none"></svg></div>
+          <div class="c-evo-wrapper"><svg id="cEvolutionChart" viewBox="0 0 680 250"></svg></div>
         </article>
         <article class="card">
           <div class="section-header"><div><h2>Ativos na Carteira</h2><p class="section-sub">Distribuição por classe</p></div></div>
@@ -900,9 +900,9 @@
     </div>
 
     <div id="ctabPatrimonio" class="carteira-tab-pane hidden">
-      <article class="card">
+      <article class="card evo-card">
         <div class="section-header"><div><h2>Evolução do Patrimônio</h2><p class="section-sub">Valor aplicado + Ganho de capital</p></div></div>
-        <div class="c-evo-wrapper" style="height:260px;"><svg id="patEvolutionChart" viewBox="0 0 900 250" preserveAspectRatio="none"></svg></div>
+        <div class="c-evo-wrapper" style="height:260px;"><svg id="patEvolutionChart" viewBox="0 0 900 250"></svg></div>
       </article>
       <section class="meus-ativos-section">
         <h2>Consolidação do patrimônio</h2>
@@ -1219,7 +1219,7 @@
   </div>
 
   <script src="app.js?v=14"></script>
-  <script src="carteira.js?v=17"></script>
+  <script src="carteira.js?v=19"></script>
   <script src="explorar.js?v=3"></script>
   <script src="landing.js?v=17"></script>
 </body>
