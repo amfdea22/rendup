@@ -1,6 +1,8 @@
 (() => {
   const btnFiis = document.getElementById('btnFiisMega');
+  const btnAcoes = document.getElementById('btnAcoesMega');
   const fiisMenu = document.getElementById('fiisMegaMenu');
+  const fiisLayout = fiisMenu ? fiisMenu.querySelector('.fiis-mega-layout') : null;
   const btnExplorar = document.getElementById('btnExplorarMega');
   const explorarMenu = document.getElementById('explorarMegaMenu');
   const colBuscados = document.getElementById('fiisColBuscados');
@@ -29,6 +31,10 @@
 
   const BUILDING_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>`;
   const ARROW_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+  const FLAME_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
+  const SPARK_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
+  const BADGE_POPULAR = `<span class="mega-badge-popular">${FLAME_SVG}Popular</span>`;
+  const BADGE_NOVO = `<span class="mega-badge-new-inline">${SPARK_SVG}Novo</span>`;
 
   const SIDEBAR_DATA = {
     'Fundos Imobiliários': {
@@ -64,30 +70,52 @@
       verTodosRanks: 'fiis-tool:fii-rankings-dy',
     },
     'Ideias': {
-      titleBuscados: 'Ideias em Destaque',
-      items: [
-        { label: 'GARE11', sym: 'GARE11', price: 7.83, chg: 0.85, kind: 'fii' },
-        { label: 'HGLG11', sym: 'HGLG11', price: 140.45, chg: 0.42, kind: 'fii' },
-        { label: 'BBAS3', sym: 'BBAS3', price: 27.40, chg: 1.15, kind: 'dir:Ações' },
-        { label: 'TAEE11', sym: 'TAEE11', price: 33.90, chg: 0.60, kind: 'dir:Ações' },
+      twoCol: true,
+      col1Groups: [
+        {
+          title: 'Dividendos',
+          links: [
+            { label: 'Agenda de Dividendos', act: 'tool:agenda-dividendos', badge: 'popular' },
+            { label: 'Radar de Dividendos Inteligente', act: 'view:radar' },
+            { label: 'Ações que mais pagam dividendos', act: 'tool:maior-dy', badge: 'popular' },
+            { label: 'FIIs que mais pagam dividendos', act: 'fiis-tool:fii-rankings-dy' },
+            { label: 'Carteira Recomendada de Dividendos', act: 'tool:carteiras-recomendadas' },
+            { label: 'Mais Rankings de Dividendos', act: 'tool:bazin' },
+          ],
+        },
+        {
+          title: 'Aprendizagem',
+          links: [
+            { label: 'Guia do Iniciante', act: 'acoes-tool:guia-iniciante', badge: 'popular' },
+            { label: 'Calculadora do 1º milhão', act: 'tool:calc-1m' },
+            { label: 'Calculadora de Reserva de Emergência', act: 'tool:calc-reserva' },
+            { label: 'Cursos', act: 'acoes-tool:cursos' },
+          ],
+        },
       ],
-      verTodosItems: 'tool:carteiras-recomendadas',
-      segTitle: 'Estratégias',
-      segs: [
-        { label: 'Renda Mensal com FIIs', act: 'tool:carteiras-recomendadas' },
-        { label: 'Carteira dos Gurus', act: 'tool:carteira-gurus' },
-        { label: 'Fórmula de Graham', act: 'tool:graham' },
-        { label: 'Método Bazin (6% DY)', act: 'tool:bazin' },
+      col2Groups: [
+        {
+          title: 'Encontre oportunidades',
+          links: [
+            { label: 'Rankings', act: 'tool:listas-todas' },
+            { label: 'Rastreador de Ativos', act: 'tool:rastreador', badge: 'novo' },
+            { label: 'Comparador de Ativos', act: 'acoes-tool:comparador-ativos' },
+            { label: 'Carteiras Recomendadas', act: 'tool:carteiras-recomendadas' },
+            { label: 'Renda Fixa de maiores rentabilidade', act: 'acoes-tool:renda-fixa-ranking' },
+            { label: 'Últimos Resultados', act: 'tool:agenda-resultados' },
+          ],
+        },
+        {
+          title: 'Ativos mais buscados',
+          links: [
+            { label: 'Ações mais buscadas', act: 'fiis-dir:Ações', badge: 'popular' },
+            { label: 'FIIs mais buscados', act: 'view:explorar' },
+            { label: 'BDRs mais buscados', act: 'fiis-dir:BDRs' },
+            { label: 'Stocks mais buscadas', act: 'fiis-dir:Stocks' },
+            { label: 'Renda Fixa mais buscadas', act: 'acoes-tool:renda-fixa-ranking', badge: 'novo' },
+          ],
+        },
       ],
-      verTodosSegs: 'tool:carteira-gurus',
-      rankTitle: 'Análise & IA',
-      ranks: [
-        { label: 'Assistente (Chat IA)', act: 'tool:chat-ia' },
-        { label: 'Meu Preço-Alvo', act: 'tool:preco-alvo' },
-        { label: 'Comunidade RendUP', act: 'tool:comunidade' },
-        { label: 'Simulador Renda Passiva', act: 'view:simulador' },
-      ],
-      verTodosRanks: 'tool:chat-ia',
     },
     'Ações': {
       titleBuscados: 'Mais buscadas na B3',
@@ -327,33 +355,49 @@
     },
   };
 
+  let menuTriggerSource = 'fiis';
+
   function closeFiisMenu() {
     fiisMenu.classList.add('hidden');
     btnFiis.setAttribute('aria-expanded', 'false');
+    if (btnAcoes) btnAcoes.setAttribute('aria-expanded', 'false');
   }
 
-  function toggleFiisMenu(forceState) {
-    const open = forceState !== undefined ? forceState : fiisMenu.classList.contains('hidden');
-    if (open && explorarMenu) {
+  function openMenuFor(source, defaultCat) {
+    const isOpen = !fiisMenu.classList.contains('hidden');
+    if (isOpen && menuTriggerSource === source) {
+      closeFiisMenu();
+      return;
+    }
+    menuTriggerSource = source;
+    if (explorarMenu) {
       explorarMenu.classList.add('hidden');
       if (btnExplorar) btnExplorar.setAttribute('aria-expanded', 'false');
     }
-    fiisMenu.classList.toggle('hidden', !open);
-    btnFiis.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) renderFiisMenuColumns(activeSideCat);
+    fiisMenu.classList.remove('hidden');
+    btnFiis.setAttribute('aria-expanded', source === 'fiis' ? 'true' : 'false');
+    if (btnAcoes) btnAcoes.setAttribute('aria-expanded', source === 'acoes' ? 'true' : 'false');
+    renderFiisMenuColumns(defaultCat);
   }
 
   btnFiis.addEventListener('click', (e) => {
     e.stopPropagation();
-    toggleFiisMenu();
+    openMenuFor('fiis', 'Fundos Imobiliários');
   });
+
+  if (btnAcoes) {
+    btnAcoes.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openMenuFor('acoes', 'Ideias');
+    });
+  }
 
   if (btnExplorar) {
     btnExplorar.addEventListener('click', () => closeFiisMenu());
   }
 
   document.addEventListener('click', (e) => {
-    if (!fiisMenu.classList.contains('hidden') && !fiisMenu.contains(e.target) && e.target !== btnFiis) {
+    if (!fiisMenu.classList.contains('hidden') && !fiisMenu.contains(e.target) && e.target !== btnFiis && e.target !== btnAcoes) {
       closeFiisMenu();
     }
   });
@@ -418,6 +462,23 @@
     }).join('');
   }
 
+  function renderTwoColGroup(g) {
+    return `
+      <div style="margin-bottom:24px;">
+        <h3 class="fiis-col-title">${g.title}</h3>
+        <div class="fiis-arrow-list">
+          ${g.links.map((lk) => `
+            <button type="button" class="fiis-arrow-item" data-fii-act="${lk.act}">
+              ${ARROW_SVG}
+              <span>${lk.label}</span>
+              ${lk.badge === 'popular' ? BADGE_POPULAR : lk.badge === 'novo' ? BADGE_NOVO : ''}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   function renderFiisMenuColumns(catName) {
     activeSideCat = catName;
     const cfg = SIDEBAR_DATA[catName] || SIDEBAR_DATA['Fundos Imobiliários'];
@@ -425,6 +486,15 @@
     fiisMenu.querySelectorAll('.fiis-side-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.fiisCat === catName);
     });
+
+    if (cfg.twoCol) {
+      if (fiisLayout) fiisLayout.classList.add('two-col');
+      colBuscados.innerHTML = cfg.col1Groups.map(renderTwoColGroup).join('');
+      colSegmentos.innerHTML = cfg.col2Groups.map(renderTwoColGroup).join('');
+      colFerramentas.innerHTML = '';
+      return;
+    }
+    if (fiisLayout) fiisLayout.classList.remove('two-col');
 
     colBuscados.innerHTML = `
       <h3 class="fiis-col-title">${cfg.titleBuscados}</h3>
@@ -724,7 +794,7 @@
 
   // ==================== DIRETÓRIO DE OUTRAS CLASSES DE ATIVOS ====================
   async function renderAssetDirectory(catName) {
-    window._activeMenuOwner = 'fiis';
+    window._activeMenuOwner = menuTriggerSource || 'fiis';
     if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
     const cfg = SIDEBAR_DATA[catName] || SIDEBAR_DATA['Ações'];
 
@@ -776,6 +846,288 @@
     if (document.getElementById('dirBody')) draw();
   }
 
+  // ==================== NOVAS FERRAMENTAS DO MENU AÇÕES / IDEIAS ====================
+  function renderGuiaIniciante() {
+    window._activeMenuOwner = 'acoes';
+    if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
+    const steps = [
+      { title: '1. Monte sua Reserva de Emergência antes de investir em renda variável', body: 'Separe de 6 a 12 meses do seu custo de vida em liquidez diária (Tesouro Selic ou CDB 100% do CDI) para não precisar vender cotas ou ações na baixa.', ctaLabel: 'Abrir Calculadora de Reserva', act: 'tool:calc-reserva' },
+      { title: '2. Abra conta em uma corretora autorizada na B3 e defina metas', body: 'Escolha uma instituição sem taxa de corretagem para FIIs e ações, defina seus objetivos mensais e acompanhe seus lançamentos no banco SQLite.', ctaLabel: 'Ir para Metas da Carteira', act: 'view:carteira' },
+      { title: '3. Entenda a diferença entre FIIs (renda mensal) e Ações (crescimento + dividendos)', body: 'Fundos Imobiliários distribuem aluguéis e rendimentos mensalmente isentos de IR para pessoa física; ações entregam participação nos lucros de empresas líderes e valorização de longo prazo.', ctaLabel: 'Explorar FIIs por Categorias', act: 'view:explorar' },
+      { title: '4. Analise os indicadores essenciais antes de comprar (DY, P/VP e P/L)', body: 'Avalie se o P/VP está próximo ou abaixo de 1,00 nos FIIs, se o Dividend Yield é sustentável (Bazin >= 6%) e se a empresa tem lucros consistentes (Graham).', ctaLabel: 'Abrir Rankings Fundamentalistas', act: 'tool:graham' },
+      { title: '5. Reinvista os dividendos todo mês para ativar o Efeito Bola de Neve', body: 'Use os proventos recebidos somados ao seu aporte mensal para comprar novas cotas inteiras, multiplicando sua renda passiva automaticamente.', ctaLabel: 'Simular Renda Passiva Agora', act: 'view:simulador' },
+    ];
+
+    hubRoot.innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hub-head" style="margin-bottom:0;">
+          <div>
+            <span class="lp-badge">Aprendizagem • Popular</span>
+            <h1>Guia do Iniciante RendUP</h1>
+            <p>Passo a passo prático para começar na Bolsa (Ações e FIIs) com segurança e método.</p>
+          </div>
+          <div class="hub-head-actions">
+            <button type="button" class="btn-secondary btn-sm" id="gBtnCursos">Ver Cursos</button>
+            <button type="button" class="btn-primary btn-sm" id="gBtnSim">Simulador FIIs</button>
+          </div>
+        </div>
+      </div>
+      ${steps.map((st, idx) => `
+        <article class="card hub-acc-card">
+          <button type="button" class="hub-acc-btn" data-acc-idx="${idx}">
+            <span>${st.title}</span>
+            <span>${idx === 0 ? '−' : '+'}</span>
+          </button>
+          <div class="hub-acc-body" style="${idx === 0 ? '' : 'display:none;'}">
+            <p style="margin:0 0 10px;">${st.body}</p>
+            <button type="button" class="btn-primary btn-sm" data-guia-go="${st.act}">${st.ctaLabel}</button>
+          </div>
+        </article>
+      `).join('')}
+    `;
+
+    document.getElementById('gBtnCursos').addEventListener('click', () => renderCursos());
+    document.getElementById('gBtnSim').addEventListener('click', () => window.switchMainView?.('simulador'));
+    hubRoot.querySelectorAll('.hub-acc-btn').forEach((b) => b.addEventListener('click', () => {
+      const body = b.nextElementSibling;
+      const open = body.style.display === 'none';
+      body.style.display = open ? 'block' : 'none';
+      b.lastElementChild.textContent = open ? '−' : '+';
+    }));
+    hubRoot.querySelectorAll('[data-guia-go]').forEach((b) => b.addEventListener('click', () => {
+      const [k, v] = b.dataset.guiaGo.split(':');
+      if (k === 'view') window.switchMainView?.(v);
+      else window.openHubTool?.(v);
+    }));
+  }
+
+  function renderCursos() {
+    window._activeMenuOwner = 'acoes';
+    if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
+    const courses = [
+      { level: 'Iniciante', title: 'Fundos Imobiliários do Zero à Renda Mensal', duration: '6 aulas', modules: ['Tijolo vs Papel (CRI) vs Híbridos', 'Lendo P/VP, Vacância e Cap Rate', 'Como funciona a Data-Com e pagamento isento de IR'], go: 'view:explorar' },
+      { level: 'Intermediário', title: 'Ações Pagadoras de Dividendos (Graham & Bazin)', duration: '8 aulas', modules: ['Cálculo de Preço-Teto pelo Dividend Yield', 'Fórmula de Graham e Margem de Segurança', 'Setores perenes: Bancos, Energia e Saneamento'], go: 'tool:bazin' },
+      { level: 'Essencial', title: 'Renda Fixa, Tesouro Direto e Juros Reais', duration: '5 aulas', modules: ['CDI vs Selic vs IPCA+ na prática', 'Comparando CDB tributado com LCI/LCA isento', 'Montando a Reserva de Emergência perfeita'], go: 'acoes-tool:renda-fixa-ranking' },
+      { level: 'Prático', title: 'Imposto de Renda e Controle de Carteira', duration: '4 aulas', modules: ['Preço Médio e consolidação mensal', 'DARF 6015 para lucros em FIIs e Ações', 'Preenchendo Bens e Direitos no IRPF'], go: 'tool:irpf-auto' },
+    ];
+    hubRoot.innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hub-head" style="margin-bottom:0;">
+          <div>
+            <span class="lp-badge">Aprendizagem • RendUP Academy</span>
+            <h1>Trilhas e Cursos de Investimentos</h1>
+            <p>Conteúdo objetivo conectado diretamente às ferramentas práticas do RendUP.</p>
+          </div>
+          <div class="hub-head-actions">
+            <button type="button" class="btn-primary btn-sm" id="crsBtnGuia">Guia do Iniciante</button>
+          </div>
+        </div>
+      </div>
+      <div class="hub-grid-2">
+        ${courses.map((c) => `
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="exp-fii-cat">${c.level}</span>
+              <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">${c.duration}</span>
+            </div>
+            <h3 style="margin:0 0 8px;">${c.title}</h3>
+            <ul class="lp-price-list" style="margin-bottom:14px;">
+              ${c.modules.map((m) => `<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${m}</li>`).join('')}
+            </ul>
+            <button type="button" class="btn-primary btn-sm" data-crs-go="${c.go}">Praticar na Ferramenta</button>
+          </article>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('crsBtnGuia').addEventListener('click', () => renderGuiaIniciante());
+    hubRoot.querySelectorAll('[data-crs-go]').forEach((b) => b.addEventListener('click', () => {
+      const [k, v] = b.dataset.crsGo.split(':');
+      if (k === 'view') window.switchMainView?.(v);
+      else if (k === 'acoes-tool' && v === 'renda-fixa-ranking') renderRendaFixaRanking();
+      else window.openHubTool?.(v);
+    }));
+  }
+
+  async function renderComparadorAtivos(selected = ['BBAS3', 'PETR4', 'GARE11']) {
+    window._activeMenuOwner = 'acoes';
+    if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
+
+    const universe = [
+      { tk: 'BBAS3', cls: 'Ações', sector: 'Bancos' },
+      { tk: 'PETR4', cls: 'Ações', sector: 'Petróleo e Gás' },
+      { tk: 'VALE3', cls: 'Ações', sector: 'Mineração' },
+      { tk: 'ITSA4', cls: 'Ações', sector: 'Holdings / Bancos' },
+      { tk: 'TAEE11', cls: 'Ações', sector: 'Energia Elétrica' },
+      { tk: 'WEGE3', cls: 'Ações', sector: 'Bens Industriais' },
+      { tk: 'BBSE3', cls: 'Ações', sector: 'Seguros' },
+      { tk: 'SAPR11', cls: 'Ações', sector: 'Saneamento' },
+      { tk: 'GARE11', cls: 'FIIs', sector: 'Híbrido / Renda Urbana' },
+      { tk: 'HGLG11', cls: 'FIIs', sector: 'Logística' },
+      { tk: 'MXRF11', cls: 'FIIs', sector: 'Papel (CRI)' },
+      { tk: 'XPML11', cls: 'FIIs', sector: 'Shoppings' },
+      { tk: 'KNCR11', cls: 'FIIs', sector: 'Papel (CRI)' },
+      { tk: 'BTLG11', cls: 'FIIs', sector: 'Logística' },
+    ];
+    const colors = ['#4169e1', '#22c55e', '#facc15', '#f43f5e'];
+    const current = selected.slice(0, 4);
+    activeCompState = { mode: 'ativos', list: current };
+
+    const makeSel = (idx, val) => `
+      <div class="hub-field">
+        <label for="cmpaSel${idx}">Ativo ${idx + 1}</label>
+        <select id="cmpaSel${idx}" class="hub-select">
+          ${idx >= 2 ? '<option value="">-- Opcional --</option>' : ''}
+          ${universe.map((u) => `<option value="${u.tk}" ${u.tk === val ? 'selected' : ''}>${u.tk} (${u.cls})</option>`).join('')}
+        </select>
+      </div>
+    `;
+
+    hubRoot.innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hub-head" style="margin-bottom:0;">
+          <div>
+            <span class="lp-badge">Encontre Oportunidades • Ações &amp; FIIs</span>
+            <h1>Comparador de Ativos B3</h1>
+            <p>Compare Ações e Fundos Imobiliários lado a lado com cotações ao vivo, dividendos e curva normalizada de 12 meses.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="fiis-comp-picker">
+          ${[0, 1, 2, 3].map((i) => makeSel(i, current[i] || '')).join('')}
+          <button type="button" id="cmpaBtnRun" class="btn-primary">Comparar Ativos</button>
+        </div>
+        <div id="cmpaStatus" style="font-size:0.82rem;color:var(--text-muted);">Consultando dados ao vivo da B3...</div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Comparativo de Indicadores</h3>
+        <div class="table-scroll"><table id="cmpaTable"></table></div>
+      </div>
+      <div class="card">
+        <div class="exp-section-head">
+          <h3 style="margin:0;">Rentabilidade Comparada (12 Meses, Base 100%)</h3>
+          <div id="cmpLegend" style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.82rem;"></div>
+        </div>
+        <svg id="cmpSvg" viewBox="0 0 760 250" style="width:100%;height:auto;"></svg>
+      </div>
+    `;
+
+    document.getElementById('cmpaBtnRun').addEventListener('click', () => {
+      const picked = [0, 1, 2, 3].map((i) => document.getElementById(`cmpaSel${i}`).value).filter(Boolean);
+      const unique = [...new Set(picked)];
+      if (unique.length >= 2) renderComparadorAtivos(unique);
+    });
+
+    const dataList = await Promise.all(current.map(async (tk) => {
+      const live = await fetchMarket(tk).catch(() => null);
+      const info = universe.find((u) => u.tk === tk) || { tk, cls: 'B3', sector: '--' };
+      return { tk, info, live };
+    }));
+
+    const stEl = document.getElementById('cmpaStatus');
+    if (stEl) stEl.textContent = `Comparando ${dataList.map((d) => d.tk).join(' vs ')} em tempo real.`;
+
+    const metrics = [
+      { label: 'Classe / Setor', val: (d) => `${d.info.cls} • ${d.info.sector}`, raw: () => null },
+      { label: 'Cotação Atual', val: (d) => (d.live?.price ? fmtBRL.format(d.live.price) : '--'), raw: (d) => d.live?.price, best: 'min' },
+      { label: 'Variação Hoje', val: (d) => fmtPct(d.live?.changePct, true), raw: (d) => d.live?.changePct, best: 'max' },
+      { label: 'Valorização (12M)', val: (d) => fmtPct(d.live?.change12mPct, true), raw: (d) => d.live?.change12mPct, best: 'max' },
+      { label: 'DY (12M)', val: (d) => (d.live?.dy12m ? fmtPct(d.live.dy12m) : '--'), raw: (d) => d.live?.dy12m, best: 'max' },
+      { label: 'Proventos Pagos (12M)', val: (d) => (d.live?.sumDividend12m ? fmtBRL.format(d.live.sumDividend12m) : '--'), raw: (d) => d.live?.sumDividend12m, best: 'max' },
+      { label: 'Mínima 52 Semanas', val: (d) => (d.live?.low52w ? fmtBRL.format(d.live.low52w) : '--'), raw: () => null },
+      { label: 'Máxima 52 Semanas', val: (d) => (d.live?.high52w ? fmtBRL.format(d.live.high52w) : '--'), raw: () => null },
+    ];
+
+    const tbl = document.getElementById('cmpaTable');
+    if (tbl) {
+      tbl.innerHTML = `
+        <thead><tr><th>Indicador</th>${dataList.map((d) => `<th>${d.tk}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${metrics.map((m) => {
+            const vals = dataList.map((d) => m.raw(d)).filter((v) => typeof v === 'number' && !Number.isNaN(v));
+            const target = vals.length && m.best ? (m.best === 'max' ? Math.max(...vals) : Math.min(...vals)) : null;
+            return `<tr><td><strong>${m.label}</strong></td>${dataList.map((d) => {
+              const r = m.raw(d);
+              const win = target !== null && r === target;
+              return `<td class="${win ? 'fiis-comp-winner' : ''}">${m.val(d)}</td>`;
+            }).join('')}</tr>`;
+          }).join('')}
+        </tbody>
+      `;
+    }
+
+    drawCompChart(dataList, colors);
+  }
+
+  async function renderRendaFixaRanking(filterCls = 'Todos') {
+    window._activeMenuOwner = 'acoes';
+    if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
+    const m = await fetch('/api/macro').then((r) => r.json()).catch(() => ({ selic: 14.25, cdi: 14.15, ipca12m: 4.83, source: 'BCB' }));
+
+    const rfList = [
+      { name: 'LCA Banco Cooperativo 96% CDI', cls: 'LCI / LCA (Isento)', idx: 'CDI', mult: 0.96, spread: 0, exempt: true, prazo: '360 dias', liq: 'No vencimento' },
+      { name: 'LCI Banco Prime 94% CDI', cls: 'LCI / LCA (Isento)', idx: 'CDI', mult: 0.94, spread: 0, exempt: true, prazo: '180 dias', liq: 'Após 9 meses' },
+      { name: 'CRI Logístico AAA IPCA + 7,4%', cls: 'CRI / CRA (Isento)', idx: 'IPCA', mult: 1, spread: 7.4, exempt: true, prazo: '5 anos', liq: 'Secundário' },
+      { name: 'CDB Liquidez Diária 102% CDI', cls: 'CDB', idx: 'CDI', mult: 1.02, spread: 0, exempt: false, prazo: '2 anos', liq: 'Diária (D+0)' },
+      { name: 'CDB Pré-fixado 15,10% a.a.', cls: 'CDB', idx: 'PRE', mult: 0, spread: 15.10, exempt: false, prazo: '3 anos', liq: 'No vencimento' },
+      { name: 'CDB 118% do CDI (2 anos)', cls: 'CDB', idx: 'CDI', mult: 1.18, spread: 0, exempt: false, prazo: '2 anos', liq: 'No vencimento' },
+      { name: 'Tesouro IPCA+ 2035', cls: 'Tesouro Direto', idx: 'IPCA', mult: 1, spread: 6.95, exempt: false, prazo: '2035', liq: 'Diária (D+1)' },
+      { name: 'Tesouro Selic 2029', cls: 'Tesouro Direto', idx: 'SELIC', mult: 1, spread: 0.08, exempt: false, prazo: '2029', liq: 'Diária (D+1)' },
+    ];
+
+    const calcNet = (it) => {
+      let gross = 0;
+      if (it.idx === 'CDI') gross = m.cdi * it.mult;
+      else if (it.idx === 'SELIC') gross = m.selic + it.spread;
+      else if (it.idx === 'IPCA') gross = ((1 + m.ipca12m / 100) * (1 + it.spread / 100) - 1) * 100;
+      else gross = it.spread;
+      const net = it.exempt ? gross : gross * 0.85; // alíquota IR longo prazo 15%
+      return { gross, net };
+    };
+
+    const cats = ['Todos', 'CDB', 'LCI / LCA (Isento)', 'CRI / CRA (Isento)', 'Tesouro Direto'];
+    const filtered = rfList
+      .filter((x) => filterCls === 'Todos' || x.cls === filterCls)
+      .map((x) => ({ ...x, ...calcNet(x) }))
+      .sort((a, b) => b.net - a.net);
+
+    hubRoot.innerHTML = `
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hub-head" style="margin-bottom:0;">
+          <div>
+            <span class="lp-badge">Renda Fixa • Novo</span>
+            <h1>Renda Fixa de Maiores Rentabilidades</h1>
+            <p>Ranking líquido de IR calculado ao vivo com Selic ${fmtPct(m.selic)}, CDI ${fmtPct(m.cdi)} e IPCA ${fmtPct(m.ipca12m)} (${m.source}).</p>
+          </div>
+        </div>
+      </div>
+      <div class="hub-pill-bar">
+        ${cats.map((c) => `<button type="button" class="hub-pill ${c === filterCls ? 'active' : ''}" data-rf-cat="${c}">${c}</button>`).join('')}
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>#</th><th>Título</th><th>Tipo</th><th>Taxa Bruta Est.</th><th>IR</th><th>Taxa Líquida Anual</th><th>Liquidez</th></tr></thead>
+            <tbody>
+              ${filtered.map((it, idx) => `
+                <tr>
+                  <td><strong>${idx + 1}</strong></td>
+                  <td><strong>${it.name}</strong></td>
+                  <td>${it.cls}</td>
+                  <td>${fmtPct(it.gross)} a.a.</td>
+                  <td><span class="${it.exempt ? 'hub-badge-buy' : 'hub-badge-wait'}">${it.exempt ? 'Isento de IR' : '15% (>720d)'}</span></td>
+                  <td class="positive"><strong>${fmtPct(it.net)} a.a.</strong></td>
+                  <td>${it.liq}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    hubRoot.querySelectorAll('[data-rf-cat]').forEach((b) => b.addEventListener('click', () => renderRendaFixaRanking(b.dataset.rfCat)));
+  }
+
   // Event delegation for left sidebar & submenu actions
   fiisMenu.addEventListener('click', (e) => {
     const side = e.target.closest('.fiis-side-btn[data-fiis-cat]');
@@ -791,9 +1143,17 @@
     closeFiisMenu();
 
     if (action.startsWith('fii-detail:')) {
+      window._activeMenuOwner = menuTriggerSource;
       window.openExplorarFii?.(action.slice(11));
     } else if (action.startsWith('fii-cat:')) {
+      window._activeMenuOwner = menuTriggerSource;
       window.openExplorarCategory?.(action.slice(8));
+    } else if (action.startsWith('acoes-tool:')) {
+      const t = action.slice(11);
+      if (t === 'guia-iniciante') renderGuiaIniciante();
+      else if (t === 'cursos') renderCursos();
+      else if (t === 'comparador-ativos') renderComparadorAtivos();
+      else if (t === 'renda-fixa-ranking') renderRendaFixaRanking();
     } else if (action.startsWith('fiis-tool:')) {
       const t = action.slice(10);
       if (t === 'comparador-fiis') renderComparadorFiis();
@@ -801,10 +1161,10 @@
     } else if (action.startsWith('fiis-dir:')) {
       renderAssetDirectory(action.slice(9));
     } else if (action.startsWith('view:')) {
-      window._activeMenuOwner = action === 'view:explorar' ? 'fiis' : null;
+      window._activeMenuOwner = action === 'view:explorar' ? 'fiis' : menuTriggerSource;
       window.switchMainView?.(action.slice(5));
     } else if (action.startsWith('tool:')) {
-      window._activeMenuOwner = 'fiis';
+      window._activeMenuOwner = menuTriggerSource;
       window.openHubTool?.(action.slice(5));
     }
   });
@@ -812,8 +1172,9 @@
   // Sync comparator chart on theme switch
   new MutationObserver(() => {
     const viewHub = document.getElementById('viewHubTool');
-    if (activeCompState && viewHub && !viewHub.classList.contains('hidden') && document.getElementById('cmpSvg')) {
-      document.getElementById('cmpBtnRun')?.click();
+    if (activeCompState && viewHub && !viewHub.classList.contains('hidden')) {
+      if (document.getElementById('cmpaBtnRun')) document.getElementById('cmpaBtnRun').click();
+      else if (document.getElementById('cmpBtnRun')) document.getElementById('cmpBtnRun').click();
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
