@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FIIHub — Radar de Dividendos Inteligente</title>
+  <title>RendUP — Radar de Dividendos Inteligente</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -259,7 +259,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-cyan-500/10 text-cyan-400 border border-cyan-500/25">
                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse-slow"></span>
-                FIIHub Intelligence
+                RendUP Intelligence
               </span>
               <span class="text-xs text-slate-500 hidden sm:inline">• Motor Preditivo v2.4</span>
             </div>
@@ -606,7 +606,7 @@
         <footer class="rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4 flex items-start gap-3">
           <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <div class="text-[11px] text-slate-400 leading-relaxed">
-            <strong class="text-slate-300">Nota Metodológica FIIHub:</strong> As projeções exibidas pelo <em>Radar de Dividendos Inteligente</em> são simulações financeiras baseadas na mediana histórica de proventos dos últimos 12 meses, cotações referenciais da B3 e premissas definidas pelo usuário. Rentabilidade passada não representa garantia de retorno futuro, e distribuições de FIIs podem variar conforme resultados operacionais, vacância e indexadores (IPCA/CDI).
+            <strong class="text-slate-300">Nota Metodológica RendUP:</strong> As projeções exibidas pelo <em>Radar de Dividendos Inteligente</em> são simulações financeiras baseadas na mediana histórica de proventos dos últimos 12 meses, cotações referenciais da B3 e premissas definidas pelo usuário. Rentabilidade passada não representa garantia de retorno futuro, e distribuições de FIIs podem variar conforme resultados operacionais, vacância e indexadores (IPCA/CDI).
           </div>
         </footer>
       </section>
@@ -1138,7 +1138,7 @@
       btn.classList.remove('bg-slate-700'); btn.classList.add('bg-emerald-500');
       dot.classList.add('translate-x-5'); dot.classList.remove('translate-x-0');
       setScenario('base');
-      showToast('Parâmetros e carteira restaurados para o padrão FIIHub.', 'info');
+      showToast('Parâmetros e carteira restaurados para o padrão RendUP.', 'info');
     }
     function openAddModal() {
       const modal = document.getElementById('add-modal'), catalogContainer = document.getElementById('catalog-list');
@@ -1177,7 +1177,7 @@
     function exportToCSV() {
       if (!state.lastSimulation) return;
       const sim = state.lastSimulation, lines = [];
-      lines.push('FIIHUB - RADAR DE DIVIDENDOS INTELIGENTE');
+      lines.push('RENDUP - RADAR DE DIVIDENDOS INTELIGENTE');
       lines.push(`Cenario;${getScenarioLabel()};Aporte Mensal;${state.monthlyContribution};Horizonte (Anos);${state.years};Reinvestimento;${state.reinvest ? 'Sim' : 'Nao'}`);
       lines.push(''); lines.push('=== POSICAO ATUAL DA CARTEIRA ===');
       lines.push('Ticker;Segmento;Cotas;Cotacao (R$);Ultimo Div (R$);P/VP;Provento Mensal Est. (R$)');
@@ -1188,7 +1188,7 @@
       sim.annualRows.forEach(r => lines.push(`${r.year};${r.invested.toFixed(2).replace('.', ',')};${r.accumDividends.toFixed(2).replace('.', ',')};${r.equity.toFixed(2).replace('.', ',')};${r.monthlyIncome.toFixed(2).replace('.', ',')};${(r.yocAnnual * 100).toFixed(2).replace('.', ',')}%`));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = `FIIHub_Radar_Dividendos_${state.years}anos.csv`;
+      a.href = url; a.download = `RendUP_Radar_Dividendos_${state.years}anos.csv`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('Relatório CSV exportado com sucesso!', 'success');
     }
