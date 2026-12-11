@@ -539,7 +539,7 @@
     }
 
     const slot = plotW / divs.length;
-    const barW = Math.max(10, slot * 0.58);
+    const barW = Math.max(18, slot * 0.76);
     const maxSingle = Math.max(...divs.map((d) => d.amount));
 
     divs.forEach((d, idx) => {

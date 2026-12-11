@@ -216,7 +216,7 @@
     }
 
     const slotW = plotW / evolution.length;
-    const barW = Math.min(54, slotW * 0.55);
+    const barW = Math.min(86, slotW * 0.76);
 
     evolution.forEach((item, i) => {
       const cx = pad.left + slotW * i + slotW / 2;
@@ -243,7 +243,7 @@
       return;
     }
 
-    const cx = 90, cy = 90, r = 64, circ = 2 * Math.PI * r;
+    const cx = 90, cy = 90, r = 56, circ = 2 * Math.PI * r;
     let offset = 0;
 
     segments.forEach((seg, idx) => {
@@ -251,7 +251,7 @@
       const color = CLASS_COLORS[name] || PALETTE[idx % PALETTE.length];
       const dash = (seg.pct / 100) * circ;
       svg.appendChild(svgEl('circle', {
-        cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 30,
+        cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 48,
         'stroke-dasharray': `${dash} ${circ - dash}`,
         'stroke-dashoffset': -offset,
         transform: `rotate(-90 ${cx} ${cy})`,
@@ -428,7 +428,7 @@
       }
 
       const slotW = plotW / bars.length;
-      const barW = Math.min(60, slotW * 0.52);
+      const barW = Math.min(90, slotW * 0.76);
       bars.forEach((b, i) => {
         const cx = pad.left + slotW * i + slotW / 2;
         const h = Math.max(3, (b.amount / yMax) * plotH);
@@ -484,7 +484,7 @@
       const svg = card.querySelector('.donut-svg');
       const barsEl = card.querySelector('.pat-bars-list');
 
-      const cx = 90, cy = 90, r = 64, circ = 2 * Math.PI * r;
+      const cx = 90, cy = 90, r = 56, circ = 2 * Math.PI * r;
       let offset = 0;
       segments.forEach((seg, idx) => {
         const name = seg[labelKey];
@@ -492,7 +492,7 @@
         const pct = totalVal > 0 ? (seg.value / totalVal) * 100 : 0;
         const dash = (pct / 100) * circ;
         svg.appendChild(svgEl('circle', {
-          cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 30,
+          cx, cy, r, fill: 'none', stroke: color, 'stroke-width': 48,
           'stroke-dasharray': `${dash} ${circ - dash}`,
           'stroke-dashoffset': -offset,
           transform: `rotate(-90 ${cx} ${cy})`,
@@ -585,11 +585,11 @@
     const a = data.analise;
     els.analiseOverall.textContent = a.overall;
     els.analiseRing.innerHTML = '';
-    const r = 48, circ = 2 * Math.PI * r;
+    const r = 46, circ = 2 * Math.PI * r;
     const dash = (a.overall / 100) * circ;
-    els.analiseRing.appendChild(svgEl('circle', { cx: 60, cy: 60, r, fill: 'none', stroke: 'rgba(128,128,128,0.2)', 'stroke-width': 10 }));
+    els.analiseRing.appendChild(svgEl('circle', { cx: 60, cy: 60, r, fill: 'none', stroke: 'rgba(128,128,128,0.2)', 'stroke-width': 14 }));
     els.analiseRing.appendChild(svgEl('circle', {
-      cx: 60, cy: 60, r, fill: 'none', stroke: '#10b981', 'stroke-width': 10, 'stroke-linecap': 'round',
+      cx: 60, cy: 60, r, fill: 'none', stroke: '#10b981', 'stroke-width': 14, 'stroke-linecap': 'round',
       'stroke-dasharray': `${dash} ${circ - dash}`, transform: 'rotate(-90 60 60)',
     }));
 
@@ -642,7 +642,7 @@
 
     svg.appendChild(svgEl('line', { x1: pad.left, y1: zeroY, x2: W - pad.right, y2: zeroY, stroke: gridStroke, 'stroke-width': 1.5 }));
     const slotW = plotW / chartData.length;
-    const barW = Math.min(54, slotW * 0.5);
+    const barW = Math.min(84, slotW * 0.74);
 
     chartData.forEach((d, i) => {
       const cx = pad.left + slotW * i + slotW / 2;
