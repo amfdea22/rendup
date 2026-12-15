@@ -4349,3 +4349,123 @@ body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 }
+
+/* =========================================================
+   BASE AZUL NOS TÍTULOS DOS CARDS DO SITE
+   ========================================================= */
+.lp-rank-head,
+.card > .section-header,
+.card > .inputs-header,
+.card > .exp-section-head,
+.card > .c-kpi-head,
+.card > .kpi-top,
+.card > .modal-header {
+  background: linear-gradient(135deg, #2f55e0 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border-bottom: none !important;
+  margin-bottom: 14px;
+}
+
+.card > .c-kpi-head,
+.card > .kpi-top {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+}
+
+.lp-rank-head h3,
+.card > .section-header h2,
+.card > .section-header h3,
+.card > .inputs-header h2,
+.card > .exp-section-head h3,
+.card > .modal-header h2,
+.card > .c-kpi-head .c-kpi-label,
+.card > .kpi-top .kpi-label,
+[data-theme="light"] .card > .section-header h2,
+[data-theme="light"] .card > .section-header h3,
+[data-theme="light"] .evo-card h2 {
+  color: #ffffff !important;
+}
+
+.card > .section-header .section-sub,
+.card > .inputs-header .inputs-sub,
+.card > .modal-header .auth-modal-sub,
+.card > .section-header .legend-item,
+[data-theme="light"] .card > .section-header .legend-item,
+[data-theme="light"] .evo-card .section-sub {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.lp-rank-head .lp-rank-tag,
+.lp-rank-head .lp-rank-tag.emerald,
+.lp-rank-head .lp-rank-tag.blue,
+.lp-rank-head .lp-rank-tag.gold,
+.lp-rank-head .kpi-tag,
+.lp-rank-head .kpi-tag.emerald,
+.lp-rank-head .kpi-tag.gold-outline,
+.card > .kpi-top .kpi-tag.gold-outline,
+.card > .kpi-top .kpi-tag.neutral,
+.card > .c-kpi-head .var-pill.neutral,
+.card > .section-header .jump-btn.gold-outline {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+.card > .section-header .jump-btn.gold {
+  background: #facc15 !important;
+  color: #1c1302 !important;
+}
+
+.card > .c-kpi-head .var-pill.pos,
+.card > .kpi-top .kpi-tag.emerald,
+.card > .section-header .kpi-tag.emerald {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+}
+
+.card > .c-kpi-head .var-pill.neg {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+}
+
+.card > .section-header .chart-mode-tabs,
+.card > .section-header .horizon-controls {
+  background: rgba(15, 23, 42, 0.3) !important;
+}
+
+.card > .section-header .mode-tab:not(.active),
+.card > .section-header .pill-btn:not(.active) {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.card > .section-header .mode-tab.active,
+.card > .section-header .pill-btn.active {
+  background: #ffffff !important;
+  color: #1e40af !important;
+}
+
+.card > .modal-header .btn-close-modal {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+
+.lp-tool-card h3,
+.lp-feature-card h3,
+.lp-wallet-mod h3,
+.lp-price-card h3 {
+  display: block;
+  width: 100%;
+  background: linear-gradient(135deg, #2f55e0 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  padding: 9px 14px;
+  border-radius: 9px;
+}
+
+.cfg-page-title {
+  background: linear-gradient(135deg, #2f55e0 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  padding: 11px 16px !important;
+  border-radius: 10px;
+  border-bottom: none !important;
+}
