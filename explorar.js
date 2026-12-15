@@ -825,8 +825,7 @@
     if (dPerShare && (live.lastDividend || live.avgDividend12m)) {
       dPerShare.value = (live.lastDividend || live.avgDividend12m).toFixed(2);
     }
-    const simTab = document.querySelector('.main-nav-tab[data-view="simulador"]');
-    if (simTab) simTab.click();
+    if (typeof window.switchMainView === 'function') window.switchMainView('simulador');
     if (fName) fName.dispatchEvent(new Event('input', { bubbles: true }));
   });
 

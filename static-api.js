@@ -1,0 +1,443 @@
+(() => {
+  const isStaticHost =
+    window.location.hostname.endsWith('.github.io') ||
+    new URLSearchParams(window.location.search).get('static') === '1';
+
+  if (!isStaticHost) return;
+
+  const STORAGE_KEY = 'rendup_static_db_v1';
+
+  const CATALOG = {
+    GARE11: { name: 'Guardian Real Estate FII', price: 7.72, dy: 12.6, div: 0.083, chg: -0.45, pvp: 0.88, vp: 8.77, seg: 'Híbrido / Renda Urbana' },
+    MXRF11: { name: 'Maxi Renda FII', price: 9.25, dy: 12.1, div: 0.095, chg: 0.22, pvp: 0.96, vp: 9.63, seg: 'Papel (CRI)' },
+    HGLG11: { name: 'CSHG Logística FII', price: 156.40, dy: 8.6, div: 1.10, chg: 0.45, pvp: 0.99, vp: 158.0, seg: 'Logístico' },
+    XPML11: { name: 'XP Malls FII', price: 102.80, dy: 9.9, div: 0.92, chg: -0.30, pvp: 0.94, vp: 109.4, seg: 'Tijolo' },
+    BTLG11: { name: 'BTG Pactual Logística FII', price: 96.50, dy: 9.5, div: 0.78, chg: 0.35, pvp: 0.95, vp: 101.6, seg: 'Logístico' },
+    KNRI11: { name: 'Kinea Renda Imobiliária FII', price: 146.50, dy: 8.4, div: 1.00, chg: -0.18, pvp: 0.91, vp: 161.0, seg: 'Híbrido' },
+    VISC11: { name: 'Vinci Shopping Centers FII', price: 98.40, dy: 9.7, div: 0.80, chg: 0.41, pvp: 0.89, vp: 110.5, seg: 'Tijolo' },
+    KNCR11: { name: 'Kinea Rendimentos Imobiliários', price: 101.93, dy: 12.8, div: 1.05, chg: 0.15, pvp: 1.01, vp: 100.9, seg: 'Papel (CRI)' },
+    KNIP11: { name: 'Kinea Índices de Preços', price: 86.20, dy: 11.4, div: 0.82, chg: 0.40, pvp: 0.93, vp: 92.7, seg: 'Papel (CRI)' },
+    TRXF11: { name: 'TRX Real Estate FII', price: 98.10, dy: 11.1, div: 0.93, chg: -0.25, pvp: 0.95, vp: 103.3, seg: 'Híbrido' },
+    XPLG11: { name: 'XP Log FII', price: 89.20, dy: 10.2, div: 0.78, chg: -0.19, pvp: 0.85, vp: 104.9, seg: 'Logístico' },
+    IRDM11: { name: 'Iridium Recebíveis Imob.', price: 66.80, dy: 12.9, div: 0.72, chg: 0.12, pvp: 0.79, vp: 84.5, seg: 'Papel (CRI)' },
+    CPTS11: { name: 'Capitânia Securities II', price: 7.42, dy: 12.4, div: 0.078, chg: 0.27, pvp: 0.84, vp: 8.83, seg: 'Papel (CRI)' },
+    HSML11: { name: 'HSI Malls FII', price: 82.90, dy: 10.6, div: 0.75, chg: 0.30, pvp: 0.86, vp: 96.4, seg: 'Tijolo' },
+    BBAS3: { name: 'Banco do Brasil S.A.', price: 27.40, dy: 9.8, div: 0.22, chg: 0.90, pvp: 0.86, vp: 31.8, seg: 'Ações' },
+    PETR4: { name: 'Petrobras PN', price: 37.80, dy: 14.5, div: 0.45, chg: 1.40, pvp: 1.12, vp: 33.7, seg: 'Ações' },
+    VALE3: { name: 'Vale S.A.', price: 54.60, dy: 8.1, div: 0.37, chg: -0.45, pvp: 1.08, vp: 50.5, seg: 'Ações' },
+    ITSA4: { name: 'Itaúsa PN', price: 9.85, dy: 7.9, div: 0.06, chg: 0.62, pvp: 1.15, vp: 8.5, seg: 'Ações' },
+    TAEE11: { name: 'Taesa Unit', price: 33.90, dy: 9.6, div: 0.27, chg: 0.35, pvp: 1.62, vp: 20.9, seg: 'Ações' },
+    WEGE3: { name: 'WEG S.A.', price: 48.20, dy: 1.8, div: 0.07, chg: 1.10, pvp: 7.20, vp: 6.7, seg: 'Ações' },
+    AAPL: { name: 'Apple Inc.', price: 229.40, dy: 0.45, div: 0.25, chg: 0.68, pvp: 35.0, vp: 6.5, seg: 'Stocks' },
+    MSFT: { name: 'Microsoft Corp.', price: 425.10, dy: 0.72, div: 0.75, chg: 0.92, pvp: 12.1, vp: 35.1, seg: 'Stocks' },
+    NVDA: { name: 'NVIDIA Corp.', price: 136.80, dy: 0.03, div: 0.01, chg: 1.85, pvp: 45.0, vp: 3.0, seg: 'Stocks' },
+    'BTC-USD': { name: 'Bitcoin USD', price: 96400.00, dy: 0, div: 0, chg: 1.45, pvp: 1.0, vp: 96400, seg: 'Criptomoedas' },
+    'ETH-USD': { name: 'Ethereum USD', price: 3680.00, dy: 0, div: 0, chg: 0.95, pvp: 1.0, vp: 3680, seg: 'Criptomoedas' },
+  };
+
+  function defaultDb() {
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    return {
+      portfolios: [{ id: 1, name: 'Aposentadoria', created_at: now }],
+      targets: { 'Ações': 10, FIIs: 40, 'Renda Fixa': 20, ETFs: 10, 'Tesouro Direto': 20 },
+      asset_configs: {},
+      goals: [
+        { id: 1, portfolio_id: 1, goal_type: 'patrimonio', title: 'Total de patrimônio', target_value: 1000, monthly_contribution: 100, created_at: now },
+        { id: 2, portfolio_id: 1, goal_type: 'proventos', title: 'Média de Proventos Mensais recebidos', target_value: 500, monthly_contribution: 0, created_at: now },
+      ],
+      lancamentos: [
+        { id: 1, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'compra', op_date: '2026-09-10', quantity: 2, unit_price: 8.15, fees: 0, created_at: now },
+        { id: 2, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'compra', op_date: '2026-10-12', quantity: 1, unit_price: 9.60, fees: 0, created_at: now },
+        { id: 3, portfolio_id: 1, asset_class: 'Renda Fixa', ticker: 'CDB 100% CDI', op_type: 'compra', op_date: '2026-12-02', quantity: 1, unit_price: 20.00, fees: 0, created_at: now },
+        { id: 4, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-11-15', quantity: 2, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-01', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
+      ],
+      favorites: [
+        { id: 1, ticker: 'GARE11', asset_class: 'FIIs', created_at: now },
+        { id: 2, ticker: 'MXRF11', asset_class: 'FIIs', created_at: now },
+        { id: 3, ticker: 'HGLG11', asset_class: 'FIIs', created_at: now },
+      ],
+      price_targets: [
+        { id: 1, ticker: 'GARE11', target_price: 8.10, notes: 'Aporte mensal renda urbana', created_at: now },
+        { id: 2, ticker: 'HGLG11', target_price: 155.00, notes: 'Logística AAA com desconto', created_at: now },
+      ],
+      community: [
+        { id: 1, author: 'Rafael M.', ticker: 'GARE11', category: 'Dividendos', content: 'GARE11 mantendo R$ 0,083 por cota com P/VP abaixo de 0,90.', likes: 14, created_at: now },
+        { id: 2, author: 'Camila D.', ticker: 'HGLG11', category: 'Tijolo', content: 'Galpões logísticos em SP seguem com demanda forte.', likes: 9, created_at: now },
+      ],
+      notifications: [
+        { id: 1, title: 'Radar B3: Data Com próxima em GARE11 e MXRF11', body: 'Acompanhe os próximos pagamentos no Radar de Dividendos.', is_read: 0, created_at: now },
+      ],
+      users: [],
+      sessionEmail: '',
+      google_client_id: '',
+      nextId: 100,
+    };
+  }
+
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    const db = defaultDb();
+    saveDb(db);
+    return db;
+  }
+
+  function saveDb(db) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (_) {}
+  }
+
+  function buildMarketPayload(symbol) {
+    const clean = String(symbol || 'GARE11').toUpperCase().replace('.SA', '');
+    const c = CATALOG[clean] || {
+      name: `${clean} B3`,
+      price: 10.0,
+      dy: 9.5,
+      div: 0.08,
+      chg: 0.15,
+      pvp: 0.95,
+      vp: 10.5,
+      seg: 'FIIs',
+    };
+    const history12m = Array.from({ length: 12 }, (_, i) => ({
+      month: `${String((i % 12) + 1).padStart(2, '0')}/26`,
+      dividend: Number(c.div.toFixed(3)),
+      price: Number((c.price * (0.95 + (i * 0.008))).toFixed(2)),
+    }));
+    return {
+      ticker: clean,
+      symbol: clean,
+      shortName: c.name,
+      longName: c.name,
+      price: c.price,
+      previousClose: Number((c.price / (1 + c.chg / 100)).toFixed(2)),
+      changePct: c.chg,
+      lastDividend: c.div,
+      avgDividend12m: c.div,
+      dividendYield12m: c.dy,
+      dyMonthly: Number((c.dy / 12).toFixed(2)),
+      pvp: c.pvp,
+      vp: c.vp,
+      segment: c.seg,
+      history12m,
+      source: 'Catálogo B3 (GitHub Pages)',
+      updatedAt: new Date().toLocaleTimeString('pt-BR'),
+    };
+  }
+
+  function computeStaticPortfolio(db, pid) {
+    const port = db.portfolios.find((p) => Number(p.id) === Number(pid)) || db.portfolios[0];
+    const txs = db.lancamentos.filter((t) => Number(t.portfolio_id) === Number(port.id));
+    const classes = ['Ações', 'FIIs', 'Renda Fixa', 'ETFs', 'Tesouro Direto'];
+    const posMap = {};
+    let totalProventos = 0;
+
+    txs.forEach((tx) => {
+      if (tx.op_type === 'provento') {
+        totalProventos += Number(tx.quantity || 1) * Number(tx.unit_price || 0);
+        return;
+      }
+      const key = `${tx.asset_class}::${tx.ticker}`;
+      if (!posMap[key]) {
+        posMap[key] = { ticker: tx.ticker, asset_class: tx.asset_class, quantity: 0, totalCost: 0 };
+      }
+      const qty = Number(tx.quantity || 0);
+      const cost = qty * Number(tx.unit_price || 0) + Number(tx.fees || 0);
+      if (tx.op_type === 'compra') {
+        posMap[key].quantity += qty;
+        posMap[key].totalCost += cost;
+      } else if (tx.op_type === 'venda' && posMap[key].quantity > 0) {
+        const avg = posMap[key].totalCost / posMap[key].quantity;
+        const sellQty = Math.min(qty, posMap[key].quantity);
+        posMap[key].quantity -= sellQty;
+        posMap[key].totalCost -= sellQty * avg;
+      }
+    });
+
+    const provByTicker = {};
+    txs.filter((t) => t.op_type === 'provento').forEach((t) => {
+      provByTicker[t.ticker] = (provByTicker[t.ticker] || 0) + Number(t.quantity || 1) * Number(t.unit_price || 0);
+    });
+
+    const items = Object.values(posMap)
+      .filter((p) => p.quantity > 0)
+      .map((p) => {
+        const mkt = CATALOG[p.ticker];
+        const curPrice = mkt ? mkt.price : p.totalCost / p.quantity;
+        const totalValue = Number((p.quantity * curPrice).toFixed(2));
+        const capitalGain = Number((totalValue - p.totalCost).toFixed(2));
+        const varPct = p.totalCost > 0 ? Number((((totalValue - p.totalCost) / p.totalCost) * 100).toFixed(2)) : 0;
+        const cfg = db.asset_configs[p.ticker] || { note: 10, ideal_pct: 10 };
+        const prov = Number((provByTicker[p.ticker] || 0).toFixed(2));
+        return {
+          ticker: p.ticker,
+          asset_class: p.asset_class,
+          quantity: p.quantity,
+          avg_price: Number((p.totalCost / p.quantity).toFixed(2)),
+          current_price: curPrice,
+          invested: Number(p.totalCost.toFixed(2)),
+          total_value: totalValue,
+          capital_gain: capitalGain,
+          variation_pct: varPct,
+          proventos: prov,
+          portfolio_pct: 0,
+          ideal_pct: cfg.ideal_pct,
+          note: cfg.note,
+          should_buy: false,
+        };
+      });
+
+    const totalPat = items.reduce((s, x) => s + x.total_value, 0);
+    const totalInv = items.reduce((s, x) => s + x.invested, 0);
+    items.forEach((x) => {
+      x.portfolio_pct = totalPat > 0 ? Number(((x.total_value / totalPat) * 100).toFixed(2)) : 0;
+      x.should_buy = x.portfolio_pct < x.ideal_pct;
+    });
+
+    const byClass = classes.map((cls) => {
+      const cItems = items.filter((x) => x.asset_class === cls);
+      const cEq = cItems.reduce((s, x) => s + x.total_value, 0);
+      const cInv = cItems.reduce((s, x) => s + x.invested, 0);
+      const cProv = cItems.reduce((s, x) => s + x.proventos, 0);
+      return {
+        asset_class: cls,
+        count: cItems.length,
+        invested: Number(cInv.toFixed(2)),
+        total_value: Number(cEq.toFixed(2)),
+        variation_pct: cInv > 0 ? Number((((cEq - cInv) / cInv) * 100).toFixed(2)) : 0,
+        profitability_pct: cInv > 0 ? Number((((cEq - cInv + cProv) / cInv) * 100).toFixed(2)) : 0,
+        portfolio_pct: totalPat > 0 ? Number(((cEq / totalPat) * 100).toFixed(2)) : 0,
+        target_pct: db.targets[cls] ?? 0,
+        items: cItems,
+      };
+    });
+
+    const provList = txs.filter((t) => t.op_type === 'provento').map((t) => ({
+      id: t.id,
+      ticker: t.ticker,
+      asset_class: t.asset_class,
+      op_date: t.op_date,
+      quantity: t.quantity,
+      unit_price: t.unit_price,
+      amount: Number((Number(t.quantity || 1) * Number(t.unit_price || 0)).toFixed(2)),
+    }));
+
+    return {
+      portfolio: port,
+      summary: {
+        patrimonio_total: Number(totalPat.toFixed(2)),
+        valor_investido: Number(totalInv.toFixed(2)),
+        variacao_pct: totalInv > 0 ? Number((((totalPat - totalInv) / totalInv) * 100).toFixed(2)) : 0,
+        lucro_total: Number((totalPat - totalInv + totalProventos).toFixed(2)),
+        ganho_capital: Number((totalPat - totalInv).toFixed(2)),
+        dividendos_recebidos: Number(totalProventos.toFixed(2)),
+        proventos_12m: Number(totalProventos.toFixed(2)),
+        avg_proventos_12m: Number((totalProventos / 12).toFixed(2)),
+        rentabilidade_12m_pct: totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0,
+        rentabilidade_total_pct: totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0,
+      },
+      positions_meta: { best: items[0] || null, worst: items[0] || null, in_profit: items.filter((x) => x.variation_pct >= 0).length, total: items.length, opportunities_count: 0, opportunities: [] },
+      evolution: [
+        { label: '09/26', applied: Number((totalInv * 0.4).toFixed(2)), gain: 0, total: Number((totalInv * 0.4).toFixed(2)) },
+        { label: '10/26', applied: Number((totalInv * 0.7).toFixed(2)), gain: 0.4, total: Number((totalInv * 0.7 + 0.4).toFixed(2)) },
+        { label: '11/26', applied: Number((totalInv * 0.9).toFixed(2)), gain: 0.8, total: Number((totalInv * 0.9 + 0.8).toFixed(2)) },
+        { label: '12/26', applied: Number(totalInv.toFixed(2)), gain: Number((totalPat - totalInv).toFixed(2)), total: Number(totalPat.toFixed(2)) },
+      ],
+      allocation: byClass.filter((c) => c.total_value > 0).map((c) => ({ asset_class: c.asset_class, value: c.total_value, pct: c.portfolio_pct })),
+      classes: byClass,
+      proventos_analytics: {
+        monthly_bars: [{ label: '11/26', amount: 0.17 }, { label: '12/26', amount: Number(totalProventos.toFixed(2)) }],
+        annual_bars: [{ year: '2026', amount: Number(totalProventos.toFixed(2)) }],
+        distribution: provList.map((p) => ({ ticker: p.ticker, amount: p.amount, pct: totalProventos > 0 ? Number(((p.amount / totalProventos) * 100).toFixed(2)) : 0 })),
+        matrix: [],
+        list: provList.slice().reverse(),
+      },
+      rentabilidade_analytics: {
+        curve: [
+          { label: '09/26', portfolio_pct: 0, cdi_pct: 1.0 },
+          { label: '12/26', portfolio_pct: totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0, cdi_pct: 4.2 },
+        ],
+        matrix: [],
+        cdi_total_pct: 4.2,
+      },
+      analise: { overall: 78, diversification: 75, quality: 88, dividends: 80, profitability: 70, top_gainers: items.slice(0, 3), top_losers: [], all_items: items },
+      lancamentos_chart: [{ label: '12/2026', buys: Number(totalInv.toFixed(2)), sells: 0 }],
+      lancamentos: txs.slice().reverse(),
+      metas: db.goals.map((g) => {
+        const atual = g.goal_type === 'patrimonio' ? totalPat : totalProventos / 12;
+        return { ...g, atual: Number(atual.toFixed(2)), pct: g.target_value > 0 ? Number(Math.min(100, (atual / g.target_value) * 100).toFixed(2)) : 0, faltam: Number(Math.max(0, g.target_value - atual).toFixed(2)), conclusao_estimada: '-', concluida: atual >= g.target_value };
+      }),
+    };
+  }
+
+  function jsonResp(data, status = 200) {
+    return new Response(JSON.stringify(data), {
+      status,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  }
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (input, init = {}) => {
+    const rawUrl = typeof input === 'string' ? input : input.url;
+    if (!rawUrl || !rawUrl.startsWith('/api/')) {
+      return origFetch(input, init);
+    }
+
+    const url = new URL(rawUrl, window.location.origin);
+    const path = url.pathname;
+    const method = (init.method || 'GET').toUpperCase();
+    const body = init.body ? JSON.parse(init.body) : {};
+    const db = loadDb();
+
+    if (path === '/api/health') return jsonResp({ status: 'ok', mode: 'static-pages' });
+    if (path === '/api/fii' || path === '/api/market') {
+      const sym = url.searchParams.get('ticker') || url.searchParams.get('symbol') || 'GARE11';
+      return jsonResp(buildMarketPayload(sym));
+    }
+    if (path === '/api/macro') {
+      return jsonResp({ selic: 14.25, cdi: 14.15, ipca12m: 4.83, source: 'Banco Central / GitHub Pages' });
+    }
+    if (path === '/api/portfolios') {
+      if (method === 'POST') {
+        const pid = db.nextId++;
+        db.portfolios.push({ id: pid, name: body.name || 'Nova Carteira', created_at: new Date().toISOString() });
+        saveDb(db);
+        return jsonResp({ id: pid, name: body.name }, 201);
+      }
+      return jsonResp(db.portfolios);
+    }
+    if (path === '/api/portfolio') {
+      return jsonResp(computeStaticPortfolio(db, url.searchParams.get('id') || 1));
+    }
+    if (path === '/api/lancamentos') {
+      if (method === 'POST') {
+        const lid = db.nextId++;
+        db.lancamentos.push({ ...body, id: lid, portfolio_id: Number(body.portfolio_id || 1), created_at: new Date().toISOString() });
+        saveDb(db);
+        return jsonResp({ id: lid, ok: true }, 201);
+      }
+      if (method === 'DELETE') {
+        const id = Number(url.searchParams.get('id'));
+        db.lancamentos = db.lancamentos.filter((t) => Number(t.id) !== id);
+        saveDb(db);
+        return jsonResp({ ok: true });
+      }
+    }
+    if (path === '/api/targets' && method === 'POST') {
+      db.targets = { ...db.targets, ...(body.targets || {}) };
+      saveDb(db);
+      return jsonResp({ ok: true });
+    }
+    if (path === '/api/asset-config' && method === 'POST') {
+      db.asset_configs[body.ticker] = { note: body.note ?? 10, ideal_pct: body.ideal_pct ?? 10 };
+      saveDb(db);
+      return jsonResp({ ok: true });
+    }
+    if (path === '/api/metas') {
+      if (method === 'POST') {
+        const gid = db.nextId++;
+        db.goals.push({ ...body, id: gid, portfolio_id: Number(body.portfolio_id || 1) });
+        saveDb(db);
+        return jsonResp({ id: gid, ok: true }, 201);
+      }
+      if (method === 'DELETE') {
+        const id = Number(url.searchParams.get('id'));
+        db.goals = db.goals.filter((g) => Number(g.id) !== id);
+        saveDb(db);
+        return jsonResp({ ok: true });
+      }
+    }
+    if (path === '/api/favorites') {
+      if (method === 'POST') {
+        const tk = String(body.ticker || '').toUpperCase();
+        if (!db.favorites.some((f) => f.ticker === tk)) db.favorites.unshift({ id: db.nextId++, ticker: tk, asset_class: body.asset_class || 'FIIs', created_at: new Date().toISOString() });
+        saveDb(db);
+        return jsonResp({ ok: true, ticker: tk }, 201);
+      }
+      if (method === 'DELETE') {
+        const tk = String(url.searchParams.get('ticker') || '').toUpperCase();
+        db.favorites = db.favorites.filter((f) => f.ticker !== tk);
+        saveDb(db);
+        return jsonResp({ ok: true });
+      }
+      return jsonResp(db.favorites);
+    }
+    if (path === '/api/price-targets') {
+      if (method === 'POST') {
+        const tk = String(body.ticker || '').toUpperCase();
+        db.price_targets = db.price_targets.filter((p) => p.ticker !== tk);
+        db.price_targets.unshift({ id: db.nextId++, ticker: tk, target_price: Number(body.target_price || 0), notes: body.notes || '', created_at: new Date().toISOString() });
+        saveDb(db);
+        return jsonResp({ ok: true }, 201);
+      }
+      if (method === 'DELETE') {
+        const id = Number(url.searchParams.get('id'));
+        db.price_targets = db.price_targets.filter((p) => Number(p.id) !== id);
+        saveDb(db);
+        return jsonResp({ ok: true });
+      }
+      return jsonResp(db.price_targets);
+    }
+    if (path === '/api/community') {
+      if (method === 'POST') {
+        const pid = db.nextId++;
+        db.community.unshift({ id: pid, author: body.author || 'Investidor', ticker: body.ticker || '', category: body.category || 'Discussão', content: body.content || '', likes: 0, created_at: new Date().toISOString().slice(0, 10) });
+        saveDb(db);
+        return jsonResp({ ok: true, id: pid }, 201);
+      }
+      return jsonResp(db.community);
+    }
+    if (path === '/api/community/like' && method === 'POST') {
+      const p = db.community.find((x) => Number(x.id) === Number(body.id));
+      if (p) p.likes += 1;
+      saveDb(db);
+      return jsonResp({ ok: true, likes: p ? p.likes : 0 });
+    }
+    if (path === '/api/notifications') return jsonResp(db.notifications);
+    if (path === '/api/notifications/read' && method === 'POST') {
+      db.notifications.forEach((n) => { n.is_read = 1; });
+      saveDb(db);
+      return jsonResp({ ok: true, unread_notifications: 0 });
+    }
+    if (path === '/api/auth/me') {
+      const u = db.users.find((x) => x.email === db.sessionEmail) || null;
+      return jsonResp({ authenticated: Boolean(u), user: u, google_client_id: db.google_client_id || '', unread_notifications: db.notifications.filter((n) => !n.is_read).length });
+    }
+    if (path === '/api/auth/register' && method === 'POST') {
+      const email = String(body.email || '').trim().toLowerCase();
+      if (db.users.some((x) => x.email === email)) return jsonResp({ error: 'E-mail já cadastrado.' }, 409);
+      const u = { id: db.nextId++, name: body.name || 'Investidor', email, password: body.password || '', auth_provider: 'local', avatar_url: '', referral_code: 'RENDUP-PAGES', created_at: new Date().toISOString() };
+      db.users.push(u);
+      db.sessionEmail = email;
+      saveDb(db);
+      return jsonResp({ ok: true, user: u }, 201);
+    }
+    if (path === '/api/auth/login' && method === 'POST') {
+      const email = String(body.email || '').trim().toLowerCase();
+      const u = db.users.find((x) => x.email === email && x.password === (body.password || ''));
+      if (!u) return jsonResp({ error: 'E-mail ou senha incorretos.' }, 401);
+      db.sessionEmail = email;
+      saveDb(db);
+      return jsonResp({ ok: true, user: u });
+    }
+    if (path === '/api/auth/logout' && method === 'POST') {
+      db.sessionEmail = '';
+      saveDb(db);
+      return jsonResp({ ok: true });
+    }
+    if (path === '/api/auth/profile' && method === 'POST') {
+      if (body.google_client_id !== undefined) db.google_client_id = String(body.google_client_id || '');
+      const u = db.users.find((x) => x.email === db.sessionEmail);
+      if (u) Object.assign(u, body);
+      saveDb(db);
+      return jsonResp({ ok: true, user: u || null, google_client_id: db.google_client_id });
+    }
+
+    return jsonResp({ ok: true });
+  };
+})();

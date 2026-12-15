@@ -388,7 +388,7 @@
   if (btnAcoes) {
     btnAcoes.addEventListener('click', (e) => {
       e.stopPropagation();
-      openMenuFor('acoes', 'Ideias');
+      openMenuFor('acoes', 'Ações');
     });
   }
 

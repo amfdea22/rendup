@@ -1,12 +1,16 @@
+import hashlib
+import hmac
 import json
 import math
 import os
+import secrets
 import sqlite3
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8765
@@ -116,6 +120,49 @@ def init_db():
                 likes INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL DEFAULT '',
+                password_salt TEXT NOT NULL DEFAULT '',
+                auth_provider TEXT NOT NULL DEFAULT 'local',
+                google_sub TEXT NOT NULL DEFAULT '',
+                avatar_url TEXT NOT NULL DEFAULT '',
+                referral_code TEXT NOT NULL DEFAULT '',
+                phone TEXT NOT NULL DEFAULT '',
+                birth_year TEXT NOT NULL DEFAULT '',
+                broker TEXT NOT NULL DEFAULT '',
+                invested_total REAL NOT NULL DEFAULT 0,
+                state_uf TEXT NOT NULL DEFAULT '',
+                city TEXT NOT NULL DEFAULT '',
+                cpf_cnpj TEXT NOT NULL DEFAULT '',
+                language TEXT NOT NULL DEFAULT 'Português',
+                two_factor_enabled INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS sessions (
+                token TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS app_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE TABLE IF NOT EXISTS notifications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                is_read INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
             """
         )
 
@@ -205,6 +252,100 @@ def init_db():
                     ("Lucas F.", "BBAS3", "Ações", "Para quem combina FIIs com ações perenes, bancos com Basileia acima de 15% e DY > 8% equilibram muito a carteira.", 11, now_iso),
                 ],
             )
+
+        if conn.execute("SELECT COUNT(*) FROM notifications").fetchone()[0] == 0:
+            conn.executemany(
+                "INSERT INTO notifications (title, body, is_read, created_at) VALUES (?, ?, ?, ?)",
+                [
+                    ("Radar B3: Data Com próxima em GARE11 e MXRF11", "Acompanhe os próximos pagamentos e datas-com atualizados no Radar de Dividendos.", 0, now_iso),
+                    ("Bem-vindo ao RendUP Investimentos", "Conecte sua conta para sincronizar favoritos, metas e carteira em SQLite.", 1, now_iso),
+                ],
+            )
+
+        existing_cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        extra_cols = [
+            ("phone", "TEXT NOT NULL DEFAULT ''"),
+            ("birth_year", "TEXT NOT NULL DEFAULT ''"),
+            ("broker", "TEXT NOT NULL DEFAULT ''"),
+            ("invested_total", "REAL NOT NULL DEFAULT 0"),
+            ("state_uf", "TEXT NOT NULL DEFAULT ''"),
+            ("city", "TEXT NOT NULL DEFAULT ''"),
+            ("cpf_cnpj", "TEXT NOT NULL DEFAULT ''"),
+            ("language", "TEXT NOT NULL DEFAULT 'Português'"),
+            ("two_factor_enabled", "INTEGER NOT NULL DEFAULT 0"),
+        ]
+        for col_name, col_def in extra_cols:
+            if col_name not in existing_cols:
+                conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+
+
+def _hash_password(password: str, salt: str | None = None) -> tuple[str, str]:
+    s = salt or secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), s.encode("utf-8"), 120_000)
+    return dk.hex(), s
+
+
+def _verify_password(password: str, stored_hash: str, salt: str) -> bool:
+    if not stored_hash or not salt:
+        return False
+    computed, _ = _hash_password(password, salt)
+    return hmac.compare_digest(computed, stored_hash)
+
+
+def _get_google_client_id(conn: sqlite3.Connection) -> str:
+    env_cid = (os.environ.get("GOOGLE_CLIENT_ID") or "").strip()
+    if env_cid:
+        return env_cid
+    row = conn.execute("SELECT value FROM app_settings WHERE key = 'google_client_id'").fetchone()
+    return (row["value"] or "").strip() if row else ""
+
+
+def _serialize_user(row: sqlite3.Row) -> dict:
+    keys = row.keys()
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "email": row["email"],
+        "auth_provider": row["auth_provider"],
+        "avatar_url": row["avatar_url"],
+        "referral_code": row["referral_code"],
+        "phone": row["phone"] if "phone" in keys else "",
+        "birth_year": row["birth_year"] if "birth_year" in keys else "",
+        "broker": row["broker"] if "broker" in keys else "",
+        "invested_total": float(row["invested_total"]) if "invested_total" in keys and row["invested_total"] is not None else 0.0,
+        "state_uf": row["state_uf"] if "state_uf" in keys else "",
+        "city": row["city"] if "city" in keys else "",
+        "cpf_cnpj": row["cpf_cnpj"] if "cpf_cnpj" in keys else "",
+        "language": row["language"] if "language" in keys else "Português",
+        "two_factor_enabled": bool(row["two_factor_enabled"]) if "two_factor_enabled" in keys else False,
+        "created_at": row["created_at"],
+    }
+
+
+def _create_session(conn: sqlite3.Connection, user_id: int) -> str:
+    token = secrets.token_urlsafe(32)
+    now_dt = datetime.now(timezone.utc)
+    exp_dt = now_dt + timedelta(days=30)
+    conn.execute(
+        "INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+        (token, user_id, now_dt.strftime("%Y-%m-%d %H:%M:%S"), exp_dt.strftime("%Y-%m-%d %H:%M:%S")),
+    )
+    return token
+
+
+def _verify_google_id_token(id_token: str, expected_client_id: str) -> dict:
+    url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + urllib.parse.quote(id_token, safe="")
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "RendUP/1.0"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    if payload.get("aud") != expected_client_id:
+        raise ValueError("Token Google não pertence ao Client ID configurado.")
+    if str(payload.get("email_verified", "")).lower() != "true":
+        raise ValueError("E-mail da conta Google não verificado.")
+    email = (payload.get("email") or "").strip().lower()
+    if not email:
+        raise ValueError("Conta Google sem e-mail válido.")
+    return payload
 
 
 def fetch_yahoo_fii(raw_ticker: str, force_refresh: bool = False) -> dict:
@@ -907,13 +1048,43 @@ class FiiHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def send_json(self, status: int, body: dict | list):
+    def send_json(self, status: int, body: dict | list, cookies: list[str] | None = None):
         raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
+        if cookies:
+            for c in cookies:
+                self.send_header("Set-Cookie", c)
         self.end_headers()
         self.wfile.write(raw)
+
+    def _get_session_token(self) -> str:
+        raw_cookie = self.headers.get("Cookie", "")
+        if not raw_cookie:
+            return ""
+        c = SimpleCookie()
+        try:
+            c.load(raw_cookie)
+        except Exception:
+            return ""
+        morsel = c.get("rendup_session")
+        return morsel.value if morsel else ""
+
+    def _get_authenticated_user(self, conn: sqlite3.Connection) -> sqlite3.Row | None:
+        token = self._get_session_token()
+        if not token:
+            return None
+        now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        return conn.execute(
+            """
+            SELECT u.*
+            FROM sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token = ? AND s.expires_at > ?
+            """,
+            (token, now_utc),
+        ).fetchone()
 
     def read_json_body(self) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
@@ -994,6 +1165,25 @@ class FiiHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/community":
             with get_db() as conn:
                 rows = conn.execute("SELECT id, author, ticker, category, content, likes, created_at FROM community_posts ORDER BY id DESC").fetchall()
+            self.send_json(200, [dict(r) for r in rows])
+            return
+
+        if parsed.path == "/api/auth/me":
+            with get_db() as conn:
+                user = self._get_authenticated_user(conn)
+                google_cid = _get_google_client_id(conn)
+                unread = conn.execute("SELECT COUNT(*) FROM notifications WHERE is_read = 0").fetchone()[0]
+            self.send_json(200, {
+                "authenticated": user is not None,
+                "user": _serialize_user(user) if user else None,
+                "google_client_id": google_cid,
+                "unread_notifications": unread,
+            })
+            return
+
+        if parsed.path == "/api/notifications":
+            with get_db() as conn:
+                rows = conn.execute("SELECT id, title, body, is_read, created_at FROM notifications ORDER BY id DESC").fetchall()
             self.send_json(200, [dict(r) for r in rows])
             return
 
@@ -1186,6 +1376,206 @@ class FiiHandler(SimpleHTTPRequestHandler):
                 conn.execute("UPDATE community_posts SET likes = likes + 1 WHERE id = ?", (int(post_id),))
                 row = conn.execute("SELECT likes FROM community_posts WHERE id = ?", (int(post_id),)).fetchone()
             self.send_json(200, {"ok": True, "likes": row["likes"] if row else 0})
+            return
+
+        if parsed.path == "/api/auth/register":
+            name = (body.get("name") or "").strip()
+            email = (body.get("email") or "").strip().lower()
+            password = body.get("password") or ""
+            if len(name) < 2:
+                self.send_json(400, {"error": "Informe seu nome completo."})
+                return
+            if "@" not in email or "." not in email.split("@")[-1]:
+                self.send_json(400, {"error": "Informe um e-mail válido."})
+                return
+            if len(password) < 6:
+                self.send_json(400, {"error": "A senha deve ter pelo menos 6 caracteres."})
+                return
+            pw_hash, pw_salt = _hash_password(password)
+            ref_code = "RENDUP-" + secrets.token_hex(3).upper()
+            now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            try:
+                with get_db() as conn:
+                    cur = conn.execute(
+                        """
+                        INSERT INTO users (name, email, password_hash, password_salt, auth_provider, referral_code, created_at)
+                        VALUES (?, ?, ?, ?, 'local', ?, ?)
+                        """,
+                        (name, email, pw_hash, pw_salt, ref_code, now_iso),
+                    )
+                    uid = cur.lastrowid
+                    token = _create_session(conn, uid)
+                    user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+            except sqlite3.IntegrityError:
+                self.send_json(409, {"error": "Já existe uma conta cadastrada com este e-mail."})
+                return
+            cookie_hdr = f"rendup_session={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
+            self.send_json(201, {"ok": True, "user": _serialize_user(user)}, cookies=[cookie_hdr])
+            return
+
+        if parsed.path == "/api/auth/login":
+            email = (body.get("email") or "").strip().lower()
+            password = body.get("password") or ""
+            if not email or not password:
+                self.send_json(400, {"error": "Informe e-mail e senha."})
+                return
+            with get_db() as conn:
+                user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+                if not user or not _verify_password(password, user["password_hash"], user["password_salt"]):
+                    self.send_json(401, {"error": "E-mail ou senha incorretos."})
+                    return
+                token = _create_session(conn, user["id"])
+            cookie_hdr = f"rendup_session={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
+            self.send_json(200, {"ok": True, "user": _serialize_user(user)}, cookies=[cookie_hdr])
+            return
+
+        if parsed.path == "/api/auth/google":
+            credential = (body.get("credential") or "").strip()
+            if not credential:
+                self.send_json(400, {"error": "Credencial Google ausente."})
+                return
+            with get_db() as conn:
+                google_cid = _get_google_client_id(conn)
+            if not google_cid:
+                self.send_json(400, {"error": "Google Client ID não configurado neste servidor."})
+                return
+            try:
+                ginfo = _verify_google_id_token(credential, google_cid)
+            except Exception as exc:
+                self.send_json(401, {"error": f"Falha na validação Google: {exc}"})
+                return
+            email = (ginfo.get("email") or "").strip().lower()
+            name = (ginfo.get("name") or email.split("@")[0]).strip()
+            sub = (ginfo.get("sub") or "").strip()
+            avatar = (ginfo.get("picture") or "").strip()
+            now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with get_db() as conn:
+                existing = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+                if existing:
+                    conn.execute(
+                        "UPDATE users SET name = ?, auth_provider = 'google', google_sub = ?, avatar_url = ? WHERE id = ?",
+                        (name or existing["name"], sub, avatar, existing["id"]),
+                    )
+                    uid = existing["id"]
+                else:
+                    ref_code = "RENDUP-" + secrets.token_hex(3).upper()
+                    cur = conn.execute(
+                        """
+                        INSERT INTO users (name, email, auth_provider, google_sub, avatar_url, referral_code, created_at)
+                        VALUES (?, ?, 'google', ?, ?, ?, ?)
+                        """,
+                        (name, email, sub, avatar, ref_code, now_iso),
+                    )
+                    uid = cur.lastrowid
+                token = _create_session(conn, uid)
+                user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+            cookie_hdr = f"rendup_session={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000"
+            self.send_json(200, {"ok": True, "user": _serialize_user(user)}, cookies=[cookie_hdr])
+            return
+
+        if parsed.path == "/api/auth/logout":
+            token = self._get_session_token()
+            if token:
+                with get_db() as conn:
+                    conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+            cookie_hdr = "rendup_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+            self.send_json(200, {"ok": True}, cookies=[cookie_hdr])
+            return
+
+        if parsed.path == "/api/auth/profile":
+            google_cid_in = body.get("google_client_id")
+            profile_keys = ("name", "email", "phone", "birth_year", "broker", "invested_total", "state_uf", "city", "cpf_cnpj", "language", "avatar_url", "new_password", "two_factor_enabled")
+            wants_user_update = any(k in body for k in profile_keys)
+            with get_db() as conn:
+                if google_cid_in is not None:
+                    conn.execute(
+                        """
+                        INSERT INTO app_settings (key, value) VALUES ('google_client_id', ?)
+                        ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                        """,
+                        (str(google_cid_in).strip(),),
+                    )
+                user = self._get_authenticated_user(conn)
+                if wants_user_update and not user:
+                    self.send_json(401, {"error": "Faça login para salvar os dados da sua conta."})
+                    return
+                if user:
+                    new_name = (body.get("name") or "").strip() if "name" in body else user["name"]
+                    new_email = (body.get("email") or "").strip().lower() if "email" in body else user["email"]
+                    if not new_name or len(new_name) < 2:
+                        self.send_json(400, {"error": "Informe um nome válido."})
+                        return
+                    if "@" not in new_email or "." not in new_email.split("@")[-1]:
+                        self.send_json(400, {"error": "Informe um e-mail válido."})
+                        return
+
+                    avatar_val = user["avatar_url"]
+                    if "avatar_url" in body:
+                        raw_av = str(body.get("avatar_url") or "").strip()
+                        if raw_av and not (raw_av.startswith("data:image/") or raw_av.startswith("https://") or raw_av.startswith("http://")):
+                            self.send_json(400, {"error": "Formato de foto inválido."})
+                            return
+                        if len(raw_av) > 650_000:
+                            self.send_json(400, {"error": "A imagem é muito grande. Escolha uma foto menor."})
+                            return
+                        avatar_val = raw_av
+
+                    phone = str(body.get("phone") if "phone" in body else user["phone"] or "").strip()[:32]
+                    birth_year = str(body.get("birth_year") if "birth_year" in body else user["birth_year"] or "").strip()[:10]
+                    broker = str(body.get("broker") if "broker" in body else user["broker"] or "").strip()[:80]
+                    try:
+                        invested_total = float(body.get("invested_total")) if "invested_total" in body and body.get("invested_total") not in ("", None) else float(user["invested_total"] or 0.0)
+                    except (TypeError, ValueError):
+                        invested_total = float(user["invested_total"] or 0.0)
+                    state_uf = str(body.get("state_uf") if "state_uf" in body else user["state_uf"] or "").strip()[:10]
+                    city = str(body.get("city") if "city" in body else user["city"] or "").strip()[:80]
+                    cpf_cnpj = str(body.get("cpf_cnpj") if "cpf_cnpj" in body else user["cpf_cnpj"] or "").strip()[:24]
+                    language = str(body.get("language") if "language" in body else user["language"] or "Português").strip()[:30]
+                    two_factor = 1 if (body.get("two_factor_enabled") if "two_factor_enabled" in body else user["two_factor_enabled"]) else 0
+
+                    try:
+                        conn.execute(
+                            """
+                            UPDATE users SET
+                                name = ?, email = ?, avatar_url = ?, phone = ?, birth_year = ?,
+                                broker = ?, invested_total = ?, state_uf = ?, city = ?, cpf_cnpj = ?,
+                                language = ?, two_factor_enabled = ?
+                            WHERE id = ?
+                            """,
+                            (new_name, new_email, avatar_val, phone, birth_year, broker, invested_total, state_uf, city, cpf_cnpj, language, two_factor, user["id"]),
+                        )
+                    except sqlite3.IntegrityError:
+                        self.send_json(409, {"error": "Este e-mail já está em uso por outra conta."})
+                        return
+
+                    new_password = body.get("new_password") or ""
+                    if new_password:
+                        if len(new_password) < 6:
+                            self.send_json(400, {"error": "A nova senha deve ter pelo menos 6 caracteres."})
+                            return
+                        pw_hash, pw_salt = _hash_password(new_password)
+                        conn.execute(
+                            "UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?",
+                            (pw_hash, pw_salt, user["id"]),
+                        )
+                    user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+                google_cid = _get_google_client_id(conn)
+            self.send_json(200, {
+                "ok": True,
+                "user": _serialize_user(user) if user else None,
+                "google_client_id": google_cid,
+            })
+            return
+
+        if parsed.path == "/api/notifications/read":
+            nid = body.get("id")
+            with get_db() as conn:
+                if nid == "all" or not nid:
+                    conn.execute("UPDATE notifications SET is_read = 1")
+                else:
+                    conn.execute("UPDATE notifications SET is_read = 1 WHERE id = ?", (int(nid),))
+                unread = conn.execute("SELECT COUNT(*) FROM notifications WHERE is_read = 0").fetchone()[0]
+            self.send_json(200, {"ok": True, "unread_notifications": unread})
             return
 
         self.send_json(404, {"error": "Rota não encontrada."})
