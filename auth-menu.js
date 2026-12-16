@@ -246,10 +246,11 @@
         },
       });
       googleGsiMount.innerHTML = '';
+      const gsiWidth = Math.min(350, Math.max(240, window.innerWidth - 76));
       window.google.accounts.id.renderButton(googleGsiMount, {
         theme: 'outline',
         size: 'large',
-        width: 370,
+        width: gsiWidth,
         text: 'continue_with',
         locale: 'pt-BR',
       });

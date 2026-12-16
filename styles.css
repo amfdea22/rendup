@@ -3669,15 +3669,70 @@ body {
   }
 }
 
-@media (max-width: 400px) {
+.charts-layout > *,
+.carteira-charts-grid > *,
+.prov-top-grid > *,
+.rent-top-grid > *,
+.analise-top-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#googleGsiMount {
+  max-width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .chart-mode-tabs,
+  .horizon-controls {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mode-tab,
+  .pill-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: normal;
+    font-size: 0.73rem;
+    padding: 6px 8px;
+  }
+
+  .card.chart-card,
+  .card.history-card {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .bars-container {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 420px) {
   .brand-sub,
   .brand-divider {
     display: none;
   }
 
+  .main-nav-tabs {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+
   .main-nav-tab {
-    padding: 6px 7px;
-    font-size: 0.7rem;
+    padding: 5px 6px !important;
+    font-size: 0.68rem !important;
+  }
+
+  .main-nav-home {
+    padding: 5px 7px !important;
   }
 
   .main-nav-carteira,
@@ -3686,8 +3741,10 @@ body {
   [data-theme="light"] .main-nav-carteira,
   [data-theme="light"] .main-nav-carteira:hover,
   [data-theme="light"] .main-nav-carteira.active {
-    padding: 6px 10px;
-    font-size: 0.7rem;
+    padding: 5px 10px !important;
+    font-size: 0.69rem !important;
+    gap: 4px;
+    margin-left: 4px !important;
   }
 }
 
