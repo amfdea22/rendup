@@ -112,7 +112,7 @@ button { font-family: inherit; cursor: pointer; border: none; box-shadow: none; 
 }
 
 .main-nav-tabs {
-  display: inline-flex; gap: 2px; margin-left: 4px; padding: 3px; border-radius: 10px;
+  display: inline-flex; gap: 2px; margin-left: 28px; padding: 3px; border-radius: 10px;
   background: #f3f5f9;
 }
 .main-nav-tab { background: transparent; color: #2e477a; font-size: 0.76rem; font-weight: 700; padding: 6px 9px; border-radius: 8px; border: none; box-shadow: none; white-space: nowrap; }
