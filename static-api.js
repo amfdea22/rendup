@@ -1,6 +1,9 @@
 (() => {
+  const host = window.location.hostname.toLowerCase();
   const isStaticHost =
-    window.location.hostname.endsWith('.github.io') ||
+    host.endsWith('.github.io') ||
+    host === 'rendup.site' ||
+    host === 'www.rendup.site' ||
     new URLSearchParams(window.location.search).get('static') === '1';
 
   if (!isStaticHost) return;
