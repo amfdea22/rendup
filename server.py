@@ -292,12 +292,16 @@ def _verify_password(password: str, stored_hash: str, salt: str) -> bool:
     return hmac.compare_digest(computed, stored_hash)
 
 
+DEFAULT_GOOGLE_CLIENT_ID = "936316767103-76ndf6sqnq71p2h80clm8o3vts1eiii5.apps.googleusercontent.com"
+
+
 def _get_google_client_id(conn: sqlite3.Connection) -> str:
     env_cid = (os.environ.get("GOOGLE_CLIENT_ID") or "").strip()
     if env_cid:
         return env_cid
     row = conn.execute("SELECT value FROM app_settings WHERE key = 'google_client_id'").fetchone()
-    return (row["value"] or "").strip() if row else ""
+    val = (row["value"] or "").strip() if row else ""
+    return val or DEFAULT_GOOGLE_CLIENT_ID
 
 
 def _serialize_user(row: sqlite3.Row) -> dict:

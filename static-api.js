@@ -9,6 +9,7 @@
   if (!isStaticHost) return;
 
   const STORAGE_KEY = 'rendup_static_db_v1';
+  const DEFAULT_GOOGLE_CLIENT_ID = '936316767103-76ndf6sqnq71p2h80clm8o3vts1eiii5.apps.googleusercontent.com';
 
   const CATALOG = {
     GARE11: { name: 'Guardian Real Estate FII', price: 7.72, dy: 12.6, div: 0.083, chg: -0.45, pvp: 0.88, vp: 8.77, seg: 'Híbrido / Renda Urbana' },
@@ -73,7 +74,7 @@
       ],
       users: [],
       sessionEmail: '',
-      google_client_id: '',
+      google_client_id: DEFAULT_GOOGLE_CLIENT_ID,
       nextId: 100,
     };
   }
@@ -409,7 +410,7 @@
     }
     if (path === '/api/auth/me') {
       const u = db.users.find((x) => x.email === db.sessionEmail) || null;
-      return jsonResp({ authenticated: Boolean(u), user: u, google_client_id: db.google_client_id || '', unread_notifications: db.notifications.filter((n) => !n.is_read).length });
+      return jsonResp({ authenticated: Boolean(u), user: u, google_client_id: db.google_client_id || DEFAULT_GOOGLE_CLIENT_ID, unread_notifications: db.notifications.filter((n) => !n.is_read).length });
     }
     if (path === '/api/auth/register' && method === 'POST') {
       const email = String(body.email || '').trim().toLowerCase();
@@ -469,7 +470,7 @@
       const u = db.users.find((x) => x.email === db.sessionEmail);
       if (u) Object.assign(u, body);
       saveDb(db);
-      return jsonResp({ ok: true, user: u || null, google_client_id: db.google_client_id });
+      return jsonResp({ ok: true, user: u || null, google_client_id: db.google_client_id || DEFAULT_GOOGLE_CLIENT_ID });
     }
 
     return jsonResp({ ok: true });
