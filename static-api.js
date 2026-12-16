@@ -433,6 +433,37 @@
       saveDb(db);
       return jsonResp({ ok: true });
     }
+    if (path === '/api/auth/google' && method === 'POST') {
+      const cred = String(body.credential || '');
+      try {
+        const b64 = cred.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        const email = String(payload.email || '').trim().toLowerCase();
+        if (!email) return jsonResp({ error: 'Conta Google sem e-mail.' }, 400);
+        let u = db.users.find((x) => x.email === email);
+        if (u) {
+          u.name = payload.name || u.name;
+          u.avatar_url = payload.picture || u.avatar_url;
+          u.auth_provider = 'google';
+        } else {
+          u = {
+            id: db.nextId++,
+            name: payload.name || email.split('@')[0],
+            email,
+            auth_provider: 'google',
+            avatar_url: payload.picture || '',
+            referral_code: 'RENDUP-GOOGLE',
+            created_at: new Date().toISOString(),
+          };
+          db.users.push(u);
+        }
+        db.sessionEmail = email;
+        saveDb(db);
+        return jsonResp({ ok: true, user: u });
+      } catch (_) {
+        return jsonResp({ error: 'Token Google inválido.' }, 400);
+      }
+    }
     if (path === '/api/auth/profile' && method === 'POST') {
       if (body.google_client_id !== undefined) db.google_client_id = String(body.google_client_id || '');
       const u = db.users.find((x) => x.email === db.sessionEmail);
