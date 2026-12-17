@@ -451,9 +451,12 @@
       const pos = chg >= 0;
       const pill = it.textVal || it.pct ? '' : `<span class="fiis-var-pill ${pos ? 'pos' : 'neg'}">${fmtPct(chg)} ${pos ? '▲' : '▼'}</span>`;
       const act = it.kind === 'fii' ? `fii-detail:${it.sym}` : it.kind.startsWith('dir:') ? `fiis-dir:${it.kind.slice(4)}` : it.kind;
+      const iconHtml = typeof window.rendupAssetIconHtml === 'function'
+        ? window.rendupAssetIconHtml(it.sym || it.label, catName)
+        : BUILDING_SVG;
       return `
         <button type="button" class="fiis-buscado-row" data-fii-act="${act}">
-          <span class="fiis-buscado-icon">${BUILDING_SVG}</span>
+          <span class="fiis-buscado-icon">${iconHtml}</span>
           <span class="fiis-buscado-tk">${it.label}</span>
           <span class="fiis-buscado-price">${formatMenuPrice(it)}</span>
           ${pill}

@@ -4923,3 +4923,61 @@ body {
   background: #fee2e2;
   color: #b91c1c;
 }
+
+/* Ícones de Ações e Ativos */
+.asset-ticker-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticker-ac-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.asset-ico-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.22);
+}
+
+.asset-ico-fii {
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+}
+
+[data-theme="light"] .asset-ico-fii {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.asset-ico-etf {
+  background: rgba(168, 85, 247, 0.18);
+  color: #c084fc;
+}
+
+[data-theme="light"] .asset-ico-etf {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.asset-ico-rf {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+[data-theme="light"] .asset-ico-rf {
+  background: #dcfce7;
+  color: #15803d;
+}

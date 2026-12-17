@@ -287,6 +287,49 @@
     });
   }
 
+  const STOCK_ICON_META = {
+    BBAS3: { bg: '#facc15', fg: '#0f172a', label: 'BB' },
+    PETR4: { bg: '#16a34a', fg: '#fef08a', label: 'PT' },
+    VALE3: { bg: '#0d9488', fg: '#ffffff', label: 'VL' },
+    ITSA4: { bg: '#f97316', fg: '#ffffff', label: 'IT' },
+    ITUB4: { bg: '#ea580c', fg: '#ffffff', label: 'IT' },
+    BBDC4: { bg: '#dc2626', fg: '#ffffff', label: 'BD' },
+    WEGE3: { bg: '#2563eb', fg: '#ffffff', label: 'WG' },
+    TAEE11: { bg: '#0284c7', fg: '#ffffff', label: 'TE' },
+    EGIE3: { bg: '#0ea5e9', fg: '#ffffff', label: 'EG' },
+    ABEV3: { bg: '#4f46e5', fg: '#ffffff', label: 'AB' },
+    SAPR11: { bg: '#0891b2', fg: '#ffffff', label: 'SP' },
+    BBSE3: { bg: '#eab308', fg: '#0f172a', label: 'BS' },
+    KLBN11: { bg: '#15803d', fg: '#ffffff', label: 'KL' },
+    ELET3: { bg: '#1d4ed8', fg: '#ffffff', label: 'EL' },
+    CMIG4: { bg: '#047857', fg: '#ffffff', label: 'CM' },
+    CPLE6: { bg: '#0369a1', fg: '#ffffff', label: 'CP' },
+    PRIO3: { bg: '#334155', fg: '#38bdf8', label: 'PR' },
+    RENT3: { bg: '#16a34a', fg: '#ffffff', label: 'RN' },
+    SUZB3: { bg: '#059669', fg: '#ffffff', label: 'SZ' },
+  };
+
+  function getAssetIconHtml(ticker, cls = '') {
+    const tk = String(ticker || '').trim().toUpperCase();
+    const isStock = cls === 'Ações' || cls === 'Stocks' || /^[A-Z]{4}[3456]$/.test(tk) || STOCK_ICON_META[tk];
+    if (isStock) {
+      const meta = STOCK_ICON_META[tk];
+      if (meta) {
+        return `<span class="asset-ico-badge asset-ico-stock" style="background:${meta.bg};color:${meta.fg};" title="${tk}">${meta.label}</span>`;
+      }
+      const abbr = tk.slice(0, 2) || 'AC';
+      return `<span class="asset-ico-badge asset-ico-stock" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;" title="${tk}">${abbr}</span>`;
+    }
+    if (cls === 'ETFs') {
+      return `<span class="asset-ico-badge asset-ico-etf" title="${tk}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>`;
+    }
+    if (cls === 'Tesouro Direto' || cls === 'Renda Fixa') {
+      return `<span class="asset-ico-badge asset-ico-rf" title="${tk}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>`;
+    }
+    return `<span class="asset-ico-badge asset-ico-fii" title="${tk}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 11h4a1 1 0 0 1 1 1v9"/><path d="M2 21h20"/></svg></span>`;
+  }
+  window.rendupAssetIconHtml = getAssetIconHtml;
+
   function renderAccordions(classes, targetContainer, isPositionsMode = false) {
     targetContainer.innerHTML = '';
     let totalAtivos = 0;
@@ -313,7 +356,7 @@
       } else {
         const rowsHtml = cls.items.map((item) => `
           <tr>
-            <td><strong>${item.ticker}</strong></td>
+            <td><div class="asset-ticker-cell">${getAssetIconHtml(item.ticker, cls.asset_class)}<strong>${item.ticker}</strong></div></td>
             <td>${item.quantity.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}</td>
             <td>${fmtBRL.format(item.avg_price)}</td>
             <td>${fmtBRL.format(item.current_price)}</td>
@@ -479,7 +522,7 @@
       const dateStr = p.op_date ? p.op_date.split('-').reverse().join('/') : '--';
       return `
       <tr>
-        <td><strong>${p.ticker}</strong></td>
+        <td><div class="asset-ticker-cell">${getAssetIconHtml(p.ticker, p.asset_class)}<strong>${p.ticker}</strong></div></td>
         <td>${p.asset_class || '--'}</td>
         <td><span class="var-pill pos">${statusLabel}</span></td>
         <td>${typeLabel}</td>
@@ -1039,7 +1082,7 @@
       btn.type = 'button';
       btn.className = 'ticker-ac-item' + (idx === acActiveIndex ? ' active' : '');
       btn.setAttribute('role', 'option');
-      btn.innerHTML = `<span class="ticker-ac-main"><span class="ticker-ac-ticker">${item.ticker}</span><span class="ticker-ac-name">${item.name}</span></span><span class="ticker-ac-badge">${item.cls}</span>`;
+      btn.innerHTML = `<span class="ticker-ac-left">${getAssetIconHtml(item.ticker, item.cls)}<span class="ticker-ac-main"><span class="ticker-ac-ticker">${item.ticker}</span><span class="ticker-ac-name">${item.name}</span></span></span><span class="ticker-ac-badge">${item.cls}</span>`;
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
         selectTickerSuggestion(item);
@@ -1276,7 +1319,7 @@
     b3PreviewCount.textContent = `${b3ParsedRows.length} operação(ões) detectada(s)`;
     b3PreviewBody.innerHTML = b3ParsedRows.slice(0, 12).map((r) => `
       <tr>
-        <td><strong>${r.ticker}</strong></td>
+        <td><div class="asset-ticker-cell">${getAssetIconHtml(r.ticker, r.asset_class)}<strong>${r.ticker}</strong></div></td>
         <td>${r.asset_class}</td>
         <td>${r.op_type}</td>
         <td>${r.op_date.split('-').reverse().join('/')}</td>
