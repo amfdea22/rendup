@@ -468,18 +468,28 @@
 
     // List
     els.provListSub.textContent = `${pa.list.length} pagamentos registrados`;
-    els.provListBody.innerHTML = pa.list.map((p) => `
+    els.provListBody.innerHTML = pa.list.map((p) => {
+      const qty = Number(p.quantity || 0);
+      const unit = Number(p.unit_price || 0);
+      const totalVal = p.total !== undefined && p.total !== null
+        ? Number(p.total)
+        : (p.amount !== undefined && p.amount !== null ? Number(p.amount) : (qty > 0 ? qty * unit : unit));
+      const statusLabel = p.status || 'Pago';
+      const typeLabel = p.op_type || (p.asset_class === 'FIIs' ? 'Rendimento' : 'Dividendos');
+      const dateStr = p.op_date ? p.op_date.split('-').reverse().join('/') : '--';
+      return `
       <tr>
         <td><strong>${p.ticker}</strong></td>
-        <td>${p.asset_class}</td>
-        <td><span class="var-pill pos">${p.status}</span></td>
-        <td>${p.op_type}</td>
-        <td>${p.op_date.split('-').reverse().join('/')}</td>
-        <td>${p.quantity.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-        <td>${fmtBRL.format(p.unit_price)}</td>
-        <td class="val-emerald"><strong>${fmtBRL.format(p.total)}</strong></td>
+        <td>${p.asset_class || '--'}</td>
+        <td><span class="var-pill pos">${statusLabel}</span></td>
+        <td>${typeLabel}</td>
+        <td>${dateStr}</td>
+        <td>${qty.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+        <td>${fmtBRL.format(unit)}</td>
+        <td class="val-emerald"><strong>${fmtBRL.format(Number.isFinite(totalVal) ? totalVal : 0)}</strong></td>
       </tr>
-    `).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhum provento lançado.</td></tr>';
+    `;
+    }).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhum provento lançado.</td></tr>';
   }
 
   function renderPatrimonioTab(data) {

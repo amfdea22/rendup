@@ -220,15 +220,23 @@
       };
     });
 
-    const provList = txs.filter((t) => t.op_type === 'provento').map((t) => ({
-      id: t.id,
-      ticker: t.ticker,
-      asset_class: t.asset_class,
-      op_date: t.op_date,
-      quantity: t.quantity,
-      unit_price: t.unit_price,
-      amount: Number((Number(t.quantity || 1) * Number(t.unit_price || 0)).toFixed(2)),
-    }));
+    const provList = txs.filter((t) => t.op_type === 'provento').map((t) => {
+      const qty = Number(t.quantity || 0);
+      const unit = Number(t.unit_price || 0);
+      const tot = Number(((qty > 0 ? qty : 1) * unit).toFixed(2));
+      return {
+        id: t.id,
+        ticker: t.ticker,
+        asset_class: t.asset_class,
+        status: 'Pago',
+        op_type: t.asset_class === 'FIIs' ? 'Rendimento' : 'Dividendos',
+        op_date: t.op_date,
+        quantity: qty,
+        unit_price: unit,
+        amount: tot,
+        total: tot,
+      };
+    });
 
     return {
       portfolio: port,
@@ -255,7 +263,7 @@
       classes: byClass,
       proventos_analytics: {
         monthly_bars: [{ label: '11/26', amount: 0.17 }, { label: '12/26', amount: Number(totalProventos.toFixed(2)) }],
-        annual_bars: [{ year: '2026', amount: Number(totalProventos.toFixed(2)) }],
+        annual_bars: [{ label: '2026', year: '2026', amount: Number(totalProventos.toFixed(2)) }],
         distribution: provList.map((p) => ({ ticker: p.ticker, amount: p.amount, pct: totalProventos > 0 ? Number(((p.amount / totalProventos) * 100).toFixed(2)) : 0 })),
         matrix: [],
         list: provList.slice().reverse(),
