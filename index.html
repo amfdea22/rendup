@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="styles.css?v=57" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -1586,7 +1586,7 @@
         <div class="modal-grid">
           <div class="input-field"><label for="mOpType">Tipo de operação</label><select id="mOpType" class="modal-select"><option value="compra">Compra</option><option value="venda">Venda</option><option value="provento">Provento / Dividendo</option></select></div>
           <div class="input-field"><label for="mAssetClass">Classe do ativo</label><select id="mAssetClass" class="modal-select"><option value="FIIs">FIIs</option><option value="Ações">Ações</option><option value="Renda Fixa">Renda Fixa</option><option value="ETFs">ETFs</option><option value="Tesouro Direto">Tesouro Direto</option></select></div>
-          <div class="input-field"><label for="mTicker">Buscar ativo</label><div class="input-wrapper has-action"><input id="mTicker" type="text" placeholder="Ex: GARE11" required /><button id="btnModalFetchPrice" class="input-action-btn" type="button">Buscar</button></div></div>
+          <div class="input-field ticker-field-wrap"><label for="mTicker">Buscar ativo</label><div class="input-wrapper has-action"><input id="mTicker" type="text" placeholder="Ex: GARE11" autocomplete="off" required /><button id="btnModalFetchPrice" class="input-action-btn" type="button">Buscar</button></div><div id="mTickerSuggestions" class="ticker-autocomplete hidden" role="listbox" aria-label="Opções de ativos"></div></div>
           <div class="input-field"><label for="mDate">Data</label><div class="input-wrapper"><input id="mDate" type="date" required /></div></div>
           <div class="input-field"><label for="mQty">Quantidade</label><div class="input-wrapper"><input id="mQty" type="number" step="0.0001" min="0" value="1" required /></div></div>
           <div class="input-field"><label for="mPrice">Preço unitário (R$)</label><div class="input-wrapper has-prefix"><span class="prefix">R$</span><input id="mPrice" type="number" step="0.0001" min="0" value="0" required /></div></div>
@@ -1706,7 +1706,7 @@
 
   <script src="static-api.js?v=6"></script>
   <script src="app.js?v=14"></script>
-  <script src="carteira.js?v=24"></script>
+  <script src="carteira.js?v=25"></script>
   <script src="explorar.js?v=6"></script>
   <script src="explorar-hub.js?v=2"></script>
   <script src="fiis-menu.js?v=3"></script>

@@ -4715,3 +4715,98 @@ body {
   color: #0f172a !important;
   border: none !important;
 }
+
+/* Autocomplete de ativos no modal Buscar ativo */
+.ticker-field-wrap {
+  position: relative;
+}
+
+.ticker-autocomplete {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 80;
+  max-height: 228px;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.55);
+  padding: 4px;
+}
+
+[data-theme="light"] .ticker-autocomplete {
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+}
+
+.ticker-ac-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+
+.ticker-ac-item:hover,
+.ticker-ac-item.active {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+[data-theme="light"] .ticker-ac-item:hover,
+[data-theme="light"] .ticker-ac-item.active {
+  background: #eff6ff;
+}
+
+.ticker-ac-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ticker-ac-ticker {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="light"] .ticker-ac-ticker {
+  color: #0f172a;
+}
+
+.ticker-ac-name {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-theme="light"] .ticker-ac-name {
+  color: #475569;
+}
+
+.ticker-ac-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+[data-theme="light"] .ticker-ac-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+}

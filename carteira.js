@@ -854,6 +854,7 @@
 
   function openModal() {
     els.mDate.value = new Date().toISOString().slice(0, 10);
+    hideTickerSuggestions();
     els.modalLancamento.classList.remove('hidden');
     updateModalPreview();
   }
@@ -918,17 +919,157 @@
   els.btnCancelModal.addEventListener('click', () => els.modalLancamento.classList.add('hidden'));
   [els.mQty, els.mPrice, els.mFees].forEach((inp) => inp.addEventListener('input', updateModalPreview));
 
-  els.btnModalFetchPrice.addEventListener('click', async () => {
-    const ticker = (els.mTicker.value || '').trim().toUpperCase();
-    if (!ticker) return;
+  const ASSET_SUGGESTIONS = [
+    { ticker: 'GARE11', name: 'Guardian Real Estate FII', cls: 'FIIs' },
+    { ticker: 'MXRF11', name: 'Maxi Renda FII', cls: 'FIIs' },
+    { ticker: 'HGLG11', name: 'CSHG Logística FII', cls: 'FIIs' },
+    { ticker: 'XPML11', name: 'XP Malls FII', cls: 'FIIs' },
+    { ticker: 'BTLG11', name: 'BTG Pactual Logística FII', cls: 'FIIs' },
+    { ticker: 'KNRI11', name: 'Kinea Renda Imobiliária FII', cls: 'FIIs' },
+    { ticker: 'VISC11', name: 'Vinci Shopping Centers FII', cls: 'FIIs' },
+    { ticker: 'KNCR11', name: 'Kinea Rendimentos Imobiliários FII', cls: 'FIIs' },
+    { ticker: 'KNIP11', name: 'Kinea Índices de Preços FII', cls: 'FIIs' },
+    { ticker: 'TRXF11', name: 'TRX Real Estate FII', cls: 'FIIs' },
+    { ticker: 'XPLG11', name: 'XP Log FII', cls: 'FIIs' },
+    { ticker: 'IRDM11', name: 'Iridium Recebíveis Imobiliários FII', cls: 'FIIs' },
+    { ticker: 'CPTS11', name: 'Capitânia Securities II FII', cls: 'FIIs' },
+    { ticker: 'HSML11', name: 'HSI Malls FII', cls: 'FIIs' },
+    { ticker: 'HGRU11', name: 'CSHG Renda Urbana FII', cls: 'FIIs' },
+    { ticker: 'VGIA11', name: 'Valora Cra Fiagro', cls: 'FIIs' },
+    { ticker: 'KNCA11', name: 'Kinea Crédito Agro Fiagro', cls: 'FIIs' },
+    { ticker: 'ALZR11', name: 'Alianza Trust Renda Imobiliária FII', cls: 'FIIs' },
+    { ticker: 'BRCO11', name: 'Bresco Logística FII', cls: 'FIIs' },
+    { ticker: 'VGHF11', name: 'Valora Hedge Fund FII', cls: 'FIIs' },
+    { ticker: 'SNAG11', name: 'Suno Agro Fiagro', cls: 'FIIs' },
+    { ticker: 'BBAS3', name: 'Banco do Brasil S.A.', cls: 'Ações' },
+    { ticker: 'PETR4', name: 'Petrobras PN', cls: 'Ações' },
+    { ticker: 'VALE3', name: 'Vale S.A.', cls: 'Ações' },
+    { ticker: 'ITSA4', name: 'Itaúsa PN', cls: 'Ações' },
+    { ticker: 'TAEE11', name: 'Taesa Unit', cls: 'Ações' },
+    { ticker: 'WEGE3', name: 'WEG S.A.', cls: 'Ações' },
+    { ticker: 'ITUB4', name: 'Itaú Unibanco PN', cls: 'Ações' },
+    { ticker: 'BBDC4', name: 'Banco Bradesco PN', cls: 'Ações' },
+    { ticker: 'ABEV3', name: 'Ambev S.A.', cls: 'Ações' },
+    { ticker: 'EGIE3', name: 'Engie Brasil Energia', cls: 'Ações' },
+    { ticker: 'SAPR11', name: 'Sanepar Unit', cls: 'Ações' },
+    { ticker: 'BBSE3', name: 'BB Seguridade', cls: 'Ações' },
+    { ticker: 'KLBN11', name: 'Klabin Unit', cls: 'Ações' },
+    { ticker: 'BOVA11', name: 'iShares Ibovespa ETF', cls: 'ETFs' },
+    { ticker: 'IVVB11', name: 'iShares S&P 500 ETF', cls: 'ETFs' },
+    { ticker: 'SMAL11', name: 'iShares Small Cap ETF', cls: 'ETFs' },
+    { ticker: 'DIVO11', name: 'It Now IDIV ETF', cls: 'ETFs' },
+    { ticker: 'HASH11', name: 'Hashdex Nasdaq Crypto ETF', cls: 'ETFs' },
+    { ticker: 'TESOURO SELIC', name: 'Tesouro Selic Pós-fixado', cls: 'Tesouro Direto' },
+    { ticker: 'TESOURO IPCA+', name: 'Tesouro IPCA+ Inflação', cls: 'Tesouro Direto' },
+    { ticker: 'TESOURO PREFIXADO', name: 'Tesouro Prefixado', cls: 'Tesouro Direto' },
+    { ticker: 'CDB 110% CDI', name: 'CDB Liquidez / Pós-fixado', cls: 'Renda Fixa' },
+    { ticker: 'LCI / LCA', name: 'Letra de Crédito Isenta de IR', cls: 'Renda Fixa' },
+  ];
+
+  const mTickerSuggestions = document.getElementById('mTickerSuggestions');
+  let acActiveIndex = -1;
+  let acMatches = [];
+
+  function hideTickerSuggestions() {
+    if (!mTickerSuggestions) return;
+    mTickerSuggestions.classList.add('hidden');
+    mTickerSuggestions.innerHTML = '';
+    acActiveIndex = -1;
+    acMatches = [];
+  }
+
+  async function fetchAndFillTickerPrice(ticker) {
+    const clean = (ticker || '').trim().toUpperCase();
+    if (!clean) return;
     try {
-      const res = await fetch(`/api/fii?ticker=${encodeURIComponent(ticker)}`);
+      const res = await fetch(`/api/fii?ticker=${encodeURIComponent(clean)}`);
       if (!res.ok) return;
       const data = await res.json();
       if (els.mOpType.value === 'provento' && typeof data.lastDividend === 'number') els.mPrice.value = data.lastDividend;
       else if (typeof data.price === 'number') els.mPrice.value = data.price.toFixed(2);
       updateModalPreview();
     } catch (_) {}
+  }
+
+  function selectTickerSuggestion(item) {
+    if (!item) return;
+    els.mTicker.value = item.ticker;
+    if (els.mAssetClass && item.cls) els.mAssetClass.value = item.cls;
+    hideTickerSuggestions();
+    fetchAndFillTickerPrice(item.ticker);
+  }
+
+  function renderTickerSuggestions(query) {
+    if (!mTickerSuggestions) return;
+    const q = (query || '').trim().toUpperCase();
+    const selectedCls = els.mAssetClass ? els.mAssetClass.value : '';
+    const filtered = ASSET_SUGGESTIONS.filter((item) => {
+      if (!q) return !selectedCls || item.cls === selectedCls;
+      return item.ticker.includes(q) || item.name.toUpperCase().includes(q);
+    }).sort((a, b) => {
+      const aPref = q && a.ticker.startsWith(q) ? 0 : 1;
+      const bPref = q && b.ticker.startsWith(q) ? 0 : 1;
+      if (aPref !== bPref) return aPref - bPref;
+      const aCls = a.cls === selectedCls ? 0 : 1;
+      const bCls = b.cls === selectedCls ? 0 : 1;
+      return aCls - bCls;
+    });
+
+    acMatches = filtered.slice(0, 8);
+    acActiveIndex = acMatches.length ? 0 : -1;
+
+    if (!acMatches.length) {
+      hideTickerSuggestions();
+      return;
+    }
+
+    mTickerSuggestions.innerHTML = '';
+    acMatches.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ticker-ac-item' + (idx === acActiveIndex ? ' active' : '');
+      btn.setAttribute('role', 'option');
+      btn.innerHTML = `<span class="ticker-ac-main"><span class="ticker-ac-ticker">${item.ticker}</span><span class="ticker-ac-name">${item.name}</span></span><span class="ticker-ac-badge">${item.cls}</span>`;
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        selectTickerSuggestion(item);
+      });
+      mTickerSuggestions.appendChild(btn);
+    });
+    mTickerSuggestions.classList.remove('hidden');
+  }
+
+  if (els.mTicker) {
+    els.mTicker.addEventListener('input', () => renderTickerSuggestions(els.mTicker.value));
+    els.mTicker.addEventListener('focus', () => renderTickerSuggestions(els.mTicker.value));
+    els.mTicker.addEventListener('keydown', (e) => {
+      if (!mTickerSuggestions || mTickerSuggestions.classList.contains('hidden') || !acMatches.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        acActiveIndex = (acActiveIndex + 1) % acMatches.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        acActiveIndex = (acActiveIndex - 1 + acMatches.length) % acMatches.length;
+      } else if (e.key === 'Enter' && acActiveIndex >= 0) {
+        e.preventDefault();
+        selectTickerSuggestion(acMatches[acActiveIndex]);
+        return;
+      } else if (e.key === 'Escape') {
+        hideTickerSuggestions();
+        return;
+      } else {
+        return;
+      }
+      mTickerSuggestions.querySelectorAll('.ticker-ac-item').forEach((el, i) => el.classList.toggle('active', i === acActiveIndex));
+    });
+    els.mTicker.addEventListener('blur', () => {
+      setTimeout(hideTickerSuggestions, 150);
+    });
+  }
+
+  els.btnModalFetchPrice.addEventListener('click', () => {
+    hideTickerSuggestions();
+    fetchAndFillTickerPrice(els.mTicker.value);
   });
 
   els.formLancamento.addEventListener('submit', async (e) => {
