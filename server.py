@@ -1261,6 +1261,31 @@ class FiiHandler(SimpleHTTPRequestHandler):
             self.send_json(201, {"id": lid, "ok": True})
             return
 
+        if parsed.path == "/api/b3/sync-quotes":
+            pid = int(body.get("portfolio_id") or 1)
+            with get_db() as conn:
+                rows = conn.execute(
+                    "SELECT DISTINCT UPPER(ticker) AS ticker FROM lancamentos WHERE portfolio_id = ?",
+                    (pid,),
+                ).fetchall()
+            quotes = {}
+            for row in rows:
+                tk = row["ticker"]
+                if tk:
+                    try:
+                        q = fetch_live_fii(tk, force_refresh=True)
+                        quotes[tk] = q.get("price")
+                    except Exception:
+                        pass
+            self.send_json(200, {
+                "ok": True,
+                "updated": len(quotes),
+                "quotes": quotes,
+                "source": "B3 / Yahoo Finance",
+                "synced_at": datetime.now().strftime("%d/%m/%Y %H:%M"),
+            })
+            return
+
         if parsed.path == "/api/targets":
             pid = int(body.get("portfolio_id") or 1)
             targets = body.get("targets") or {}

@@ -9,7 +9,20 @@
   if (!isStaticHost) return;
 
   const STORAGE_KEY = 'rendup_static_db_v1';
+  const B3_CACHE_KEY = 'rendup_b3_live_cache_v1';
   const DEFAULT_GOOGLE_CLIENT_ID = '936316767103-76ndf6sqnq71p2h80clm8o3vts1eiii5.apps.googleusercontent.com';
+
+  function loadB3Cache() {
+    try {
+      return JSON.parse(localStorage.getItem(B3_CACHE_KEY) || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveB3Cache(cache) {
+    try { localStorage.setItem(B3_CACHE_KEY, JSON.stringify(cache)); } catch (_) {}
+  }
 
   const CATALOG = {
     GARE11: { name: 'Guardian Real Estate FII', price: 7.72, dy: 12.6, div: 0.083, chg: -0.45, pvp: 0.88, vp: 8.77, seg: 'Híbrido / Renda Urbana' },
@@ -97,7 +110,9 @@
 
   function buildMarketPayload(symbol) {
     const clean = String(symbol || 'GARE11').toUpperCase().replace('.SA', '');
-    const c = CATALOG[clean] || {
+    const b3Cache = loadB3Cache();
+    const cached = b3Cache[clean];
+    const base = CATALOG[clean] || {
       name: `${clean} B3`,
       price: 10.0,
       dy: 9.5,
@@ -106,6 +121,12 @@
       pvp: 0.95,
       vp: 10.5,
       seg: 'FIIs',
+    };
+    const c = {
+      ...base,
+      name: (cached && cached.name) || base.name,
+      price: cached && typeof cached.price === 'number' && cached.price > 0 ? cached.price : base.price,
+      chg: cached && typeof cached.chg === 'number' ? cached.chg : base.chg,
     };
     const history12m = Array.from({ length: 12 }, (_, i) => ({
       month: `${String((i % 12) + 1).padStart(2, '0')}/26`,
@@ -128,8 +149,51 @@
       vp: c.vp,
       segment: c.seg,
       history12m,
-      source: 'Catálogo B3 (GitHub Pages)',
+      source: cached ? 'B3 ao vivo (brapi.dev)' : 'Catálogo B3 (GitHub Pages)',
       updatedAt: new Date().toLocaleTimeString('pt-BR'),
+    };
+  }
+
+  async function syncLiveB3Quotes(tickers) {
+    const cleanList = [...new Set((tickers || []).map((t) => String(t || '').trim().toUpperCase()).filter((t) => /^[A-Z0-9]{4,7}$/.test(t)))];
+    const cache = loadB3Cache();
+    let liveCount = 0;
+    if (cleanList.length) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 4500);
+        const res = await origFetch(`https://brapi.dev/api/quote/${encodeURIComponent(cleanList.join(','))}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const json = await res.json();
+          (json.results || []).forEach((r) => {
+            if (r && r.symbol && typeof r.regularMarketPrice === 'number' && r.regularMarketPrice > 0) {
+              cache[r.symbol.toUpperCase()] = {
+                price: Number(r.regularMarketPrice.toFixed(2)),
+                chg: Number((r.regularMarketChangePercent || 0).toFixed(2)),
+                name: r.shortName || r.longName || undefined,
+                ts: Date.now(),
+              };
+              liveCount += 1;
+            }
+          });
+          saveB3Cache(cache);
+        }
+      } catch (_) {}
+    }
+    const quotes = {};
+    cleanList.forEach((tk) => {
+      quotes[tk] = buildMarketPayload(tk).price;
+    });
+    const now = new Date();
+    const syncedAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    return {
+      ok: true,
+      updated: cleanList.length,
+      live_count: liveCount,
+      quotes,
+      source: liveCount > 0 ? 'B3 ao vivo (brapi.dev)' : 'Catálogo B3',
+      synced_at: syncedAt,
     };
   }
 
@@ -170,8 +234,8 @@
     const items = Object.values(posMap)
       .filter((p) => p.quantity > 0)
       .map((p) => {
-        const mkt = CATALOG[p.ticker];
-        const curPrice = mkt ? mkt.price : p.totalCost / p.quantity;
+        const mkt = buildMarketPayload(p.ticker);
+        const curPrice = mkt && mkt.price ? mkt.price : p.totalCost / p.quantity;
         const totalValue = Number((p.quantity * curPrice).toFixed(2));
         const capitalGain = Number((totalValue - p.totalCost).toFixed(2));
         const varPct = p.totalCost > 0 ? Number((((totalValue - p.totalCost) / p.totalCost) * 100).toFixed(2)) : 0;
@@ -325,6 +389,12 @@
     }
     if (path === '/api/portfolio') {
       return jsonResp(computeStaticPortfolio(db, url.searchParams.get('id') || 1));
+    }
+    if (path === '/api/b3/sync-quotes' && method === 'POST') {
+      const pid = Number(body.portfolio_id || 1);
+      const tickers = db.lancamentos.filter((t) => Number(t.portfolio_id) === pid).map((t) => t.ticker);
+      const result = await syncLiveB3Quotes(tickers);
+      return jsonResp(result);
     }
     if (path === '/api/lancamentos') {
       if (method === 'POST') {

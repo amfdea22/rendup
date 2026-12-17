@@ -1174,4 +1174,220 @@
     renderLancamentosChart(lastPortfolioData.lancamentos_chart);
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Sincronizar com a B3 (Cotações ao vivo + Importação CSV da Área do Investidor B3)
+  const btnSyncB3 = document.getElementById('btnSyncB3');
+  const modalSyncB3 = document.getElementById('modalSyncB3');
+  const btnCloseSyncB3Modal = document.getElementById('btnCloseSyncB3Modal');
+  const btnCancelSyncB3Modal = document.getElementById('btnCancelSyncB3Modal');
+  const btnB3SyncQuotes = document.getElementById('btnB3SyncQuotes');
+  const b3QuoteStatus = document.getElementById('b3QuoteStatus');
+  const b3CsvFile = document.getElementById('b3CsvFile');
+  const b3CsvPaste = document.getElementById('b3CsvPaste');
+  const btnB3LoadSample = document.getElementById('btnB3LoadSample');
+  const b3PreviewBox = document.getElementById('b3PreviewBox');
+  const b3PreviewCount = document.getElementById('b3PreviewCount');
+  const b3PreviewBody = document.getElementById('b3PreviewBody');
+  const b3ImportStatus = document.getElementById('b3ImportStatus');
+  const btnB3ConfirmImport = document.getElementById('btnB3ConfirmImport');
+  let b3ParsedRows = [];
+
+  function inferAssetClassFromTicker(ticker) {
+    const tk = String(ticker || '').toUpperCase();
+    const known = ASSET_SUGGESTIONS.find((a) => a.ticker === tk);
+    if (known) return known.cls;
+    if (tk.startsWith('TESOURO')) return 'Tesouro Direto';
+    if (['BOVA11', 'IVVB11', 'SMAL11', 'DIVO11', 'HASH11', 'XINA11', 'GOLD11', 'IMAB11'].includes(tk)) return 'ETFs';
+    if (/^[A-Z]{4}11$/.test(tk)) return 'FIIs';
+    if (/^[A-Z]{4}[3456]$/.test(tk)) return 'Ações';
+    return 'FIIs';
+  }
+
+  function parseB3Number(val) {
+    const raw = String(val || '').replace(/R\$/gi, '').replace(/\s+/g, '').trim();
+    if (!raw) return 0;
+    if (raw.includes(',') && raw.includes('.')) return parseFloat(raw.replace(/\./g, '').replace(',', '.')) || 0;
+    if (raw.includes(',')) return parseFloat(raw.replace(',', '.')) || 0;
+    return parseFloat(raw) || 0;
+  }
+
+  function parseB3Date(val) {
+    const s = String(val || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function parseB3CsvText(text) {
+    const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return [];
+    const sep = lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ',');
+    const splitRow = (line) => line.split(sep).map((c) => c.replace(/^"|"$/g, '').trim());
+    const firstCols = splitRow(lines[0]).map((c) => c.toLowerCase());
+    const hasHeader = firstCols.some((c) => c.includes('código') || c.includes('codigo') || c.includes('ticker') || c.includes('negociação') || c.includes('moviment'));
+    let idxTicker = -1, idxQty = -1, idxPrice = -1, idxDate = -1, idxType = -1;
+    if (hasHeader) {
+      firstCols.forEach((h, i) => {
+        if (idxTicker < 0 && (h.includes('código') || h.includes('codigo') || h.includes('ticker') || h.includes('ativo') || h.includes('produto'))) idxTicker = i;
+        if (idxQty < 0 && (h.includes('quantidade') || h.includes('qtd'))) idxQty = i;
+        if (idxPrice < 0 && (h.includes('preço') || h.includes('preco') || h.includes('valor unit'))) idxPrice = i;
+        if (idxDate < 0 && h.includes('data')) idxDate = i;
+        if (idxType < 0 && (h.includes('tipo') || h.includes('moviment'))) idxType = i;
+      });
+    }
+    const start = hasHeader ? 1 : 0;
+    const out = [];
+    for (let i = start; i < lines.length; i++) {
+      const cols = splitRow(lines[i]);
+      if (cols.length < 2) continue;
+      let ticker = idxTicker >= 0 ? cols[idxTicker] : cols[0];
+      ticker = String(ticker || '').split(/\s+/)[0].replace(/\.SA$/i, '').toUpperCase();
+      if (!ticker || !/^[A-Z0-9-]{3,16}$/.test(ticker)) continue;
+      const qty = parseB3Number(idxQty >= 0 ? cols[idxQty] : cols[1]);
+      const price = parseB3Number(idxPrice >= 0 ? cols[idxPrice] : (cols[2] || 0));
+      const opDate = parseB3Date(idxDate >= 0 ? cols[idxDate] : (cols[3] || ''));
+      const rawType = String(idxType >= 0 ? cols[idxType] : (cols[4] || 'compra')).toLowerCase();
+      let opType = 'compra';
+      if (rawType.includes('vend')) opType = 'venda';
+      else if (rawType.includes('prov') || rawType.includes('rend') || rawType.includes('div') || rawType.includes('jcp')) opType = 'provento';
+      if (qty <= 0 && price <= 0) continue;
+      out.push({
+        ticker,
+        asset_class: inferAssetClassFromTicker(ticker),
+        op_type: opType,
+        op_date: opDate,
+        quantity: qty > 0 ? qty : 1,
+        unit_price: price,
+      });
+    }
+    return out;
+  }
+
+  function renderB3Preview() {
+    b3ParsedRows = parseB3CsvText(b3CsvPaste ? b3CsvPaste.value : '');
+    if (!b3PreviewBox || !b3PreviewBody || !btnB3ConfirmImport) return;
+    if (!b3ParsedRows.length) {
+      b3PreviewBox.classList.add('hidden');
+      b3PreviewBody.innerHTML = '';
+      btnB3ConfirmImport.disabled = true;
+      return;
+    }
+    b3PreviewCount.textContent = `${b3ParsedRows.length} operação(ões) detectada(s)`;
+    b3PreviewBody.innerHTML = b3ParsedRows.slice(0, 12).map((r) => `
+      <tr>
+        <td><strong>${r.ticker}</strong></td>
+        <td>${r.asset_class}</td>
+        <td>${r.op_type}</td>
+        <td>${r.op_date.split('-').reverse().join('/')}</td>
+        <td>${r.quantity.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+        <td>${fmtBRL.format(r.unit_price)}</td>
+      </tr>
+    `).join('');
+    b3PreviewBox.classList.remove('hidden');
+    btnB3ConfirmImport.disabled = false;
+  }
+
+  function showB3Status(el, msg, isErr = false) {
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle('err', isErr);
+    el.classList.remove('hidden');
+  }
+
+  if (btnSyncB3 && modalSyncB3) {
+    btnSyncB3.addEventListener('click', () => {
+      if (b3QuoteStatus) b3QuoteStatus.classList.add('hidden');
+      if (b3ImportStatus) b3ImportStatus.classList.add('hidden');
+      renderB3Preview();
+      modalSyncB3.classList.remove('hidden');
+    });
+    if (btnCloseSyncB3Modal) btnCloseSyncB3Modal.addEventListener('click', () => modalSyncB3.classList.add('hidden'));
+    if (btnCancelSyncB3Modal) btnCancelSyncB3Modal.addEventListener('click', () => modalSyncB3.classList.add('hidden'));
+
+    if (btnB3SyncQuotes) {
+      btnB3SyncQuotes.addEventListener('click', async () => {
+        btnB3SyncQuotes.disabled = true;
+        btnB3SyncQuotes.textContent = 'Sincronizando...';
+        try {
+          const res = await fetch('/api/b3/sync-quotes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ portfolio_id: activePortfolioId }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            await loadPortfolio(activePortfolioId);
+            showB3Status(b3QuoteStatus, `Sincronizado com a B3 (${data.source || 'B3'}) às ${data.synced_at || ''}: ${data.updated || 0} ativo(s) atualizado(s).`);
+          } else {
+            showB3Status(b3QuoteStatus, 'Não foi possível sincronizar as cotações agora.', true);
+          }
+        } catch (_) {
+          showB3Status(b3QuoteStatus, 'Erro ao conectar para sincronizar com a B3.', true);
+        } finally {
+          btnB3SyncQuotes.disabled = false;
+          btnB3SyncQuotes.textContent = 'Atualizar Cotações B3';
+        }
+      });
+    }
+
+    if (b3CsvPaste) b3CsvPaste.addEventListener('input', renderB3Preview);
+
+    if (b3CsvFile) {
+      b3CsvFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (b3CsvPaste) b3CsvPaste.value = String(reader.result || '');
+          renderB3Preview();
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+    }
+
+    if (btnB3LoadSample && b3CsvPaste) {
+      btnB3LoadSample.addEventListener('click', () => {
+        b3CsvPaste.value = [
+          'Código de Negociação;Quantidade;Preço;Data do Negócio;Tipo de Movimentação',
+          'HGLG11;5;156,40;01/12/2026;Compra',
+          'XPML11;4;102,80;05/12/2026;Compra',
+          'BBAS3;10;27,40;10/12/2026;Compra',
+        ].join('\n');
+        renderB3Preview();
+      });
+    }
+
+    if (btnB3ConfirmImport) {
+      btnB3ConfirmImport.addEventListener('click', async () => {
+        if (!b3ParsedRows.length) return;
+        btnB3ConfirmImport.disabled = true;
+        btnB3ConfirmImport.textContent = 'Importando...';
+        let okCount = 0;
+        for (const row of b3ParsedRows) {
+          try {
+            const res = await fetch('/api/lancamentos', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                portfolio_id: activePortfolioId,
+                op_type: row.op_type,
+                asset_class: row.asset_class,
+                ticker: row.ticker,
+                op_date: row.op_date,
+                quantity: row.quantity,
+                unit_price: row.unit_price,
+                fees: 0,
+              }),
+            });
+            if (res.ok) okCount += 1;
+          } catch (_) {}
+        }
+        await loadPortfolio(activePortfolioId);
+        showB3Status(b3ImportStatus, `${okCount} operação(ões) da B3 importada(s) para a carteira!`);
+        btnB3ConfirmImport.textContent = 'Importar para Carteira';
+        btnB3ConfirmImport.disabled = false;
+      });
+    }
+  }
 })();

@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=57" />
+  <link rel="stylesheet" href="styles.css?v=58" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -1155,6 +1155,10 @@
         </div>
       </div>
       <div class="carteira-top-right">
+        <button id="btnSyncB3" class="btn-secondary btn-sync-b3" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Sincronizar B3</span>
+        </button>
         <button id="btnOpenLancamento" class="btn-primary" type="button">+ Adicionar ativo</button>
       </div>
     </section>
@@ -1623,6 +1627,63 @@
     </div>
   </div>
 
+  <!-- Modal Sincronizar com a B3 -->
+  <div id="modalSyncB3" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalSyncB3Title">
+    <div class="modal-card card b3-sync-card" style="max-width:640px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalSyncB3Title">Sincronizar com a B3</h2>
+          <p class="auth-modal-sub">Atualize cotações da B3 ao vivo ou importe o extrato CSV da Área do Investidor B3.</p>
+        </div>
+        <button id="btnCloseSyncB3Modal" class="btn-close-modal" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="b3-sync-box">
+        <div class="b3-sync-box-head">
+          <div>
+            <strong>1. Cotações da B3 ao vivo</strong>
+            <p class="b3-sync-desc">Atualiza os preços atuais de todos os ativos da sua carteira selecionada.</p>
+          </div>
+          <button id="btnB3SyncQuotes" class="btn-primary btn-sm" type="button">Atualizar Cotações B3</button>
+        </div>
+        <div id="b3QuoteStatus" class="b3-status-msg hidden"></div>
+      </div>
+
+      <div class="b3-sync-box">
+        <div class="b3-sync-box-head">
+          <div>
+            <strong>2. Importar Extrato / Negociações da B3 (CSV)</strong>
+            <p class="b3-sync-desc">Exporte o CSV em <code>investidor.b3.com.br</code> ou cole linhas no formato <code>TICKER;QTD;PRECO;DATA;TIPO</code>.</p>
+          </div>
+          <button id="btnB3LoadSample" class="btn-secondary btn-sm" type="button">Carregar exemplo</button>
+        </div>
+
+        <div class="b3-import-controls">
+          <label class="btn-secondary btn-sm b3-file-label" for="b3CsvFile">Selecionar arquivo CSV</label>
+          <input id="b3CsvFile" type="file" accept=".csv,.txt" class="hidden" />
+        </div>
+
+        <textarea id="b3CsvPaste" class="b3-csv-textarea" rows="4" placeholder="Exemplo:&#10;HGLG11;5;156.40;2026-12-01;compra&#10;MXRF11;10;9.25;2026-12-05;compra&#10;BBAS3;15;27.40;2026-12-10;compra"></textarea>
+
+        <div id="b3PreviewBox" class="b3-preview-box hidden">
+          <div class="b3-preview-head"><span id="b3PreviewCount">0 operações prontas</span></div>
+          <div class="table-wrap">
+            <table class="data-table b3-preview-table">
+              <thead><tr><th>Ativo</th><th>Classe</th><th>Tipo</th><th>Data</th><th>Qtd</th><th>Preço</th></tr></thead>
+              <tbody id="b3PreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="b3ImportStatus" class="b3-status-msg hidden"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCancelSyncB3Modal" class="btn-secondary" type="button">Fechar</button>
+        <button id="btnB3ConfirmImport" class="btn-primary" type="button" disabled>Importar para Carteira</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Login, Cadastro e Conta Google -->
   <div id="modalAuth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalAuthTitle">
     <div class="modal-card card auth-modal-card">
@@ -1704,9 +1765,9 @@
     </div>
   </div>
 
-  <script src="static-api.js?v=7"></script>
+  <script src="static-api.js?v=8"></script>
   <script src="app.js?v=14"></script>
-  <script src="carteira.js?v=26"></script>
+  <script src="carteira.js?v=27"></script>
   <script src="explorar.js?v=6"></script>
   <script src="explorar-hub.js?v=2"></script>
   <script src="fiis-menu.js?v=3"></script>
