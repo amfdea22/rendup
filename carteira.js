@@ -311,14 +311,15 @@
 
   function getAssetIconHtml(ticker, cls = '') {
     const tk = String(ticker || '').trim().toUpperCase();
-    const isStock = cls === 'Ações' || cls === 'Stocks' || /^[A-Z]{4}[3456]$/.test(tk) || STOCK_ICON_META[tk];
+    const isStock = cls === 'Ações' || cls === 'Stocks' || /^[A-Z]{4}[3456]$/.test(tk) || !!STOCK_ICON_META[tk];
     if (isStock) {
-      const meta = STOCK_ICON_META[tk];
-      if (meta) {
-        return `<span class="asset-ico-badge asset-ico-stock" style="background:${meta.bg};color:${meta.fg};" title="${tk}">${meta.label}</span>`;
-      }
-      const abbr = tk.slice(0, 2) || 'AC';
-      return `<span class="asset-ico-badge asset-ico-stock" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;" title="${tk}">${abbr}</span>`;
+      const meta = STOCK_ICON_META[tk] || {
+        bg: 'linear-gradient(135deg,#2563eb,#1d4ed8)',
+        fg: '#ffffff',
+        label: tk.slice(0, 2) || 'AC',
+      };
+      const iconUrl = `https://icons.brapi.dev/icons/${encodeURIComponent(tk)}.svg`;
+      return `<span class="asset-ico-badge asset-ico-logo" title="${tk}"><img src="${iconUrl}" alt="${tk}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';" /><span class="asset-ico-fallback" style="display:none;background:${meta.bg};color:${meta.fg};">${meta.label}</span></span>`;
     }
     if (cls === 'ETFs') {
       return `<span class="asset-ico-badge asset-ico-etf" title="${tk}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>`;
