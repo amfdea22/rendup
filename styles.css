@@ -5005,3 +5005,33 @@ body {
   background: #dcfce7;
   color: #15803d;
 }
+
+.lp-search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+}
+
+.lp-search-ac {
+  top: calc(100% + 6px);
+  z-index: 95;
+  max-height: 280px;
+  text-align: left;
+}
+
+.lp-ac-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lp-ac-price {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .lp-ac-price {
+  color: #0f172a;
+}

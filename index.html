@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -499,10 +499,13 @@
             Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira em SQLite e Radar de Dividendos inteligente em um só lugar.
           </p>
 
-          <form id="lpSearchForm" class="lp-search-bar">
-            <input id="lpSearchInput" type="text" placeholder="Digite o ticker do FII (ex: GARE11, MXRF11, HGLG11)..." autocomplete="off" />
-            <button type="submit" class="btn-primary">Buscar e Simular</button>
-          </form>
+          <div class="lp-search-wrap">
+            <form id="lpSearchForm" class="lp-search-bar">
+              <input id="lpSearchInput" type="text" placeholder="Digite o ticker ou nome (ex: GARE11, SNFZ11, BBAS3)..." autocomplete="off" />
+              <button type="submit" class="btn-primary">Buscar e Simular</button>
+            </form>
+            <div id="lpSearchSuggestions" class="ticker-autocomplete lp-search-ac hidden" role="listbox" aria-label="Opções de ativos da B3"></div>
+          </div>
 
           <div class="lp-quick-actions">
             <button type="button" class="btn-primary btn-sm" data-go-view="simulador">Simulador de Renda Passiva</button>
@@ -1773,6 +1776,6 @@
   <script src="explorar-hub.js?v=3"></script>
   <script src="fiis-menu.js?v=4"></script>
   <script src="auth-menu.js?v=3"></script>
-  <script src="landing.js?v=17"></script>
+  <script src="landing.js?v=18"></script>
 </body>
 </html>

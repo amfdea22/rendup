@@ -159,12 +159,101 @@
     } catch (_) {}
   }
 
-  // Navigation bindings
+  // Navigation bindings + Autocomplete na barra de busca da página inicial
   const searchForm = document.getElementById('lpSearchForm');
   const searchInput = document.getElementById('lpSearchInput');
+  const searchSuggestions = document.getElementById('lpSearchSuggestions');
+  let lpAcMatches = [];
+  let lpAcIdx = -1;
+
+  function hideLpSuggestions() {
+    if (!searchSuggestions) return;
+    searchSuggestions.classList.add('hidden');
+    searchSuggestions.innerHTML = '';
+    lpAcMatches = [];
+    lpAcIdx = -1;
+  }
+
+  function renderLpSuggestions(query) {
+    if (!searchSuggestions) return;
+    const q = String(query || '').trim().toUpperCase();
+    const b3Pool = Array.isArray(window.RENDUP_B3_CATALOG) && window.RENDUP_B3_CATALOG.length
+      ? window.RENDUP_B3_CATALOG
+      : FEATURED_TICKERS.map((tk) => ({ t: tk, n: `${tk} B3`, c: 'FIIs', p: 0 }));
+
+    const filtered = b3Pool.filter((it) => {
+      if (!q) return true;
+      return it.t.includes(q) || (it.n || '').toUpperCase().includes(q);
+    }).sort((a, b) => {
+      const aEx = q && a.t === q ? 0 : 1;
+      const bEx = q && b.t === q ? 0 : 1;
+      if (aEx !== bEx) return aEx - bEx;
+      const aPref = q && a.t.startsWith(q) ? 0 : 1;
+      const bPref = q && b.t.startsWith(q) ? 0 : 1;
+      if (aPref !== bPref) return aPref - bPref;
+      return (b.v || 0) - (a.v || 0);
+    });
+
+    lpAcMatches = filtered.slice(0, 10);
+    lpAcIdx = lpAcMatches.length ? 0 : -1;
+    if (!lpAcMatches.length) {
+      hideLpSuggestions();
+      return;
+    }
+
+    searchSuggestions.innerHTML = '';
+    lpAcMatches.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ticker-ac-item' + (idx === lpAcIdx ? ' active' : '');
+      btn.setAttribute('role', 'option');
+      const iconHtml = typeof window.rendupAssetIconHtml === 'function'
+        ? window.rendupAssetIconHtml(item.t, item.c)
+        : '';
+      const priceStr = item.p > 0 ? fmtBRL.format(item.p) : '';
+      btn.innerHTML = `<span class="ticker-ac-left">${iconHtml}<span class="ticker-ac-main"><span class="ticker-ac-ticker">${item.t}</span><span class="ticker-ac-name">${item.n || item.t}</span></span></span><span class="lp-ac-right">${priceStr ? `<span class="lp-ac-price">${priceStr}</span>` : ''}<span class="ticker-ac-badge">${item.c || 'B3'}</span></span>`;
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        searchInput.value = item.t;
+        hideLpSuggestions();
+        goToSimulatorTicker(item.t);
+      });
+      searchSuggestions.appendChild(btn);
+    });
+    searchSuggestions.classList.remove('hidden');
+  }
+
   if (searchForm && searchInput) {
+    searchInput.addEventListener('input', () => renderLpSuggestions(searchInput.value));
+    searchInput.addEventListener('focus', () => renderLpSuggestions(searchInput.value));
+    searchInput.addEventListener('keydown', (e) => {
+      if (!searchSuggestions || searchSuggestions.classList.contains('hidden') || !lpAcMatches.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        lpAcIdx = (lpAcIdx + 1) % lpAcMatches.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        lpAcIdx = (lpAcIdx - 1 + lpAcMatches.length) % lpAcMatches.length;
+      } else if (e.key === 'Enter' && lpAcIdx >= 0) {
+        e.preventDefault();
+        const chosen = lpAcMatches[lpAcIdx];
+        searchInput.value = chosen.t;
+        hideLpSuggestions();
+        goToSimulatorTicker(chosen.t);
+        return;
+      } else if (e.key === 'Escape') {
+        hideLpSuggestions();
+        return;
+      } else {
+        return;
+      }
+      searchSuggestions.querySelectorAll('.ticker-ac-item').forEach((el, i) => el.classList.toggle('active', i === lpAcIdx));
+    });
+    searchInput.addEventListener('blur', () => setTimeout(hideLpSuggestions, 150));
+
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      hideLpSuggestions();
       const val = searchInput.value.trim().toUpperCase();
       if (val) goToSimulatorTicker(val);
     });
