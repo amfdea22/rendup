@@ -112,7 +112,17 @@
     const clean = String(symbol || 'GARE11').toUpperCase().replace('.SA', '');
     const b3Cache = loadB3Cache();
     const cached = b3Cache[clean];
-    const base = CATALOG[clean] || {
+    const b3CatalogItem = window.RENDUP_B3_CATALOG_MAP && window.RENDUP_B3_CATALOG_MAP[clean];
+    const base = CATALOG[clean] || (b3CatalogItem ? {
+      name: b3CatalogItem.n,
+      price: b3CatalogItem.p || 10.0,
+      dy: 0,
+      div: 0,
+      chg: b3CatalogItem.ch || 0,
+      pvp: 0,
+      vp: 0,
+      seg: b3CatalogItem.s || b3CatalogItem.c || 'B3',
+    } : {
       name: `${clean} B3`,
       price: 10.0,
       dy: 9.5,
@@ -121,7 +131,7 @@
       pvp: 0.95,
       vp: 10.5,
       seg: 'FIIs',
-    };
+    });
     const c = {
       ...base,
       name: (cached && cached.name) || base.name,

@@ -212,12 +212,29 @@
       const cls = document.getElementById('scrCls').value;
       const minDy = parseFloat(document.getElementById('scrMinDy').value) || 0;
       const maxPvp = parseFloat(document.getElementById('scrMaxPvp').value) || 99;
-      const rows = ASSETS.filter((a) => {
+      const seen = new Set(ASSETS.map((a) => a.ticker));
+      const fullPool = [...ASSETS];
+      (window.RENDUP_B3_CATALOG || []).forEach((it) => {
+        if (!seen.has(it.t)) {
+          seen.add(it.t);
+          fullPool.push({
+            ticker: it.t,
+            name: it.n,
+            cls: it.c,
+            sector: it.s || it.c,
+            price: it.p || 0,
+            dy: 0,
+            pvp: 0,
+            pl: 0,
+          });
+        }
+      });
+      const rows = fullPool.filter((a) => {
         if (cls !== 'Todos' && a.cls !== cls) return false;
-        if (a.dy < minDy || a.pvp > maxPvp) return false;
+        if (a.dy < minDy || (a.pvp > 0 && a.pvp > maxPvp)) return false;
         if (q && !a.ticker.includes(q) && !a.name.toUpperCase().includes(q) && !a.sector.toUpperCase().includes(q)) return false;
         return true;
-      });
+      }).slice(0, 60);
       document.getElementById('scrBody').innerHTML = rows.map((a) => `
         <tr>
           <td><strong>${a.ticker}</strong></td>

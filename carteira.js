@@ -1053,14 +1053,39 @@
     fetchAndFillTickerPrice(item.ticker);
   }
 
+  function getCombinedAssetSuggestions() {
+    const seen = new Set();
+    const out = [];
+    ASSET_SUGGESTIONS.forEach((a) => {
+      const tk = String(a.ticker || '').toUpperCase();
+      if (tk && !seen.has(tk)) {
+        seen.add(tk);
+        out.push(a);
+      }
+    });
+    const b3List = Array.isArray(window.RENDUP_B3_CATALOG) ? window.RENDUP_B3_CATALOG : [];
+    b3List.forEach((raw) => {
+      const tk = String(raw.t || raw.ticker || '').toUpperCase();
+      if (tk && !seen.has(tk)) {
+        seen.add(tk);
+        out.push({ ticker: tk, name: raw.n || tk, cls: raw.c || 'FIIs' });
+      }
+    });
+    return out;
+  }
+
   function renderTickerSuggestions(query) {
     if (!mTickerSuggestions) return;
     const q = (query || '').trim().toUpperCase();
     const selectedCls = els.mAssetClass ? els.mAssetClass.value : '';
-    const filtered = ASSET_SUGGESTIONS.filter((item) => {
+    const pool = getCombinedAssetSuggestions();
+    const filtered = pool.filter((item) => {
       if (!q) return !selectedCls || item.cls === selectedCls;
       return item.ticker.includes(q) || item.name.toUpperCase().includes(q);
     }).sort((a, b) => {
+      const aExact = q && a.ticker === q ? 0 : 1;
+      const bExact = q && b.ticker === q ? 0 : 1;
+      if (aExact !== bExact) return aExact - bExact;
       const aPref = q && a.ticker.startsWith(q) ? 0 : 1;
       const bPref = q && b.ticker.startsWith(q) ? 0 : 1;
       if (aPref !== bPref) return aPref - bPref;
@@ -1069,7 +1094,7 @@
       return aCls - bCls;
     });
 
-    acMatches = filtered.slice(0, 8);
+    acMatches = filtered.slice(0, 12);
     acActiveIndex = acMatches.length ? 0 : -1;
 
     if (!acMatches.length) {
@@ -1354,15 +1379,23 @@
         btnB3SyncQuotes.disabled = true;
         btnB3SyncQuotes.textContent = 'Sincronizando...';
         try {
-          const res = await fetch('/api/b3/sync-quotes', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ portfolio_id: activePortfolioId }),
-          });
+          const [res, catSync] = await Promise.all([
+            fetch('/api/b3/sync-quotes', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ portfolio_id: activePortfolioId }),
+            }),
+            typeof window.syncFullB3CatalogFromApi === 'function'
+              ? window.syncFullB3CatalogFromApi().catch(() => null)
+              : Promise.resolve(null),
+          ]);
           const data = await res.json();
           if (res.ok) {
             await loadPortfolio(activePortfolioId);
-            showB3Status(b3QuoteStatus, `Sincronizado com a B3 (${data.source || 'B3'}) às ${data.synced_at || ''}: ${data.updated || 0} ativo(s) atualizado(s).`);
+            const catNote = catSync && catSync.total
+              ? ` Catálogo B3 sincronizado: ${catSync.fiis} FIIs, ${catSync.acoes} Ações e ${catSync.etfs} ETFs.`
+              : '';
+            showB3Status(b3QuoteStatus, `Sincronizado com a B3 (${data.source || 'B3'}) às ${data.synced_at || ''}: ${data.updated || 0} ativo(s) da carteira atualizado(s).${catNote}`);
           } else {
             showB3Status(b3QuoteStatus, 'Não foi possível sincronizar as cotações agora.', true);
           }
