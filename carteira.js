@@ -1095,6 +1095,9 @@
     });
 
     acMatches = filtered.slice(0, 12);
+    if (q && /^[A-Z]{4}(3|4|5|6|11|34|35)$/.test(q) && !acMatches.some((m) => m.ticker === q)) {
+      acMatches.unshift({ ticker: q, name: `${q} (Buscar na B3)`, cls: inferAssetClassFromTicker(q) });
+    }
     acActiveIndex = acMatches.length ? 0 : -1;
 
     if (!acMatches.length) {

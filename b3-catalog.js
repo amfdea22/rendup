@@ -53,7 +53,7 @@
     if (Array.isArray(cached) && cached.length) applyCatalogItems(cached);
   } catch (_) {}
 
-  fetch('assets/b3-catalog.json?v=1')
+  fetch('assets/b3-catalog.json?v=2')
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
       if (Array.isArray(data) && data.length) {
