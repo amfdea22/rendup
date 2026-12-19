@@ -1628,6 +1628,21 @@ class FiiHandler(SimpleHTTPRequestHandler):
     def do_DELETE(self):
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
+        if parsed.path == "/api/portfolios":
+            pid = (qs.get("id") or [""])[0]
+            if not pid.isdigit():
+                self.send_json(400, {"error": "ID da carteira inválido."})
+                return
+            with get_db() as conn:
+                conn.execute("PRAGMA foreign_keys = ON")
+                total = conn.execute("SELECT COUNT(*) FROM portfolios").fetchone()[0]
+                if total <= 1:
+                    self.send_json(400, {"error": "Você precisa manter pelo menos uma carteira."})
+                    return
+                conn.execute("DELETE FROM portfolios WHERE id = ?", (int(pid),))
+            self.send_json(200, {"ok": True})
+            return
+
         if parsed.path == "/api/lancamentos":
             lid = (qs.get("id") or [""])[0]
             if not lid.isdigit():
