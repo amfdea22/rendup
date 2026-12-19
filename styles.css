@@ -61,6 +61,28 @@ button { font-family: inherit; cursor: pointer; border: none; box-shadow: none; 
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
 }
 .brand-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brand-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.brand-home-link:hover {
+  opacity: 0.88;
+}
+.brand-home-link:focus-visible {
+  outline: 2px solid var(--accent-blue, #2563eb);
+  outline-offset: 3px;
+}
 .brand-mark {
   width: 38px;
   height: 38px;
@@ -3185,6 +3207,11 @@ body {
     display: contents;
   }
 
+  .brand-home-link {
+    order: 1;
+    margin-right: auto;
+  }
+
   .brand-mark,
   .brand-divider,
   .brand-lockup {
@@ -3192,7 +3219,7 @@ body {
   }
 
   .brand-lockup {
-    margin-right: auto;
+    margin-right: 0;
   }
 
   .nav-right {

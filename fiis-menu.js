@@ -334,8 +334,8 @@
       titleBuscados: 'Recursos da Plataforma',
       items: [
         { label: 'Simulador FIIs', sym: 'GARE11', price: 7.83, chg: 0, kind: 'view:simulador' },
-        { label: 'Minha Carteira SQLite', sym: 'MXRF11', price: 8.50, chg: 0, kind: 'view:carteira' },
-        { label: 'IRPF Automático', sym: null, price: 0, chg: 0, kind: 'tool:irpf-auto', textVal: 'SQLite' },
+        { label: 'Minha Carteira', sym: 'MXRF11', price: 8.50, chg: 0, kind: 'view:carteira' },
+        { label: 'IRPF Automático', sym: null, price: 0, chg: 0, kind: 'tool:irpf-auto', textVal: 'B3' },
       ],
       verTodosItems: 'tool:calc-todas',
       segTitle: 'Calculadoras & Listas',
@@ -855,7 +855,7 @@
     if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
     const steps = [
       { title: '1. Monte sua Reserva de Emergência antes de investir em renda variável', body: 'Separe de 6 a 12 meses do seu custo de vida em liquidez diária (Tesouro Selic ou CDB 100% do CDI) para não precisar vender cotas ou ações na baixa.', ctaLabel: 'Abrir Calculadora de Reserva', act: 'tool:calc-reserva' },
-      { title: '2. Abra conta em uma corretora autorizada na B3 e defina metas', body: 'Escolha uma instituição sem taxa de corretagem para FIIs e ações, defina seus objetivos mensais e acompanhe seus lançamentos no banco SQLite.', ctaLabel: 'Ir para Metas da Carteira', act: 'view:carteira' },
+      { title: '2. Abra conta em uma corretora autorizada na B3 e defina metas', body: 'Escolha uma instituição sem taxa de corretagem para FIIs e ações, defina seus objetivos mensais e acompanhe seus lançamentos na sua carteira.', ctaLabel: 'Ir para Metas da Carteira', act: 'view:carteira' },
       { title: '3. Entenda a diferença entre FIIs (renda mensal) e Ações (crescimento + dividendos)', body: 'Fundos Imobiliários distribuem aluguéis e rendimentos mensalmente isentos de IR para pessoa física; ações entregam participação nos lucros de empresas líderes e valorização de longo prazo.', ctaLabel: 'Explorar FIIs por Categorias', act: 'view:explorar' },
       { title: '4. Analise os indicadores essenciais antes de comprar (DY, P/VP e P/L)', body: 'Avalie se o P/VP está próximo ou abaixo de 1,00 nos FIIs, se o Dividend Yield é sustentável (Bazin >= 6%) e se a empresa tem lucros consistentes (Graham).', ctaLabel: 'Abrir Rankings Fundamentalistas', act: 'tool:graham' },
       { title: '5. Reinvista os dividendos todo mês para ativar o Efeito Bola de Neve', body: 'Use os proventos recebidos somados ao seu aporte mensal para comprar novas cotas inteiras, multiplicando sua renda passiva automaticamente.', ctaLabel: 'Simular Renda Passiva Agora', act: 'view:simulador' },

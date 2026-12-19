@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RendUP • Inteligência em Dividendos e Renda Passiva</title>
-  <meta name="description" content="RendUP: cotações ao vivo da B3, simulador de renda passiva, gestão completa de carteira em SQLite e Radar de Dividendos Inteligente." />
+  <meta name="description" content="RendUP: cotações ao vivo da B3, simulador de renda passiva, gestão completa de carteira e Radar de Dividendos Inteligente." />
   <meta property="og:title" content="RendUP • Renda Passiva e Carteira de Fundos Imobiliários" />
   <meta property="og:description" content="Analise FIIs, simule juros compostos com cotas inteiras e acompanhe seus dividendos da B3 em tempo real." />
   <meta property="og:type" content="website" />
@@ -15,19 +15,21 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
   <nav class="top-navbar">
     <div class="nav-inner">
       <div class="brand-group">
-        <img class="brand-mark" src="assets/rendup-icon.svg?v=2" alt="" width="40" height="40" />
-        <span class="brand-divider" aria-hidden="true"></span>
-        <div class="brand-lockup">
-          <span class="brand-name">Rend<span class="brand-up">UP</span></span>
-          <span class="brand-sub">INVESTIMENTOS</span>
-        </div>
+        <button type="button" id="brandHomeLink" class="brand-home-link" data-go-view="landing" aria-label="RendUP Investimentos - Ir para a página inicial" title="Ir para a página inicial">
+          <img class="brand-mark" src="assets/rendup-icon.svg?v=2" alt="" width="40" height="40" />
+          <span class="brand-divider" aria-hidden="true"></span>
+          <div class="brand-lockup">
+            <span class="brand-name">Rend<span class="brand-up">UP</span></span>
+            <span class="brand-sub">INVESTIMENTOS</span>
+          </div>
+        </button>
         <div class="main-nav-tabs" role="tablist" aria-label="Navegação principal">
           <button type="button" class="main-nav-tab main-nav-home active" data-view="landing" aria-label="Início" title="Início">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -496,7 +498,7 @@
           <h1 class="lp-hero-title">Encontre os melhores FIIs e construa sua renda passiva</h1>
           <p class="lp-hero-tagline">Faça seu dinheiro <span class="lp-render-highlight">render</span> mais.</p>
           <p class="lp-hero-sub">
-            Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira em SQLite e Radar de Dividendos inteligente em um só lugar.
+            Cotações em tempo real da B3, simulador de juros compostos, gestão completa de carteira e Radar de Dividendos inteligente em um só lugar.
           </p>
 
           <div class="lp-search-wrap">
@@ -509,7 +511,7 @@
 
           <div class="lp-quick-actions">
             <button type="button" class="btn-primary btn-sm" data-go-view="simulador">Simulador de Renda Passiva</button>
-            <button type="button" class="lp-action-pill" data-go-view="carteira">Minha Carteira (SQLite)</button>
+            <button type="button" class="lp-action-pill" data-go-view="carteira">Minha Carteira</button>
             <button type="button" class="lp-action-pill" data-go-view="radar">Radar de Dividendos</button>
           </div>
 
@@ -643,7 +645,7 @@
             <div class="lp-section-head">
               <div>
                 <h2>Gerencie sua Carteira de Investimentos</h2>
-                <p class="section-sub">Dados reais salvos no banco SQLite com acesso direto a todos os 8 módulos</p>
+                <p class="section-sub">Dados reais da sua conta com acesso direto a todos os 8 módulos</p>
               </div>
               <button type="button" class="btn-primary btn-sm" data-go-view="carteira">Acessar Minha Carteira</button>
             </div>
@@ -679,7 +681,7 @@
                 <button type="button" class="lp-mod-btn" data-go-carteira="patrimonio"><strong>Patrimônio</strong><span>Consolidação por classe</span></button>
                 <button type="button" class="lp-mod-btn" data-go-carteira="rentabilidade"><strong>Rentabilidade</strong><span>Carteira vs CDI</span></button>
                 <button type="button" class="lp-mod-btn" data-go-carteira="analise"><strong>Análise</strong><span>Saúde financeira (0–100)</span></button>
-                <button type="button" class="lp-mod-btn" data-go-carteira="lancamentos"><strong>Lançamentos</strong><span>Compras, vendas e SQLite</span></button>
+                <button type="button" class="lp-mod-btn" data-go-carteira="lancamentos"><strong>Lançamentos</strong><span>Compras, vendas e proventos</span></button>
                 <button type="button" class="lp-mod-btn" data-go-carteira="metas"><strong>Metas</strong><span>Objetivos e progresso</span></button>
               </div>
             </div>
@@ -712,7 +714,7 @@
                 <div class="lp-tool-icon" aria-hidden="true">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
                 </div>
-                <span class="kpi-tag gold-outline">SQLite</span>
+                <span class="kpi-tag gold-outline">8 módulos</span>
                 <h3>Minha Carteira Completa</h3>
                 <p>8 módulos no padrão Investidor10 com banco de dados local, cotações da B3 e metas.</p>
                 <span class="lp-tool-link">Abrir Carteira →</span>
@@ -754,7 +756,7 @@
 
               <article class="card lp-testi-card">
                 <svg class="lp-testi-quote" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Zm9 0h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7c0 2.2-1.8 4-4 4v-2a2 2 0 0 0 2-2v-3Z"/></svg>
-                <p class="lp-testi-text">"Ter a carteira salva localmente em SQLite com comparação contra o CDI e análise de saúde financeira me economiza horas de planilha."</p>
+                <p class="lp-testi-text">"Ter a carteira organizada em um só lugar com comparação contra o CDI e análise de saúde financeira me economiza horas de planilha."</p>
                 <div class="lp-testi-author">
                   <div class="lp-testi-avatar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
                   <div><strong>Camila Duarte</strong><span>Engenheira &amp; Cotista B3</span></div>
@@ -801,7 +803,7 @@
                 <h3>RendUP Pro</h3>
                 <div class="lp-price-val">R$ 29,90 <span>/mês</span></div>
                 <ul class="lp-price-list">
-                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Carteira SQLite com 8 módulos</li>
+                  <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Carteira completa com 8 módulos</li>
                   <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Radar de Dividendos Inteligente</li>
                   <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Exportação CSV e Metas</li>
                 </ul>
@@ -847,7 +849,7 @@
           <div>
             <strong class="lp-footer-wordmark">Rend<span class="brand-up">UP</span></strong>
             <span class="lp-footer-tag">INVESTIMENTOS</span>
-            <p>Simulador, Carteira em SQLite e Radar de Dividendos com cotações da B3 em tempo real.</p>
+            <p>Simulador, Carteira completa e Radar de Dividendos com cotações da B3 em tempo real.</p>
             <div class="lp-footer-social" aria-label="Redes sociais">
               <a class="lp-social-btn" href="#instagram" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
               <a class="lp-social-btn" href="#youtube" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
@@ -1375,7 +1377,7 @@
       </article>
       <section class="card">
         <div class="section-header" style="margin-bottom:14px;">
-          <div><h2>Histórico de Lançamentos</h2><p class="section-sub">Registros salvos no banco de dados SQLite (carteira.db)</p></div>
+          <div><h2>Histórico de Lançamentos</h2><p class="section-sub">Todos os seus registros de compras, vendas e proventos</p></div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <input id="lancSearchInput" type="search" class="lanc-search" placeholder="Buscar ativo..." />
             <button id="btnAddFromTx" class="btn-primary btn-sm" type="button">+ Novo Lançamento</button>
@@ -1693,7 +1695,7 @@
       <div class="modal-header">
         <div>
           <h2 id="modalAuthTitle">Acesse sua conta RendUP</h2>
-          <p class="auth-modal-sub">Salve sua carteira, alertas de dividendos e metas no banco SQLite.</p>
+          <p class="auth-modal-sub">Salve sua carteira, alertas de dividendos e metas na sua conta RendUP.</p>
         </div>
         <button id="btnCloseAuthModal" class="btn-close-modal" type="button" aria-label="Fechar">✕</button>
       </div>

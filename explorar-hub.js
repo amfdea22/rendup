@@ -271,7 +271,7 @@
   // ==================== 2. FAVORITOS (SQLite) ====================
   async function renderFavoritos() {
     hubRoot.innerHTML = `
-      ${hubHeader('Membros', 'Meus Ativos Favoritos', 'Lista de monitoramento persistida no banco SQLite com cotações da B3 em tempo real.')}
+      ${hubHeader('Membros', 'Meus Ativos Favoritos', 'Lista de monitoramento salva na sua conta com cotações da B3 em tempo real.')}
       <div class="card" style="margin-bottom:16px;">
         <form id="favForm" class="hub-filter-bar" style="margin-bottom:0;">
           <div class="hub-field"><label for="favTicker">Ticker B3</label><input id="favTicker" class="hub-input" type="text" placeholder="Ex: XPML11, BBAS3..." required /></div>
@@ -338,7 +338,7 @@
   // ==================== 3. MEU PREÇO-ALVO (SQLite) ====================
   async function renderPrecoAlvo() {
     hubRoot.innerHTML = `
-      ${hubHeader('Mais Destaques', 'Meu Preço-Alvo', 'Defina o preço-teto dos seus ativos favoritos no SQLite e veja em tempo real quando está abaixo do alvo.')}
+      ${hubHeader('Mais Destaques', 'Meu Preço-Alvo', 'Defina o preço-teto dos seus ativos favoritos e veja em tempo real quando está abaixo do alvo.')}
       <div class="card" style="margin-bottom:16px;">
         <form id="ptForm" class="hub-filter-bar" style="margin-bottom:0;">
           <div class="hub-field"><label for="ptTicker">Ticker</label><input id="ptTicker" class="hub-input" type="text" placeholder="Ex: GARE11, BBAS3" required /></div>
@@ -478,7 +478,7 @@
   // ==================== 5. AGENTE IA (ASSISTENTE) ====================
   async function renderChatIA() {
     hubRoot.innerHTML = `
-      ${hubHeader('Membros • Agente IA', 'Assistente RendUP (Chat IA)', 'Consulte sua carteira SQLite, preço justo de Graham/Bazin, Selic/CDI atual ou peça análise de qualquer ativo da B3.')}
+      ${hubHeader('Membros • Agente IA', 'Assistente RendUP (Chat IA)', 'Consulte sua carteira, preço justo de Graham/Bazin, Selic/CDI atual ou peça análise de qualquer ativo da B3.')}
       <div class="card">
         <div class="hub-pill-bar">
           <button type="button" class="hub-pill" data-ia-prompt="Analisar minha carteira atual">Analisar minha carteira</button>
@@ -487,7 +487,7 @@
           <button type="button" class="hub-pill" data-ia-prompt="Melhores FIIs e Ações por Bazin e Graham">Top Graham &amp; Bazin</button>
         </div>
         <div id="iaLog" class="hub-chat-log">
-          <div class="hub-chat-bubble bot">Olá! Sou o Assistente Financeiro do RendUP. Pergunte sobre qualquer ticker (ex.: "Analise MXRF11" ou "BBAS3"), sobre sua carteira em SQLite ou sobre Selic, CDI e IPCA.</div>
+          <div class="hub-chat-bubble bot">Olá! Sou o Assistente Financeiro do RendUP. Pergunte sobre qualquer ticker (ex.: "Analise MXRF11" ou "BBAS3"), sobre sua carteira ou sobre Selic, CDI e IPCA.</div>
         </div>
         <form id="iaForm" style="display:flex;gap:10px;">
           <input id="iaInput" class="hub-input" type="text" placeholder="Digite sua pergunta (ex: vale a pena analisar HGLG11?)..." required />
@@ -508,7 +508,7 @@
 
     const replyTo = async (q) => {
       appendMsg(q, 'user');
-      const thinking = appendMsg('Consultando dados ao vivo da B3 e SQLite...', 'bot');
+      const thinking = appendMsg('Consultando dados ao vivo da B3 e da sua carteira...', 'bot');
       const up = q.toUpperCase();
       const tickerMatch = up.match(/\b([A-Z]{4}\d{1,2})\b/);
 
@@ -586,7 +586,7 @@
       <div class="hub-grid-3">
         <article class="card">
           <span class="kpi-tag emerald">Incluído</span>
-          <h3>IRPF Automático SQLite</h3>
+          <h3>IRPF Automático</h3>
           <p style="color:var(--text-secondary);font-size:0.88rem;">Geração instantânea dos textos de Bens e Direitos e Rendimentos Isentos direto da sua carteira.</p>
           <button type="button" class="btn-primary btn-sm" data-hub-action="tool:irpf-auto">Abrir IRPF Automático</button>
         </article>
@@ -615,7 +615,7 @@
     const prov12 = port.summary?.proventos_12m || 0;
     const pat = port.summary?.patrimonio_total || 0;
     const badges = [
-      { title: 'Primeiro Aporte Registrado', desc: 'Cadastrou seu primeiro lançamento na carteira SQLite.', ok: posCount >= 1 },
+      { title: 'Primeiro Aporte Registrado', desc: 'Cadastrou seu primeiro lançamento na sua carteira.', ok: posCount >= 1 },
       { title: 'Carteira Diversificada', desc: 'Possui 3 ou mais ativos diferentes em carteira.', ok: posCount >= 3 },
       { title: 'Chuva de Dividendos', desc: 'Recebeu proventos registrados nos últimos 12 meses.', ok: prov12 > 0 },
       { title: 'Rumo aos R$ 1.000', desc: 'Atingiu R$ 1.000,00 em patrimônio acumulado.', ok: pat >= 1000 },
@@ -624,7 +624,7 @@
     ];
     const unlocked = badges.filter((b) => b.ok).length;
     hubRoot.innerHTML = `
-      ${hubHeader('Membros', 'Minhas Conquistas', `${unlocked} de ${badges.length} medalhas desbloqueadas com base nos seus dados reais no SQLite.`)}
+      ${hubHeader('Membros', 'Minhas Conquistas', `${unlocked} de ${badges.length} medalhas desbloqueadas com base nos seus dados reais.`)}
       <div class="hub-grid-3">
         ${badges.map((b) => `
           <article class="card">
@@ -704,7 +704,7 @@
     const pos = (port.classes || []).flatMap((c) => c.items || []);
     const totalProv = port.summary?.proventos_12m || 0;
     hubRoot.innerHTML = `
-      ${hubHeader('Mais Destaques', 'IRPF Automático da Minha Carteira', 'Resumo pronto para declaração anual de Imposto de Renda calculado direto dos seus lançamentos no SQLite.')}
+      ${hubHeader('Mais Destaques', 'IRPF Automático da Minha Carteira', 'Resumo pronto para declaração anual de Imposto de Renda calculado direto dos seus lançamentos.')}
       <div class="hub-kpis">
         <div class="card exp-kpi-card"><span class="exp-kpi-label">Ativos na Custódia</span><strong class="exp-kpi-val">${pos.length}</strong><span class="exp-kpi-sub">Carteira ${port.portfolio?.name || ''}</span></div>
         <div class="card exp-kpi-card"><span class="exp-kpi-label">Custo Total (Bens e Direitos)</span><strong class="exp-kpi-val">${fmtBRL.format(port.summary?.valor_investido || 0)}</strong><span class="exp-kpi-sub">Base de custo média</span></div>

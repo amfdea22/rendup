@@ -656,7 +656,7 @@
             await refreshAuthState();
             if (msgEl) {
               msgEl.className = 'cfg-msg-status ok';
-              msgEl.textContent = 'Foto atualizada na barra superior e salva no SQLite.';
+              msgEl.textContent = 'Foto atualizada na barra superior e salva com sucesso.';
             }
           }
         }
@@ -725,7 +725,7 @@
         await refreshAuthState();
         if (msgEl) {
           msgEl.className = 'cfg-msg-status ok';
-          msgEl.textContent = 'Informações pessoais salvas no banco SQLite.';
+          msgEl.textContent = 'Informações pessoais salvas com sucesso.';
         }
       } else if (msgEl) {
         msgEl.className = 'cfg-msg-status err';
@@ -780,7 +780,7 @@
     if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
     const faqs = [
       ['Como funciona a atualização das cotações da B3?', 'As cotações dos FIIs, ações, ETFs, BDRs e indicadores macro (Selic, CDI, IPCA) são consultados ao vivo via API B3/Yahoo e Banco Central no servidor local.'],
-      ['Onde minha carteira e meus lançamentos ficam salvos?', 'Todas as carteiras, compras, vendas, proventos, metas, favoritos e contas ficam armazenados localmente no banco SQLite (carteira.db).'],
+      ['Onde minha carteira e meus lançamentos ficam salvos?', 'Todas as carteiras, compras, vendas, proventos, metas, favoritos e contas ficam armazenados com segurança na sua conta RendUP.'],
       ['Como habilitar o login oficial com conta Google?', 'Acesse Configurações > Google OAuth Client ID e informe o Client ID gerado no Google Cloud Console para habilitar o botão oficial Google Identity Services.'],
       ['Como simular dividendos no Efeito Bola de Neve?', 'Clique em qualquer FII nos Rankings, Explorar ou Simulador para simular cotas inteiras, caixa acumulado e meta mensal automaticamente.'],
     ];
@@ -791,7 +791,7 @@
           <div>
             <span class="lp-badge">Conta • Ajuda</span>
             <h1>Central de Suporte RendUP</h1>
-            <p>Dúvidas frequentes sobre conta, carteira em SQLite, cotações ao vivo e ferramentas da plataforma.</p>
+            <p>Dúvidas frequentes sobre conta, carteira, cotações ao vivo e ferramentas da plataforma.</p>
           </div>
         </div>
       </div>
