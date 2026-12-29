@@ -4589,9 +4589,8 @@ body {
 #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(3) {
   background: linear-gradient(145deg, rgba(12, 74, 110, 0.72) 0%, rgba(15, 23, 42, 0.88) 100%) !important;
 }
-#viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4),
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) {
-  background: linear-gradient(145deg, #0b132b 0%, #111827 60%, #090d1a 100%) !important;
+#viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) {
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.56) 0%, rgba(30, 58, 138, 0.72) 55%, rgba(15, 23, 42, 0.86) 100%) !important;
 }
 
 [data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(1) {
@@ -4603,7 +4602,9 @@ body {
 [data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(3) {
   background: linear-gradient(145deg, rgba(240, 249, 255, 0.96) 0%, rgba(224, 242, 254, 0.92) 100%) !important;
 }
-/* (Rentabilidade card uses dark background in both themes) */
+[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) {
+  background: linear-gradient(145deg, rgba(238, 244, 255, 0.98) 0%, rgba(219, 234, 254, 0.94) 100%) !important;
+}
 
 /* Nitidez máxima nos números e textos dentro dos cards da Carteira */
 #viewCarteira .c-kpi-card *,
@@ -4664,16 +4665,6 @@ body {
   color: #1e293b !important;
   font-weight: 700;
 }
-#viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .c-kpi-label,
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .c-kpi-label,
-#viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .c-rent-item strong,
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .c-rent-item strong {
-  color: #ffffff !important;
-}
-#viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .c-rent-sub,
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .c-rent-sub {
-  color: #e2e8f0 !important;
-}
 #viewCarteira .c-rent-item {
   border: none !important;
 }
@@ -4682,8 +4673,7 @@ body {
   letter-spacing: 0.01em;
   border: none !important;
 }
-#viewCarteira .c-rent-grid .var-pill.neg,
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .var-pill.neg {
+#viewCarteira .c-rent-grid .var-pill.neg {
   background: rgba(239, 68, 68, 0.24) !important;
   color: #fecaca !important;
   border: none !important;
@@ -4693,8 +4683,7 @@ body {
   color: #b91c1c !important;
   border: none !important;
 }
-#viewCarteira .c-rent-grid .var-pill.pos,
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .var-pill.pos {
+#viewCarteira .c-rent-grid .var-pill.pos {
   background: rgba(34, 197, 94, 0.24) !important;
   color: #bbf7d0 !important;
   border: none !important;
@@ -4704,8 +4693,7 @@ body {
   color: #15803d !important;
   border: none !important;
 }
-#viewCarteira .c-rent-grid .var-pill.neutral,
-[data-theme="light"] #viewCarteira .carteira-kpi-grid .c-kpi-card:nth-child(4) .var-pill.neutral {
+#viewCarteira .c-rent-grid .var-pill.neutral {
   background: rgba(148, 163, 184, 0.24) !important;
   color: #f8fafc !important;
   border: none !important;
