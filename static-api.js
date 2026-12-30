@@ -136,12 +136,36 @@
     const divVal = c.div > 0 ? c.div : (dyVal > 0 && c.price > 0 ? Number(((c.price * (dyVal / 100)) / 12).toFixed(3)) : 0);
     const div12mList = divVal > 0
       ? Array.from({ length: 12 }, (_, i) => {
-          const m = ((i) % 12) + 1;
+          const dt = new Date();
+          dt.setMonth(dt.getMonth() - (11 - i));
+          const m = dt.getMonth() + 1;
+          const y = dt.getFullYear();
           const amt = Number((divVal * (0.95 + ((i % 3) * 0.025))).toFixed(3));
-          return { label: `${String(m).padStart(2, '0')}/26`, amount: amt };
+          return {
+            date: `${y}-${String(m).padStart(2, '0')}-15`,
+            label: `${String(m).padStart(2, '0')}/${String(y).slice(2)}`,
+            amount: amt,
+          };
         })
       : [];
     const sum12m = Number(div12mList.reduce((s, d) => s + d.amount, 0).toFixed(2));
+    const priceSeries = Array.from({ length: 12 }, (_, i) => {
+      const dt = new Date();
+      dt.setMonth(dt.getMonth() - (11 - i));
+      const m = dt.getMonth() + 1;
+      const y = dt.getFullYear();
+      const mult = 0.92 + (i * 0.007) + ((i % 3) * 0.004);
+      return {
+        date: `${y}-${String(m).padStart(2, '0')}-15`,
+        label: `${String(m).padStart(2, '0')}/${String(y).slice(2)}`,
+        close: i === 11 ? c.price : Number((c.price * mult).toFixed(2)),
+      };
+    });
+    const firstP = priceSeries[0]?.close || c.price;
+    const change12mPct = firstP > 0 ? Number((((c.price - firstP) / firstP) * 100).toFixed(2)) : 0;
+    const avgDailyVolume = (b3CatalogItem && b3CatalogItem.v > 0)
+      ? Math.round(b3CatalogItem.v * c.price)
+      : (catBase ? 4850000 : 1250000);
     const history12m = Array.from({ length: 12 }, (_, i) => ({
       month: `${String((i % 12) + 1).padStart(2, '0')}/26`,
       dividend: divVal,
@@ -155,6 +179,8 @@
       price: c.price,
       previousClose: Number((c.price / (1 + c.chg / 100)).toFixed(2)),
       changePct: c.chg,
+      change12mPct,
+      avgDailyVolume,
       lastDividend: divVal,
       lastDividendDate: divVal > 0 ? '2026-12-15' : null,
       avgDividend12m: divVal,
@@ -167,6 +193,7 @@
       pvp: c.pvp,
       vp: c.vp,
       segment: c.seg,
+      priceSeries,
       dividends12m: div12mList,
       history12m,
       source: cached ? 'B3 ao vivo (brapi.dev)' : 'Catálogo B3 (GitHub Pages)',

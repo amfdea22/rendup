@@ -508,9 +508,8 @@
     labelIdxs.forEach((idx) => {
       const p = series[idx];
       if (!p) return;
-      const [yy, mm] = p.date.split('-');
       const txt = svgEl('text', { x: xFor(idx), y: H - 10, 'text-anchor': 'middle', fill: axisFill, 'font-size': 11 });
-      txt.textContent = `${mm}/${yy.slice(2)}`;
+      txt.textContent = p.date ? (() => { const [yy, mm] = String(p.date).split('-'); return `${mm}/${yy.slice(2)}`; })() : (p.label || '');
       svg.appendChild(txt);
     });
   }
@@ -759,7 +758,8 @@
       .reverse()
       .map((d) => {
         const dyM = live.price ? ((d.amount / live.price) * 100).toFixed(2).replace('.', ',') + '%' : '--';
-        return `<tr><td>${d.date.split('-').reverse().join('/')}</td><td>${fmtBRL.format(d.amount)}</td><td class="positive">${dyM}</td></tr>`;
+        const dStr = d.date ? d.date.split('-').reverse().join('/') : (d.label || '--');
+        return `<tr><td>${dStr}</td><td>${fmtBRL.format(d.amount)}</td><td class="positive">${dyM}</td></tr>`;
       })
       .join('') || '<tr><td colspan="3">Sem proventos registrados nos últimos 12M.</td></tr>';
 
@@ -877,6 +877,10 @@
     }
     openFiiDetail(ticker);
   };
+
+  window.addEventListener('rendup:b3catalog', () => {
+    renderCatalog();
+  });
 
   renderCatalog();
   enrichPopularPrices();
