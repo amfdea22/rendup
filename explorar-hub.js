@@ -991,32 +991,229 @@
   }
 
   // ==================== 8. CARTEIRAS RECOMENDADAS & GURUS ====================
-  function renderCarteirasRecomendadas(isGurus = false) {
+  async function renderCarteirasRecomendadas(isGurus = false) {
+    syncAssetsFromB3Catalog();
     const decks = isGurus ? [
-      { name: 'Método Luiz Barsi (BESST)', focus: 'Ações previdenciárias com dividendos crescentes', tickers: ['BBAS3 (30%)', 'TAEE11 (25%)', 'BBSE3 (25%)', 'ITSA4 (20%)'] },
-      { name: 'Fórmula de Benjamin Graham', focus: 'Margem de segurança com P/L × P/VP abaixo de 22,5', tickers: ['BBAS3 (30%)', 'VALE3 (25%)', 'SAPR11 (25%)', 'PETR4 (20%)'] },
-      { name: 'Estratégia Décio Bazin', focus: 'DY mínimo de 6% em dinheiro e baixo endividamento', tickers: ['PETR4 (25%)', 'TAEE11 (25%)', 'BBAS3 (25%)', 'CSMG3 (25%)'] },
-      { name: 'Qualidade & Fosso (Buffett BR)', focus: 'ROE elevado e liderança de mercado no longo prazo', tickers: ['WEGE3 (35%)', 'BBSE3 (25%)', 'ITSA4 (20%)', 'HGLG11 (20%)'] },
+      {
+        id: 'barsi',
+        name: 'Método Luiz Barsi (BESST)',
+        author: 'Luiz Barsi Filho',
+        focus: 'Ações previdenciárias em setores perenes (Bancos, Energia, Seguros, Saneamento) focadas em dividendos crescentes.',
+        rule: 'Foco: Renda passiva vitalícia & Preço-Teto',
+        items: [
+          { ticker: 'BBAS3', w: 30 },
+          { ticker: 'TAEE11', w: 25 },
+          { ticker: 'BBSE3', w: 25 },
+          { ticker: 'ITSA4', w: 20 },
+        ],
+      },
+      {
+        id: 'graham',
+        name: 'Fórmula de Benjamin Graham',
+        author: 'Benjamin Graham',
+        focus: 'Valor intrínseco e margem de segurança buscando P/L × P/VP abaixo de 22,5 com lucros consistentes.',
+        rule: 'Foco: Valor Intrínseco (√22,5×LPA×VPA)',
+        items: [
+          { ticker: 'BBAS3', w: 30 },
+          { ticker: 'VALE3', w: 25 },
+          { ticker: 'SAPR11', w: 25 },
+          { ticker: 'PETR4', w: 20 },
+        ],
+      },
+      {
+        id: 'bazin',
+        name: 'Estratégia Décio Bazin',
+        author: 'Décio Bazin',
+        focus: 'Cash Yield mínimo de 6% a.a. com preço abaixo do Teto Bazin (Dividendo 12M ÷ 0,06) e baixo endividamento.',
+        rule: 'Foco: DY ≥ 6% a.a. & Teto Bazin',
+        items: [
+          { ticker: 'PETR4', w: 25 },
+          { ticker: 'TAEE11', w: 25 },
+          { ticker: 'BBAS3', w: 25 },
+          { ticker: 'CSMG3', w: 25 },
+        ],
+      },
+      {
+        id: 'buffett',
+        name: 'Qualidade & Fosso (Buffett BR)',
+        author: 'Warren Buffett (Adaptado B3)',
+        focus: 'Empresas e FIIs líderes com ROE elevado, fosso econômico defensável e geração de caixa previsível.',
+        rule: 'Foco: ROE Alto & Longo Prazo',
+        items: [
+          { ticker: 'WEGE3', w: 35 },
+          { ticker: 'BBSE3', w: 25 },
+          { ticker: 'ITSA4', w: 20 },
+          { ticker: 'HGLG11', w: 20 },
+        ],
+      },
     ] : [
-      { name: 'Renda Mensal em FIIs', focus: 'Equilíbrio entre Tijolo, Papel e Shoppings da B3', tickers: ['GARE11 (25%)', 'MXRF11 (25%)', 'HGLG11 (25%)', 'XPML11 (25%)'] },
-      { name: 'Dividendos Perenes B3', focus: 'Forte geração de caixa com proventos trimestrais e mensais', tickers: ['BBAS3 (30%)', 'TAEE11 (25%)', 'BBSE3 (25%)', 'KNCR11 (20%)'] },
-      { name: 'Valor & Margem de Segurança', focus: 'Ativos descontados em P/VP e P/L historicamente baixos', tickers: ['GARE11 (25%)', 'SAPR11 (25%)', 'ABCB4 (25%)', 'VISC11 (25%)'] },
-      { name: 'Crescimento + Proteção', focus: 'Combinação de expansão industrial com logística AAA', tickers: ['WEGE3 (30%)', 'KEPL3 (25%)', 'BTLG11 (25%)', 'KNRI11 (20%)'] },
+      {
+        id: 'fiis-renda',
+        name: 'Renda Mensal em FIIs',
+        author: 'RendUP Modelos',
+        focus: 'Equilíbrio entre Tijolo, Papel (CRI) e Shoppings da B3 com distribuição mensal isenta de IR.',
+        rule: 'Foco: Renda Mensal Isenta',
+        items: [
+          { ticker: 'GARE11', w: 25 },
+          { ticker: 'MXRF11', w: 25 },
+          { ticker: 'HGLG11', w: 25 },
+          { ticker: 'XPML11', w: 25 },
+        ],
+      },
+      {
+        id: 'div-perenes',
+        name: 'Dividendos Perenes B3',
+        author: 'RendUP Modelos',
+        focus: 'Forte geração de caixa combinando ações previdenciárias e FIIs de crédito high grade.',
+        rule: 'Foco: Fluxo de Caixa Previsível',
+        items: [
+          { ticker: 'BBAS3', w: 30 },
+          { ticker: 'TAEE11', w: 25 },
+          { ticker: 'BBSE3', w: 25 },
+          { ticker: 'KNCR11', w: 20 },
+        ],
+      },
+      {
+        id: 'valor-seg',
+        name: 'Valor & Margem de Segurança',
+        author: 'RendUP Modelos',
+        focus: 'Ativos negociados com desconto patrimonial (P/VP) e múltiplos P/L historicamente atrativos.',
+        rule: 'Foco: Desconto Patrimonial',
+        items: [
+          { ticker: 'GARE11', w: 25 },
+          { ticker: 'SAPR11', w: 25 },
+          { ticker: 'ABCB4', w: 25 },
+          { ticker: 'VISC11', w: 25 },
+        ],
+      },
+      {
+        id: 'cresc-prot',
+        name: 'Crescimento + Proteção',
+        author: 'RendUP Modelos',
+        focus: 'Combinação de expansão industrial exportadora com galpões logísticos e renda urbana AAA.',
+        rule: 'Foco: Ganho de Capital + Renda',
+        items: [
+          { ticker: 'WEGE3', w: 30 },
+          { ticker: 'KEPL3', w: 25 },
+          { ticker: 'BTLG11', w: 25 },
+          { ticker: 'KNRI11', w: 20 },
+        ],
+      },
     ];
+
+    const allTickers = [...new Set(decks.flatMap((d) => d.items.map((i) => i.ticker)))];
+    const targetAssets = allTickers.map((tk) => ASSETS.find((a) => a.ticker === tk)).filter(Boolean);
+    await enrichAssetsBatch(targetAssets);
+
+    const resolveAsset = (tk) => {
+      const a = ASSETS.find((x) => x.ticker === tk);
+      const b3 = window.RENDUP_B3_CATALOG_MAP && window.RENDUP_B3_CATALOG_MAP[tk];
+      if (a) {
+        return {
+          ...a,
+          price: b3 && b3.p > 0 ? b3.p : a.price,
+          changePct: b3 && typeof b3.ch === 'number' ? b3.ch : (a.changePct || 0),
+        };
+      }
+      return { ticker: tk, name: (b3 && b3.n) || tk, cls: 'Ações', price: (b3 && b3.p) || 10, dy: 6, pvp: 1, pl: 8, roe: 15, div: 0.6, changePct: (b3 && b3.ch) || 0 };
+    };
+
+    const title = isGurus ? 'Carteira dos Gurus' : 'Carteiras Recomendadas (Modelo)';
+    const sub = isGurus
+      ? 'Estratégias clássicas de grandes investidores sincronizadas em tempo real com cotações, DY e múltiplos da B3.'
+      : 'Modelos educativos por objetivo sincronizados com cotações ao vivo da B3.';
+
     hubRoot.innerHTML = `
-      ${hubHeader(isGurus ? 'Mais Destaques • Novo' : 'Mais Destaques', isGurus ? 'Carteira dos Gurus' : 'Carteiras Recomendadas (Modelo)', isGurus ? 'Inspirações clássicas adaptadas ao mercado brasileiro de B3.' : 'Modelos educativos por objetivo para inspirar sua alocação.')}
-      <div class="hub-grid-2">
-        ${decks.map((d) => `
-          <article class="card">
-            <h3 style="margin-top:0;">${d.name}</h3>
-            <p style="color:var(--text-secondary);font-size:0.86rem;">${d.focus}</p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-              ${d.tickers.map((t) => `<span class="exp-fii-cat">${t}</span>`).join('')}
-            </div>
-          </article>
-        `).join('')}
+      ${hubHeader(isGurus ? 'Mais Destaques • B3 Sincronizada' : 'Mais Destaques', title, sub)}
+      <div id="guruTopKpis" class="hub-kpis"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="ag-filter-bar" style="margin-bottom:0;">
+          <div class="hub-field" style="min-width:240px;">
+            <label for="guruCapitalInput">Simular aporte nas estratégias (R$)</label>
+            <input id="guruCapitalInput" class="hub-input" type="number" min="100" step="500" value="10000" />
+          </div>
+          <span class="prov-alert-sub">Ajuste o valor para calcular cotas, alocação por ativo e renda mensal estimada em dividendos.</span>
+        </div>
       </div>
+      <div id="guruDecksGrid" class="hub-grid-2"></div>
     `;
+
+    const draw = () => {
+      const capital = Math.max(0, parseFloat(document.getElementById('guruCapitalInput')?.value) || 10000);
+      const computed = decks.map((d) => {
+        const rows = d.items.map((it) => {
+          const m = resolveAsset(it.ticker);
+          const allocVal = capital * (it.w / 100);
+          const estShares = m.price > 0 ? Math.floor(allocVal / m.price) : 0;
+          const annualDiv = estShares * (m.div || (m.price * ((m.dy || 0) / 100)));
+          const bazinMax = (m.div || 0) > 0 ? m.div / 0.06 : 0;
+          const underBazin = bazinMax > 0 && m.price <= bazinMax;
+          return { ...m, w: it.w, allocVal, estShares, annualDiv, bazinMax, underBazin };
+        });
+        const weightedDy = rows.reduce((s, r) => s + ((r.dy || 0) * (r.w / 100)), 0);
+        const weightedPl = rows.reduce((s, r) => s + ((r.pl || 8) * (r.w / 100)), 0);
+        const weightedChg = rows.reduce((s, r) => s + ((r.changePct || 0) * (r.w / 100)), 0);
+        const estAnnualIncome = rows.reduce((s, r) => s + r.annualDiv, 0);
+        const estMonthlyIncome = estAnnualIncome / 12;
+        return { ...d, rows, weightedDy, weightedPl, weightedChg, estAnnualIncome, estMonthlyIncome };
+      });
+
+      const bestDyDeck = [...computed].sort((a, b) => b.weightedDy - a.weightedDy)[0];
+      const bestIncomeDeck = [...computed].sort((a, b) => b.estMonthlyIncome - a.estMonthlyIncome)[0];
+
+      document.getElementById('guruTopKpis').innerHTML = `
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Estratégias Ativas</span><strong class="exp-kpi-val">${computed.length}</strong><span class="exp-kpi-sub">Dados B3 ao vivo</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Maior DY Ponderado</span><strong class="exp-kpi-val positive">${fmtPct(bestDyDeck.weightedDy)} a.a.</strong><span class="exp-kpi-sub">${bestDyDeck.author}</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Maior Renda Estimada</span><strong class="exp-kpi-val positive">${fmtBRL.format(bestIncomeDeck.estMonthlyIncome)}/mês</strong><span class="exp-kpi-sub">Aporte de ${fmtBRL.format(capital)}</span></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Ativos Sincronizados</span><strong class="exp-kpi-val">${allTickers.length}</strong><span class="exp-kpi-sub">Cotações e múltiplos B3</span></div>
+      `;
+
+      document.getElementById('guruDecksGrid').innerHTML = computed.map((d) => `
+        <article class="card guru-card">
+          <div class="guru-card-head">
+            <div>
+              <span class="kpi-tag neutral">${d.rule}</span>
+              <h3 style="margin:8px 0 4px;">${d.name}</h3>
+              <p style="color:var(--text-secondary);font-size:0.83rem;margin:0;">${d.focus}</p>
+            </div>
+          </div>
+          <div class="guru-metrics-strip">
+            <div><span>DY Ponderado</span><strong class="positive">${fmtPct(d.weightedDy)}</strong></div>
+            <div><span>Renda Mensal Est.</span><strong class="positive">${fmtBRL.format(d.estMonthlyIncome)}</strong></div>
+            <div><span>P/L Médio</span><strong>${fmtNum(d.weightedPl, 1)}x</strong></div>
+            <div><span>Var. Hoje</span><strong class="${d.weightedChg >= 0 ? 'positive' : 'negative'}">${fmtPct(d.weightedChg, true)}</strong></div>
+          </div>
+          <div class="table-scroll">
+            <table class="guru-table">
+              <thead><tr><th>Ativo</th><th>Peso</th><th>Cotação B3</th><th>DY 12M</th><th>Cotas Est.</th><th>Status Bazin</th><th>Ação</th></tr></thead>
+              <tbody>
+                ${d.rows.map((r) => {
+                  const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(r.ticker, r.cls) : '';
+                  return `
+                    <tr>
+                      <td><div class="asset-ticker-cell">${ico}<strong>${r.ticker}</strong></div></td>
+                      <td><strong>${r.w}%</strong></td>
+                      <td>${fmtBRL.format(r.price)}</td>
+                      <td class="positive"><strong>${fmtPct(r.dy)}</strong></td>
+                      <td>${r.estShares} (${fmtBRL.format(r.allocVal)})</td>
+                      <td><span class="var-pill ${r.underBazin ? 'pos' : 'neutral'}">${r.underBazin ? 'Abaixo Teto' : 'Em Linha'}</span></td>
+                      <td><button type="button" class="btn-sim-link" data-guru-sim="${r.ticker}">Simular</button></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `).join('');
+
+      hubRoot.querySelectorAll('[data-guru-sim]').forEach((btn) => {
+        btn.addEventListener('click', () => goSimTicker(btn.dataset.guruSim));
+      });
+    };
+
+    document.getElementById('guruCapitalInput')?.addEventListener('input', draw);
+    draw();
   }
 
   // ==================== 9. IRPF AUTOMÁTICO (SQLite) ====================

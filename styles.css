@@ -5334,3 +5334,42 @@ body {
   font-weight: 600;
   color: var(--emerald);
 }
+
+/* Carteira dos Gurus & Modelos sincronizados */
+.guru-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+[data-theme="light"] .guru-metrics-strip {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.guru-metrics-strip span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.guru-metrics-strip strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.guru-table th,
+.guru-table td {
+  padding: 7px 8px;
+  font-size: 0.76rem;
+}
+
+@media (max-width: 720px) {
+  .guru-metrics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
