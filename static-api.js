@@ -518,14 +518,16 @@
             for (let i = 0; i < asc.length; i += step) {
               const d = asc[i];
               const dt = new Date(Number(d.timestamp) * 1000);
+              const dateIso = dt.toISOString().slice(0, 10);
               const lbl = `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getFullYear()).slice(2)}`;
               const cl = Number(parseFloat(d.bid).toFixed(2));
-              if (cl > 0) series.push({ label: lbl, close: cl });
+              if (cl > 0) series.push({ date: dateIso, label: lbl, close: cl });
             }
             const lastPt = asc[asc.length - 1];
             if (lastPt && series.length) {
               const dt = new Date(Number(lastPt.timestamp) * 1000);
               series[series.length - 1] = {
+                date: dt.toISOString().slice(0, 10),
                 label: `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getFullYear()).slice(2)}`,
                 close: price,
               };
@@ -542,7 +544,7 @@
           dt.setMonth(dt.getMonth() - (11 - i));
           const lbl = `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getFullYear()).slice(2)}`;
           const factor = 0.94 + (i * 0.0055);
-          return { label: lbl, close: i === 11 ? price : Number((price * factor).toFixed(2)) };
+          return { date: dt.toISOString().slice(0, 10), label: lbl, close: i === 11 ? price : Number((price * factor).toFixed(2)) };
         });
       }
       const firstClose = series[0].close || price;
@@ -575,6 +577,7 @@
         const dt = new Date();
         dt.setMonth(dt.getMonth() - (11 - i));
         return {
+          date: dt.toISOString().slice(0, 10),
           label: `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getFullYear()).slice(2)}`,
           close: Number((base.price * m).toFixed(2)),
         };

@@ -142,8 +142,8 @@
     [0, Math.floor(series.length / 3), Math.floor((series.length * 2) / 3), series.length - 1].forEach((idx) => {
       const p = series[idx];
       if (!p) return;
-      const [yy, mm] = p.date.split('-');
-      out += `<text x="${xFor(idx)}" y="${H - 10}" text-anchor="middle" fill="${axisFill}" font-size="11" font-family="Montserrat, sans-serif">${mm}/${yy.slice(2)}</text>`;
+      const lbl = p.date ? (() => { const [yy, mm] = String(p.date).split('-'); return `${mm}/${yy.slice(2)}`; })() : (p.label || '');
+      out += `<text x="${xFor(idx)}" y="${H - 10}" text-anchor="middle" fill="${axisFill}" font-size="11" font-family="Montserrat, sans-serif">${lbl}</text>`;
     });
     svgEl.innerHTML = out;
   }
