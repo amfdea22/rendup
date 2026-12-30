@@ -549,6 +549,11 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>Agenda de Dividendos</span>
         </button>
+        <button type="button" class="mega-item" data-fii-act="tool:historico-proventos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+          <span>Histórico de Proventos Pagos</span>
+          <span class="mega-badge-new">Novo</span>
+        </button>
         <button type="button" class="mega-item" data-fii-act="view:radar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/></svg>
           <span>Radar de Dividendos Inteligentes</span>

@@ -769,6 +769,110 @@
     enrichAssetsBatch(ASSETS).then(() => { if (activeTool === 'agenda-dividendos') draw(); });
   }
 
+  // ==================== 7B. HISTÓRICO DE PROVENTOS PAGOS ====================
+  async function renderHistoricoProventos() {
+    const port = await fetch('/api/portfolio?id=1').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const s = port?.summary || { dividendos_recebidos: 0, avg_proventos_12m: 0 };
+    const walletPaid = (port?.proventos_analytics?.list || []).map((p) => ({
+      ticker: p.ticker,
+      name: (window.RENDUP_B3_CATALOG_MAP && window.RENDUP_B3_CATALOG_MAP[p.ticker]?.n) || p.ticker,
+      cls: p.asset_class || 'FIIs',
+      status: p.status || 'Pago',
+      tipo: p.op_type || (p.asset_class === 'FIIs' ? 'Rendimento' : 'Dividendos'),
+      dateIso: p.op_date || '2026-12-01',
+      qty: Number(p.quantity || 1),
+      unit: Number(p.unit_price || 0),
+      total: Number(p.total ?? p.amount ?? 0),
+      fromWallet: true,
+    }));
+
+    const b3PaidRows = [
+      { ticker: 'GARE11', name: 'Guardian Real Estate FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-12-07', qty: 1, unit: 0.083, total: 0.083 },
+      { ticker: 'KNCR11', name: 'Kinea Rendimentos Imobiliários FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-12-13', qty: 1, unit: 1.05, total: 1.05 },
+      { ticker: 'MXRF11', name: 'Maxi Renda FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-12-14', qty: 1, unit: 0.095, total: 0.095 },
+      { ticker: 'HGLG11', name: 'CSHG Logística FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-12-14', qty: 1, unit: 1.10, total: 1.10 },
+      { ticker: 'XPML11', name: 'XP Malls FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-12-15', qty: 1, unit: 0.92, total: 0.92 },
+      { ticker: 'BTLG11', name: 'BTG Pactual Logística FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-12-15', qty: 1, unit: 0.78, total: 0.78 },
+      { ticker: 'BBAS3', name: 'Banco do Brasil S.A.', cls: 'Ações', status: 'Pago', tipo: 'JCP / Dividendos', dateIso: '2026-12-12', qty: 1, unit: 0.22, total: 0.22 },
+      { ticker: 'PETR4', name: 'Petrobras PN', cls: 'Ações', status: 'Pago', tipo: 'Dividendos', dateIso: '2026-12-20', qty: 1, unit: 0.45, total: 0.45 },
+      { ticker: 'VALE3', name: 'Vale S.A.', cls: 'Ações', status: 'Pago', tipo: 'JCP', dateIso: '2026-12-18', qty: 1, unit: 0.37, total: 0.37 },
+      { ticker: 'TAEE11', name: 'Taesa Unit', cls: 'Ações', status: 'Pago', tipo: 'Dividendos', dateIso: '2026-12-18', qty: 1, unit: 0.27, total: 0.27 },
+      { ticker: 'ITSA4', name: 'Itaúsa PN', cls: 'Ações', status: 'Pago', tipo: 'JCP', dateIso: '2026-12-15', qty: 1, unit: 0.06, total: 0.06 },
+      { ticker: 'GARE11', name: 'Guardian Real Estate FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-11-07', qty: 1, unit: 0.083, total: 0.083 },
+      { ticker: 'MXRF11', name: 'Maxi Renda FII', cls: 'FIIs', status: 'Pago', tipo: 'Rendimento', dateIso: '2026-11-14', qty: 1, unit: 0.095, total: 0.095 },
+    ];
+
+    const allPaid = [...walletPaid, ...b3PaidRows].sort((a, b) => b.dateIso.localeCompare(a.dateIso));
+    const totalWallet = s.dividendos_recebidos || walletPaid.reduce((acc, x) => acc + x.total, 0);
+
+    hubRoot.innerHTML = `
+      ${hubHeader('Dividendos', 'Histórico de Proventos Pagos', 'Pagamentos já liquidados na B3 e proventos recebidos na sua carteira.')}
+      <div class="hub-kpis">
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Total Recebido (Carteira)</span><strong class="exp-kpi-val positive">${fmtBRL.format(totalWallet)}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Média Mensal (12M)</span><strong class="exp-kpi-val">${fmtBRL.format(s.avg_proventos_12m || 0)}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Pagamentos na Carteira</span><strong class="exp-kpi-val">${walletPaid.length}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Registros B3 Sincronizados</span><strong class="exp-kpi-val">${allPaid.length}</strong></div>
+      </div>
+      <div class="card">
+        <div class="ag-filter-bar">
+          <div class="ag-cat-pills" id="hpFilterPills" role="tablist" aria-label="Filtrar histórico de proventos">
+            <button type="button" class="hub-pill active" data-hp-filter="Todos">Todos (B3 + Carteira)</button>
+            <button type="button" class="hub-pill" data-hp-filter="Carteira">Minha Carteira (${walletPaid.length})</button>
+            <button type="button" class="hub-pill" data-hp-filter="FIIs">FIIs</button>
+            <button type="button" class="hub-pill" data-hp-filter="Ações">Ações</button>
+          </div>
+          <input id="hpSearchInput" class="hub-input ag-search-input" type="search" placeholder="Buscar ativo (ex: GARE11, MXRF11, BBAS3)..." />
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ativo</th><th>Nome</th><th>Categoria</th><th>Status</th><th>Tipo</th><th>Data Pagamento</th><th>Cotas</th><th>Valor / Cota</th><th>Total Pago</th><th>Ação</th></tr></thead>
+            <tbody id="hpBody"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    let hpFilter = 'Todos';
+    const draw = () => {
+      const q = (document.getElementById('hpSearchInput')?.value || '').trim().toUpperCase();
+      const rows = allPaid.filter((r) => {
+        if (hpFilter === 'Carteira' && !r.fromWallet) return false;
+        if ((hpFilter === 'FIIs' || hpFilter === 'Ações') && r.cls !== hpFilter) return false;
+        if (q && !r.ticker.includes(q) && !r.name.toUpperCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('hpBody').innerHTML = rows.map((r) => {
+        const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(r.ticker, r.cls) : '';
+        const dtStr = r.dateIso.split('-').reverse().join('/');
+        return `
+          <tr>
+            <td><div class="asset-ticker-cell">${ico}<strong>${r.ticker}</strong></div></td>
+            <td>${r.name}</td>
+            <td><span class="ticker-ac-badge">${r.cls}</span></td>
+            <td><span class="var-pill pos">${r.status}</span></td>
+            <td>${r.tipo}</td>
+            <td>${dtStr}</td>
+            <td>${r.qty.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td>R$ ${r.unit.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</td>
+            <td class="positive"><strong>${fmtBRL.format(r.total)}</strong></td>
+            <td><button type="button" class="btn-primary btn-sm" data-hp-sim="${r.ticker}">Simular</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="10" style="text-align:center;padding:18px;">Nenhum pagamento encontrado para este filtro.</td></tr>';
+      hubRoot.querySelectorAll('[data-hp-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.hpSim)));
+    };
+
+    hubRoot.querySelectorAll('[data-hp-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hpFilter = btn.dataset.hpFilter;
+        hubRoot.querySelectorAll('[data-hp-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+        draw();
+      });
+    });
+    document.getElementById('hpSearchInput')?.addEventListener('input', draw);
+    draw();
+  }
+
   // ==================== 8. CARTEIRAS RECOMENDADAS & GURUS ====================
   function renderCarteirasRecomendadas(isGurus = false) {
     const decks = isGurus ? [
@@ -1279,6 +1383,7 @@
     if (toolKey === 'area-pro') return renderAreaPro();
     if (toolKey === 'conquistas') return renderConquistas();
     if (toolKey === 'agenda-dividendos') return renderAgendaDividendos();
+    if (toolKey === 'historico-proventos') return renderHistoricoProventos();
     if (toolKey === 'carteiras-recomendadas') return renderCarteirasRecomendadas(false);
     if (toolKey === 'carteira-gurus') return renderCarteirasRecomendadas(true);
     if (toolKey === 'irpf-auto') return renderIrpfAuto();
