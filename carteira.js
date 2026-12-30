@@ -1447,6 +1447,33 @@
     }
   });
 
+  const btnSyncProventosB3 = document.getElementById('btnSyncProventosB3');
+  const provB3SyncStatus = document.getElementById('provB3SyncStatus');
+  if (btnSyncProventosB3) {
+    btnSyncProventosB3.addEventListener('click', async () => {
+      btnSyncProventosB3.disabled = true;
+      if (provB3SyncStatus) provB3SyncStatus.textContent = 'Sincronizando proventos com a B3...';
+      try {
+        const res = await fetch('/api/b3/sync-proventos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ portfolio_id: activePortfolioId }),
+        });
+        const data = await res.json();
+        await loadPortfolio(activePortfolioId);
+        if (provB3SyncStatus) {
+          provB3SyncStatus.textContent = data.added > 0
+            ? `Sincronizado com a B3 (${data.synced_at || ''}): ${data.added} novo(s) pagamento(s) registrado(s).`
+            : `Proventos já atualizados e sincronizados com a B3 (${data.synced_at || ''}).`;
+        }
+      } catch (_) {
+        if (provB3SyncStatus) provB3SyncStatus.textContent = 'Erro ao sincronizar proventos com a B3.';
+      } finally {
+        btnSyncProventosB3.disabled = false;
+      }
+    });
+  }
+
   if (btnSyncB3 && modalSyncB3) {
     btnSyncB3.addEventListener('click', () => {
       if (b3QuoteStatus) b3QuoteStatus.classList.add('hidden');

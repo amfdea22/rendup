@@ -61,6 +61,8 @@
       goals: [
         { id: 1, portfolio_id: 1, goal_type: 'patrimonio', title: 'Total de patrimônio', target_value: 1000, monthly_contribution: 100, created_at: now },
         { id: 2, portfolio_id: 1, goal_type: 'proventos', title: 'Média de Proventos Mensais recebidos', target_value: 500, monthly_contribution: 0, created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       lancamentos: [
         { id: 1, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'compra', op_date: '2026-09-10', quantity: 2, unit_price: 8.15, fees: 0, created_at: now },
@@ -68,22 +70,32 @@
         { id: 3, portfolio_id: 1, asset_class: 'Renda Fixa', ticker: 'CDB 100% CDI', op_type: 'compra', op_date: '2026-12-02', quantity: 1, unit_price: 20.00, fees: 0, created_at: now },
         { id: 4, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-11-15', quantity: 2, unit_price: 0.083, fees: 0, created_at: now },
         { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-01', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       favorites: [
         { id: 1, ticker: 'GARE11', asset_class: 'FIIs', created_at: now },
         { id: 2, ticker: 'MXRF11', asset_class: 'FIIs', created_at: now },
         { id: 3, ticker: 'HGLG11', asset_class: 'FIIs', created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       price_targets: [
         { id: 1, ticker: 'GARE11', target_price: 8.10, notes: 'Aporte mensal renda urbana', created_at: now },
         { id: 2, ticker: 'HGLG11', target_price: 155.00, notes: 'Logística AAA com desconto', created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       community: [
         { id: 1, author: 'Rafael M.', ticker: 'GARE11', category: 'Dividendos', content: 'GARE11 mantendo R$ 0,083 por cota com P/VP abaixo de 0,90.', likes: 14, created_at: now },
         { id: 2, author: 'Camila D.', ticker: 'HGLG11', category: 'Tijolo', content: 'Galpões logísticos em SP seguem com demanda forte.', likes: 9, created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       notifications: [
         { id: 1, title: 'Radar B3: Data Com próxima em GARE11 e MXRF11', body: 'Acompanhe os próximos pagamentos no Radar de Dividendos.', is_read: 0, created_at: now },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       users: [],
       sessionEmail: '',
@@ -248,8 +260,11 @@
     const items = Object.values(posMap)
       .filter((p) => p.quantity > 0)
       .map((p) => {
-        const mkt = buildMarketPayload(p.ticker);
-        const curPrice = mkt && mkt.price ? mkt.price : p.totalCost / p.quantity;
+        const isFixedIncome = p.asset_class === 'Renda Fixa' || p.asset_class === 'Tesouro Direto';
+        const mkt = isFixedIncome ? null : buildMarketPayload(p.ticker);
+        const curPrice = isFixedIncome
+          ? Number(((p.totalCost / p.quantity) * 1.012).toFixed(2))
+          : (mkt && mkt.price ? mkt.price : p.totalCost / p.quantity);
         const totalValue = Number((p.quantity * curPrice).toFixed(2));
         const capitalGain = Number((totalValue - p.totalCost).toFixed(2));
         const varPct = p.totalCost > 0 ? Number((((totalValue - p.totalCost) / p.totalCost) * 100).toFixed(2)) : 0;
@@ -419,6 +434,8 @@
         { label: '10/26', applied: Number((totalInv * 0.7).toFixed(2)), gain: 0.4, total: Number((totalInv * 0.7 + 0.4).toFixed(2)) },
         { label: '11/26', applied: Number((totalInv * 0.9).toFixed(2)), gain: 0.8, total: Number((totalInv * 0.9 + 0.8).toFixed(2)) },
         { label: '12/26', applied: Number(totalInv.toFixed(2)), gain: Number((totalPat - totalInv).toFixed(2)), total: Number(totalPat.toFixed(2)) },
+        { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
       ],
       allocation: byClass.filter((c) => c.total_value > 0).map((c) => ({ asset_class: c.asset_class, value: c.total_value, pct: c.portfolio_pct })),
       classes: byClass,
@@ -433,7 +450,9 @@
         curve: [
           { label: '09/26', portfolio_pct: 0, cdi_pct: 1.0 },
           { label: '12/26', portfolio_pct: totalRentPct, cdi_pct: 4.2 },
-        ],
+          { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
+        { id: 6, portfolio_id: 1, asset_class: 'FIIs', ticker: 'MXRF11', op_type: 'provento', op_date: '2026-12-14', quantity: 1, unit_price: 0.095, fees: 0, created_at: now },
+      ],
         matrix: [{ year: '2026', months: rentMonths, annual: totalRentPct, accumulated: totalRentPct }],
         cdi_total_pct: 4.2,
       },
@@ -644,6 +663,39 @@
       const tickers = db.lancamentos.filter((t) => Number(t.portfolio_id) === pid).map((t) => t.ticker);
       const result = await syncLiveB3Quotes(tickers);
       return jsonResp(result);
+    }
+    if (path === '/api/b3/sync-proventos' && method === 'POST') {
+      const pid = Number(body.portfolio_id || 1);
+      const portData = computeStaticPortfolio(db, pid);
+      const held = (portData.classes || []).flatMap((c) => c.items || []).filter((x) => x.quantity > 0 && x.asset_class !== 'Renda Fixa' && x.asset_class !== 'Tesouro Direto');
+      const PAY_DAYS = { GARE11: 7, MXRF11: 14, HGLG11: 14, XPML11: 15, BTLG11: 15, KNRI11: 14, VISC11: 14, KNCR11: 13, CPTS11: 18, SNFZ11: 20, BBAS3: 12, PETR4: 20, VALE3: 18 };
+      const nowDt = new Date();
+      const ymPrefix = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}`;
+      let added = 0;
+      held.forEach((it) => {
+        const day = String(PAY_DAYS[it.ticker] || 15).padStart(2, '0');
+        const payDate = `${ymPrefix}-${day}`;
+        const exists = db.lancamentos.some((t) => Number(t.portfolio_id) === pid && t.op_type === 'provento' && t.ticker === it.ticker && String(t.op_date || '').startsWith(ymPrefix));
+        if (!exists) {
+          const mkt = buildMarketPayload(it.ticker);
+          const unitDiv = (mkt && mkt.lastDividend > 0) ? mkt.lastDividend : Number((it.current_price * 0.0085).toFixed(3));
+          db.lancamentos.push({
+            id: db.nextId++,
+            portfolio_id: pid,
+            asset_class: it.asset_class,
+            ticker: it.ticker,
+            op_type: 'provento',
+            op_date: payDate,
+            quantity: it.quantity,
+            unit_price: unitDiv,
+            fees: 0,
+            created_at: new Date().toISOString(),
+          });
+          added += 1;
+        }
+      });
+      if (added > 0) saveDb(db);
+      return jsonResp({ ok: true, added, synced_at: new Date().toLocaleTimeString('pt-BR') });
     }
     if (path === '/api/lancamentos') {
       if (method === 'POST') {

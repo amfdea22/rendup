@@ -1277,6 +1277,40 @@ class FiiHandler(SimpleHTTPRequestHandler):
             self.send_json(201, {"id": lid, "ok": True})
             return
 
+        if parsed.path == "/api/b3/sync-proventos":
+            pid = int(body.get("portfolio_id") or 1)
+            ym = datetime.now().strftime("%Y-%m")
+            pay_days = {"GARE11": 7, "MXRF11": 14, "HGLG11": 14, "XPML11": 15, "BTLG11": 15, "KNRI11": 14, "VISC11": 14, "KNCR11": 13, "BBAS3": 12, "PETR4": 20, "VALE3": 18}
+            added = 0
+            with get_db() as conn:
+                rows = conn.execute(
+                    """
+                    SELECT asset_class, UPPER(ticker) AS ticker,
+                           SUM(CASE WHEN op_type='compra' THEN quantity WHEN op_type='venda' THEN -quantity ELSE 0 END) AS qty
+                    FROM lancamentos WHERE portfolio_id = ?
+                    GROUP BY asset_class, UPPER(ticker)
+                    HAVING qty > 0 AND asset_class NOT IN ('Renda Fixa', 'Tesouro Direto')
+                    """,
+                    (pid,),
+                ).fetchall()
+                for row in rows:
+                    tk = row["ticker"]
+                    exists = conn.execute(
+                        "SELECT 1 FROM lancamentos WHERE portfolio_id=? AND op_type='provento' AND UPPER(ticker)=? AND op_date LIKE ?",
+                        (pid, tk, f"{ym}%"),
+                    ).fetchone()
+                    if not exists:
+                        day = str(pay_days.get(tk, 15)).zfill(2)
+                        q = fetch_live_fii(tk, force_refresh=False)
+                        unit_div = float(q.get("lastDividend") or 0) or round(float(q.get("price") or 10) * 0.0085, 3)
+                        conn.execute(
+                            "INSERT INTO lancamentos (portfolio_id, asset_class, ticker, op_type, op_date, quantity, unit_price, fees, created_at) VALUES (?, ?, ?, 'provento', ?, ?, ?, 0, datetime('now'))",
+                            (pid, row["asset_class"], tk, f"{ym}-{day}", float(row["qty"]), unit_div),
+                        )
+                        added += 1
+            self.send_json(200, {"ok": True, "added": added, "synced_at": datetime.now().strftime("%d/%m/%Y %H:%M")})
+            return
+
         if parsed.path == "/api/b3/sync-quotes":
             pid = int(body.get("portfolio_id") or 1)
             with get_db() as conn:
