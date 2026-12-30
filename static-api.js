@@ -438,8 +438,7 @@
         curve: [
           { label: '09/26', portfolio_pct: 0, cdi_pct: 1.0 },
           { label: '12/26', portfolio_pct: totalRentPct, cdi_pct: 4.2 },
-          { id: 5, portfolio_id: 1, asset_class: 'FIIs', ticker: 'GARE11', op_type: 'provento', op_date: '2026-12-07', quantity: 1, unit_price: 0.083, fees: 0, created_at: now },
-      ],
+        ],
         matrix: [{ year: '2026', months: rentMonths, annual: totalRentPct, accumulated: totalRentPct }],
         cdi_total_pct: 4.2,
       },
