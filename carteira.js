@@ -567,30 +567,76 @@
       </tr>
     `).join('') || '<tr><td colspan="15" style="text-align:center;padding:18px;">Sem proventos registrados.</td></tr>';
 
-    // List
-    els.provListSub.textContent = `${pa.list.length} pagamentos registrados`;
-    els.provListBody.innerHTML = pa.list.map((p) => {
-      const qty = Number(p.quantity || 0);
-      const unit = Number(p.unit_price || 0);
-      const totalVal = p.total !== undefined && p.total !== null
-        ? Number(p.total)
-        : (p.amount !== undefined && p.amount !== null ? Number(p.amount) : (qty > 0 ? qty * unit : unit));
-      const statusLabel = p.status || 'Pago';
-      const typeLabel = p.op_type || (p.asset_class === 'FIIs' ? 'Rendimento' : 'Dividendos');
-      const dateStr = p.op_date ? p.op_date.split('-').reverse().join('/') : '--';
-      return `
-      <tr>
-        <td><div class="asset-ticker-cell">${getAssetIconHtml(p.ticker, p.asset_class)}<strong>${p.ticker}</strong></div></td>
-        <td>${p.asset_class || '--'}</td>
-        <td><span class="var-pill pos">${statusLabel}</span></td>
-        <td>${typeLabel}</td>
-        <td>${dateStr}</td>
-        <td>${qty.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-        <td>${fmtBRL.format(unit)}</td>
-        <td class="val-emerald"><strong>${fmtBRL.format(Number.isFinite(totalVal) ? totalVal : 0)}</strong></td>
-      </tr>
-    `;
-    }).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhum provento lançado.</td></tr>';
+    // List (Histórico de proventos pagos com filtro e busca)
+    const provSearchEl = document.getElementById('provPaidSearch');
+    const provClsBtns = document.querySelectorAll('[data-prov-cls]');
+    let provFilterCls = document.querySelector('[data-prov-cls].active')?.dataset.provCls || 'Todos';
+    const drawProvPaidList = () => {
+      const q = (provSearchEl?.value || '').trim().toUpperCase();
+      const filtered = (pa.list || []).filter((p) => {
+        if (provFilterCls !== 'Todos' && p.asset_class !== provFilterCls) return false;
+        if (q && !String(p.ticker || '').toUpperCase().includes(q)) return false;
+        return true;
+      });
+      els.provListSub.textContent = `${filtered.length} pagamento(s) registrado(s)`;
+      els.provListBody.innerHTML = filtered.map((p) => {
+        const qty = Number(p.quantity || 0);
+        const unit = Number(p.unit_price || 0);
+        const totalVal = p.total !== undefined && p.total !== null
+          ? Number(p.total)
+          : (p.amount !== undefined && p.amount !== null ? Number(p.amount) : (qty > 0 ? qty * unit : unit));
+        const statusLabel = p.status || 'Pago';
+        const typeLabel = p.op_type || (p.asset_class === 'FIIs' ? 'Rendimento' : 'Dividendos');
+        const dateStr = p.op_date ? p.op_date.split('-').reverse().join('/') : '--';
+        return `
+        <tr>
+          <td><div class="asset-ticker-cell">${getAssetIconHtml(p.ticker, p.asset_class)}<strong>${p.ticker}</strong></div></td>
+          <td>${p.asset_class || '--'}</td>
+          <td><span class="var-pill pos">${statusLabel}</span></td>
+          <td>${typeLabel}</td>
+          <td>${dateStr}</td>
+          <td>${qty.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+          <td>${fmtBRL.format(unit)}</td>
+          <td class="val-emerald"><strong>${fmtBRL.format(Number.isFinite(totalVal) ? totalVal : 0)}</strong></td>
+        </tr>
+      `;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhum provento pago encontrado.</td></tr>';
+    };
+
+    if (!els._provFilterBound) {
+      els._provFilterBound = true;
+      provClsBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          provClsBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          if (lastPortfolioData) renderProventosTab(lastPortfolioData);
+        });
+      });
+      if (provSearchEl) provSearchEl.addEventListener('input', () => {
+        if (lastPortfolioData) renderProventosTab(lastPortfolioData);
+      });
+      const btnExportProvCsv = document.getElementById('btnExportProvCsv');
+      if (btnExportProvCsv) {
+        btnExportProvCsv.addEventListener('click', () => {
+          const rows = (lastPortfolioData?.proventos_analytics?.list || []);
+          const csv = ['Ativo;Tipo de ativo;Status;Tipo;Data Pagamento;Quantidade;Valor do div.;Total liquido',
+            ...rows.map((p) => {
+              const qty = Number(p.quantity || 0);
+              const unit = Number(p.unit_price || 0);
+              const tot = p.total ?? p.amount ?? (qty * unit);
+              return `${p.ticker};${p.asset_class || ''};${p.status || 'Pago'};${p.op_type || 'Rendimento'};${p.op_date || ''};${qty};${unit};${tot}`;
+            })
+          ].join('\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'historico-proventos-pagos.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      }
+    }
+    drawProvPaidList();
   }
 
   function renderPatrimonioTab(data) {

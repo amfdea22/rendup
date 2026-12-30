@@ -1320,7 +1320,22 @@
         </div>
       </section>
       <section class="card">
-        <div class="section-header" style="margin-bottom:12px;"><h2>Meus proventos</h2><span class="section-sub" id="provListSub">Pagamentos registrados</span></div>
+        <div class="section-header" style="margin-bottom:12px;">
+          <div>
+            <h2>Histórico de proventos pagos</h2>
+            <span class="section-sub" id="provListSub">Pagamentos registrados</span>
+          </div>
+          <button type="button" id="btnExportProvCsv" class="btn-secondary btn-sm">Exportar CSV</button>
+        </div>
+        <div class="ag-filter-bar">
+          <div class="ag-cat-pills" id="provPaidCats" role="tablist" aria-label="Filtrar proventos pagos">
+            <button type="button" class="pill-btn active" data-prov-cls="Todos">Todos</button>
+            <button type="button" class="pill-btn" data-prov-cls="FIIs">FIIs</button>
+            <button type="button" class="pill-btn" data-prov-cls="Ações">Ações</button>
+            <button type="button" class="pill-btn" data-prov-cls="ETFs">ETFs</button>
+          </div>
+          <input id="provPaidSearch" class="hub-input ag-search-input" type="search" placeholder="Buscar ativo nos proventos pagos..." />
+        </div>
         <div class="table-scroll">
           <table>
             <thead><tr><th>Ativo</th><th>Tipo de ativo</th><th>Status</th><th>Tipo</th><th>Data Pagamento</th><th>Quantidade</th><th>Valor do div.</th><th>Total líquido</th></tr></thead>
@@ -1798,7 +1813,7 @@
   <script src="static-api.js?v=18"></script>
   <script src="b3-catalog.js?v=4"></script>
   <script src="app.js?v=16"></script>
-  <script src="carteira.js?v=35"></script>
+  <script src="carteira.js?v=36"></script>
   <script src="explorar.js?v=7"></script>
   <script src="explorar-hub.js?v=11"></script>
   <script src="fiis-menu.js?v=6"></script>
