@@ -5111,13 +5111,20 @@ body {
   font-weight: 700;
 }
 
-@media (max-width: 1340px) {
-  .top-navbar .live-status {
-    max-width: 220px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+@media (max-width: 1360px) {
+  .top-navbar .nav-inner {
+    gap: 10px;
   }
+  .top-navbar .live-status {
+    font-size: 0.73rem;
+    padding: 5px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+.top-navbar .live-status {
+  cursor: pointer;
 }
 
 /* Área de Alerta Visual dos Próximos Proventos a Pagar */

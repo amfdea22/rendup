@@ -775,13 +775,93 @@
 
       setLiveStatus(
         'ok',
-        `Ao vivo • ${data.ticker}: ${fmtBRL.format(data.price)}${chgStr}${divStr} • ${data.updatedAt}`
+        `Ao vivo • ${data.ticker} ${fmtBRL.format(data.price)}${chgStr}${divStr}`
       );
       run();
     } catch (err) {
       setLiveStatus('error', err.message || 'API de cotações indisponível');
     }
   }
+
+  // Rotação dinâmica na pílula Ao vivo com as posições e ativos mais favoráveis da B3
+  let favorableTickers = ['GARE11', 'KNCR11', 'MXRF11', 'PETR4', 'BBAS3', 'HGLG11'];
+  let favorableIdx = 0;
+  let currentLiveTicker = 'GARE11';
+
+  async function refreshFavorableAssets() {
+    const pool = new Map();
+    try {
+      const pRes = await fetch('/api/portfolio?id=1');
+      if (pRes.ok) {
+        const pData = await pRes.json();
+        const items = (pData.classes || []).flatMap((c) => c.items || []).filter((x) => x.quantity > 0 && x.asset_class !== 'Renda Fixa');
+        items.sort((a, b) => (b.variation_pct || 0) - (a.variation_pct || 0));
+        items.forEach((it) => {
+          pool.set(it.ticker, {
+            ticker: it.ticker,
+            price: it.current_price,
+            chg: it.variation_pct || 0,
+            div: null,
+            score: 100 + (it.variation_pct || 0),
+          });
+        });
+      }
+    } catch (_) {}
+
+    const b3List = Array.isArray(window.RENDUP_B3_CATALOG) ? window.RENDUP_B3_CATALOG : [];
+    b3List
+      .filter((x) => x && x.p > 0 && (x.c === 'FIIs' || x.c === 'Ações'))
+      .sort((a, b) => (b.ch || 0) - (a.ch || 0))
+      .slice(0, 8)
+      .forEach((x) => {
+        if (!pool.has(x.t)) {
+          pool.set(x.t, { ticker: x.t, price: x.p, chg: x.ch || 0, div: null, score: x.ch || 0 });
+        }
+      });
+
+    if (pool.size > 0) {
+      favorableTickers = [...pool.values()]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6)
+        .map((x) => x.ticker);
+    }
+  }
+
+  async function rotateLivePill() {
+    if (!favorableTickers.length) return;
+    const tk = favorableTickers[favorableIdx % favorableTickers.length];
+    favorableIdx += 1;
+    try {
+      const res = await fetch(`/api/fii?ticker=${encodeURIComponent(tk)}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d || typeof d.price !== 'number') return;
+      currentLiveTicker = d.ticker || tk;
+      const chg = typeof d.changePct === 'number' ? d.changePct : 0;
+      const chgStr = ` (${chg >= 0 ? '+' : ''}${chg.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)`;
+      const divStr = typeof d.lastDividend === 'number' && d.lastDividend > 0
+        ? ` • Div ${fmtBRL.format(d.lastDividend)}`
+        : '';
+      setLiveStatus('ok', `Ao vivo • ${currentLiveTicker} ${fmtBRL.format(d.price)}${chgStr}${divStr}`);
+    } catch (_) {}
+  }
+
+  if (els.liveStatus) {
+    els.liveStatus.title = 'Clique para simular este ativo favorável';
+    els.liveStatus.addEventListener('click', () => {
+      if (typeof window.goToSimulatorTicker === 'function' && currentLiveTicker) {
+        window.goToSimulatorTicker(currentLiveTicker);
+      }
+    });
+  }
+
+  setTimeout(() => {
+    refreshFavorableAssets().then(() => rotateLivePill());
+  }, 1500);
+  window.addEventListener('rendup:b3catalog', () => {
+    refreshFavorableAssets();
+  });
+  setInterval(rotateLivePill, 6000);
 
   // Event listeners
   [els.inputFundo, els.inputAporte, els.inputPreco, els.inputDividendo, els.inputMeta].forEach((input) => {
