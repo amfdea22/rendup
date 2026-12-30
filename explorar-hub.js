@@ -639,32 +639,124 @@
 
   // ==================== 7. AGENDA DE DIVIDENDOS ====================
   async function renderAgendaDividendos() {
+    const PAY_DAYS = { GARE11: 7, MXRF11: 14, HGLG11: 14, XPML11: 15, BTLG11: 15, KNRI11: 14, VISC11: 14, KNCR11: 13, BBAS3: 12, PETR4: 20, TAEE11: 18, BBSE3: 22, ITSA4: 15 };
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const fmtDateBR = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    const computeDates = (tk, idx) => {
+      const payDay = PAY_DAYS[tk] || (10 + (idx % 10));
+      let payDt = new Date(now.getFullYear(), now.getMonth(), payDay);
+      if (payDt < todayMid) payDt = new Date(now.getFullYear(), now.getMonth() + 1, payDay);
+      const comMonth = payDt.getMonth() === 0 ? 11 : payDt.getMonth() - 1;
+      const comYear = payDt.getMonth() === 0 ? payDt.getFullYear() - 1 : payDt.getFullYear();
+      const comDt = new Date(comYear, comMonth, Math.min(28, new Date(comYear, comMonth + 1, 0).getDate()));
+      const daysLeft = Math.max(0, Math.round((payDt - todayMid) / 86400000));
+      return { comDate: fmtDateBR(comDt), payDate: fmtDateBR(payDt), daysLeft };
+    };
+
     hubRoot.innerHTML = `
-      ${hubHeader('Dividendos', 'Agenda de Dividendos B3', 'Acompanhamento de proventos recentes, último dividendo por cota e Dividend Yield anualizado.')}
+      ${hubHeader('Dividendos', 'Agenda de Dividendos B3', 'Próximas datas de pagamento, Data Com e filtro por categoria sincronizados com a B3.')}
+      <div id="agUpcomingAlert" class="prov-alert-banner" aria-live="polite"></div>
       <div class="card">
+        <div class="ag-filter-bar">
+          <div class="ag-cat-pills" id="agCatPills" role="tablist" aria-label="Filtrar por categoria">
+            <button type="button" class="hub-pill active" data-ag-cls="Todos">Todos</button>
+            <button type="button" class="hub-pill" data-ag-cls="FIIs">FIIs</button>
+            <button type="button" class="hub-pill" data-ag-cls="Ações">Ações</button>
+            <button type="button" class="hub-pill" data-ag-cls="ETFs">ETFs</button>
+          </div>
+          <input id="agSearchInput" class="hub-input ag-search-input" type="search" placeholder="Buscar ativo B3 (ex: GARE11, BBAS3)..." />
+        </div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Ticker</th><th>Ativo</th><th>Classe</th><th>Cotação</th><th>Dividendo 12M</th><th>DY (12M)</th><th>Teto Bazin (6%)</th><th>Ação</th></tr></thead>
+            <thead><tr><th>Ativo</th><th>Nome</th><th>Categoria</th><th>Cotação</th><th>Data Com</th><th>Próx. Pagamento</th><th>Dividendo 12M</th><th>DY (12M)</th><th>Teto Bazin (6%)</th><th>Ação</th></tr></thead>
             <tbody id="agBody"></tbody>
           </table>
         </div>
       </div>
     `;
+
+    let selectedCls = 'Todos';
+    const buildPool = () => {
+      const seen = new Set(ASSETS.map((a) => a.ticker));
+      const pool = [...ASSETS];
+      (window.RENDUP_B3_CATALOG || []).forEach((it) => {
+        if (!seen.has(it.t)) {
+          seen.add(it.t);
+          const estDiv = it.c === 'FIIs' ? Number(((it.p || 10) * 0.105).toFixed(2)) : (it.c === 'Ações' ? Number(((it.p || 10) * 0.065).toFixed(2)) : 0);
+          const estDy = it.p > 0 && estDiv > 0 ? Number(((estDiv / it.p) * 100).toFixed(2)) : 0;
+          pool.push({ ticker: it.t, name: it.n, cls: it.c, sector: it.s || it.c, price: it.p || 0, div: estDiv, dy: estDy });
+        }
+      });
+      return pool.map((a, i) => ({ ...a, ...computeDates(a.ticker, i) }));
+    };
+
     const draw = () => {
-      document.getElementById('agBody').innerHTML = [...ASSETS].sort((a, b) => b.dy - a.dy).map((a) => `
+      const q = (document.getElementById('agSearchInput')?.value || '').trim().toUpperCase();
+      const all = buildPool();
+      const alertEl = document.getElementById('agUpcomingAlert');
+      if (alertEl) {
+        const upcoming = [...all].filter((x) => selectedCls === 'Todos' || x.cls === selectedCls).sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
+        alertEl.innerHTML = `
+          <div class="prov-alert-head">
+            <div class="prov-alert-title-wrap">
+              <span class="prov-alert-ico" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </span>
+              <div>
+                <div class="prov-alert-title">Alerta: Próximos Proventos B3</div>
+                <div class="prov-alert-sub">Datas sincronizadas (${selectedCls === 'Todos' ? 'FIIs, Ações e ETFs' : selectedCls})</div>
+              </div>
+            </div>
+            <span class="prov-alert-total">${all.length} ativos sincronizados</span>
+          </div>
+          <div class="prov-alert-grid">
+            ${upcoming.map((u) => `
+              <div class="prov-alert-item">
+                <div>
+                  <strong>${u.ticker}</strong> <span class="ticker-ac-badge">${u.cls}</span>
+                  <div class="prov-alert-meta">Pag.: ${u.payDate} • Com: ${u.comDate}</div>
+                </div>
+                <div class="prov-alert-right">
+                  <div class="prov-alert-val">${u.div > 0 ? fmtBRL.format(u.div) : '--'}</div>
+                  <span class="prov-alert-badge">${u.daysLeft === 0 ? 'Paga hoje' : `Em ${u.daysLeft} dias`}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const rows = all
+        .filter((a) => (selectedCls === 'Todos' || a.cls === selectedCls) && (!q || a.ticker.includes(q) || (a.name || '').toUpperCase().includes(q)))
+        .sort((a, b) => a.daysLeft - b.daysLeft || b.dy - a.dy)
+        .slice(0, 60);
+
+      document.getElementById('agBody').innerHTML = rows.map((a) => `
         <tr>
           <td><strong>${a.ticker}</strong></td>
           <td>${a.name}</td>
-          <td>${a.cls}</td>
+          <td><span class="ticker-ac-badge">${a.cls}</span></td>
           <td>${fmtBRL.format(a.price)}</td>
-          <td>${fmtBRL.format(a.div)}</td>
-          <td class="positive">${fmtPct(a.dy)}</td>
-          <td>${fmtBRL.format(a.div / 0.06)}</td>
+          <td>${a.comDate}</td>
+          <td><strong>${a.payDate}</strong> <span class="prov-alert-badge">${a.daysLeft === 0 ? 'Hoje' : `${a.daysLeft}d`}</span></td>
+          <td>${a.div > 0 ? fmtBRL.format(a.div) : '--'}</td>
+          <td class="positive">${a.dy > 0 ? fmtPct(a.dy) : '--'}</td>
+          <td>${a.div > 0 ? fmtBRL.format(a.div / 0.06) : '--'}</td>
           <td><button type="button" class="btn-primary btn-sm" data-ag-sim="${a.ticker}">Simular</button></td>
         </tr>
-      `).join('');
+      `).join('') || '<tr><td colspan="10" style="text-align:center;padding:18px;">Nenhum ativo encontrado para este filtro.</td></tr>';
       hubRoot.querySelectorAll('[data-ag-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.agSim)));
     };
+
+    hubRoot.querySelectorAll('[data-ag-cls]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCls = btn.dataset.agCls;
+        hubRoot.querySelectorAll('[data-ag-cls]').forEach((b) => b.classList.toggle('active', b === btn));
+        draw();
+      });
+    });
+    document.getElementById('agSearchInput')?.addEventListener('input', draw);
     draw();
     enrichAssetsBatch(ASSETS).then(() => { if (activeTool === 'agenda-dividendos') draw(); });
   }

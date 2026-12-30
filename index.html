@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
   <link rel="apple-touch-icon" href="assets/favicon.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="styles.css?v=67" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -612,12 +612,22 @@
             </div>
             <div id="lpUpcomingProventosAlert" class="prov-alert-banner" aria-live="polite"></div>
             <div class="card">
+              <div class="ag-filter-bar" style="padding:12px 14px 4px;">
+                <div class="ag-cat-pills" id="lpAgendaCats" role="tablist" aria-label="Filtrar agenda por categoria">
+                  <button type="button" class="pill-btn active" data-lp-ag-cls="Todos">Todos</button>
+                  <button type="button" class="pill-btn" data-lp-ag-cls="FIIs">FIIs</button>
+                  <button type="button" class="pill-btn" data-lp-ag-cls="Ações">Ações</button>
+                  <button type="button" class="pill-btn" data-lp-ag-cls="ETFs">ETFs</button>
+                </div>
+                <input id="lpAgendaSearch" class="hub-input ag-search-input" type="search" placeholder="Filtrar ativo na agenda (ex: GARE11, BBAS3)..." />
+              </div>
               <div class="table-scroll" style="max-height:360px;">
                 <table>
                   <thead>
                     <tr>
-                      <th>Fundo</th>
+                      <th>Ativo</th>
                       <th>Nome</th>
+                      <th>Categoria</th>
                       <th>Cotação Atual</th>
                       <th>Próximo / Últ. Dividendo</th>
                       <th>Data Com</th>
@@ -1778,9 +1788,9 @@
   <script src="app.js?v=16"></script>
   <script src="carteira.js?v=34"></script>
   <script src="explorar.js?v=6"></script>
-  <script src="explorar-hub.js?v=4"></script>
+  <script src="explorar-hub.js?v=5"></script>
   <script src="fiis-menu.js?v=4"></script>
   <script src="auth-menu.js?v=3"></script>
-  <script src="landing.js?v=20"></script>
+  <script src="landing.js?v=21"></script>
 </body>
 </html>
