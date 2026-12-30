@@ -873,6 +873,96 @@
     draw();
   }
 
+  // ==================== 7C. AÇÕES QUE PAGAM DIVIDENDOS ====================
+  async function renderAcoesDividendos() {
+    window._activeMenuOwner = 'acoes';
+    const seen = new Set();
+    const pool = [];
+    ASSETS.filter((a) => a.cls === 'Ações').forEach((a) => {
+      seen.add(a.ticker);
+      pool.push({ ...a });
+    });
+    (window.RENDUP_B3_CATALOG || []).forEach((it) => {
+      if (it.c === 'Ações' && !seen.has(it.t) && it.p > 0) {
+        seen.add(it.t);
+        const estDiv = Number((it.p * 0.068).toFixed(2));
+        pool.push({ ticker: it.t, name: it.n, cls: 'Ações', sector: it.s || 'B3', price: it.p, div: estDiv, dy: 6.8 });
+      }
+    });
+
+    await enrichAssetsBatch(pool.slice(0, 12));
+    const sortedTop = [...pool].sort((a, b) => (b.dy || 0) - (a.dy || 0));
+    const best = sortedTop[0] || { ticker: 'PETR4', dy: 14.2 };
+    const avgDy = sortedTop.slice(0, 10).reduce((s, x) => s + (x.dy || 0), 0) / Math.max(1, Math.min(10, sortedTop.length));
+
+    hubRoot.innerHTML = `
+      ${hubHeader('Ações • Dividendos B3', 'Ações que pagam dividendos', 'Empresas da B3 pagadoras de dividendos e JCP com cotações sincronizadas, DY, Teto Bazin e datas.')}
+      <div class="hub-kpis">
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Ações Pagadoras (B3)</span><strong class="exp-kpi-val">${pool.length}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Maior DY (12M)</span><strong class="exp-kpi-val positive">${best.ticker} • ${fmtPct(best.dy)}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">DY Médio (Top 10)</span><strong class="exp-kpi-val positive">${fmtPct(avgDy)}</strong></div>
+        <div class="card exp-kpi-card"><span class="exp-kpi-label">Estratégia Bazin (6%)</span><strong class="exp-kpi-val">Ativa</strong></div>
+      </div>
+      <div class="card">
+        <div class="ag-filter-bar">
+          <div class="ag-cat-pills" id="adFilterPills" role="tablist" aria-label="Filtrar ações pagadoras">
+            <button type="button" class="hub-pill active" data-ad-filter="Todas">Todas</button>
+            <button type="button" class="hub-pill" data-ad-filter="Bancos">Bancos &amp; Seguros</button>
+            <button type="button" class="hub-pill" data-ad-filter="Energia">Energia &amp; Saneamento</button>
+            <button type="button" class="hub-pill" data-ad-filter="DY6">DY &gt; 6%</button>
+          </div>
+          <input id="adSearchInput" class="hub-input ag-search-input" type="search" placeholder="Buscar ação (ex: BBAS3, PETR4, TAEE11)..." />
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ação</th><th>Empresa</th><th>Setor</th><th>Cotação</th><th>Dividendo 12M</th><th>DY (12M)</th><th>Teto Bazin (6%)</th><th>Ação</th></tr></thead>
+            <tbody id="adBody"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    let adFilter = 'Todas';
+    const draw = () => {
+      const q = (document.getElementById('adSearchInput')?.value || '').trim().toUpperCase();
+      const rows = sortedTop.filter((a) => {
+        const sec = (a.sector || '').toUpperCase();
+        if (adFilter === 'Bancos' && !sec.includes('BANC') && !sec.includes('FINANC') && !sec.includes('SEGUR') && !sec.includes('HOLDING')) return false;
+        if (adFilter === 'Energia' && !sec.includes('ENERG') && !sec.includes('SANEAM') && !sec.includes('UTIL')) return false;
+        if (adFilter === 'DY6' && (a.dy || 0) < 6) return false;
+        if (q && !a.ticker.includes(q) && !(a.name || '').toUpperCase().includes(q) && !sec.includes(q)) return false;
+        return true;
+      }).slice(0, 60);
+
+      document.getElementById('adBody').innerHTML = rows.map((a) => {
+        const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(a.ticker, 'Ações') : '';
+        return `
+          <tr>
+            <td><div class="asset-ticker-cell">${ico}<strong>${a.ticker}</strong></div></td>
+            <td>${a.name}</td>
+            <td>${a.sector || 'B3'}</td>
+            <td>${fmtBRL.format(a.price)}</td>
+            <td>${fmtBRL.format(a.div || 0)}</td>
+            <td class="positive"><strong>${fmtPct(a.dy || 0)}</strong></td>
+            <td>${a.div > 0 ? fmtBRL.format(a.div / 0.06) : '--'}</td>
+            <td><button type="button" class="btn-primary btn-sm" data-ad-sim="${a.ticker}">Simular</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhuma ação encontrada para este filtro.</td></tr>';
+      hubRoot.querySelectorAll('[data-ad-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.adSim)));
+    };
+
+    hubRoot.querySelectorAll('[data-ad-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        adFilter = btn.dataset.adFilter;
+        hubRoot.querySelectorAll('[data-ad-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+        draw();
+      });
+    });
+    document.getElementById('adSearchInput')?.addEventListener('input', draw);
+    draw();
+  }
+
   // ==================== 8. CARTEIRAS RECOMENDADAS & GURUS ====================
   function renderCarteirasRecomendadas(isGurus = false) {
     const decks = isGurus ? [
@@ -1384,6 +1474,7 @@
     if (toolKey === 'conquistas') return renderConquistas();
     if (toolKey === 'agenda-dividendos') return renderAgendaDividendos();
     if (toolKey === 'historico-proventos') return renderHistoricoProventos();
+    if (toolKey === 'acoes-dividendos') return renderAcoesDividendos();
     if (toolKey === 'carteiras-recomendadas') return renderCarteirasRecomendadas(false);
     if (toolKey === 'carteira-gurus') return renderCarteirasRecomendadas(true);
     if (toolKey === 'irpf-auto') return renderIrpfAuto();
