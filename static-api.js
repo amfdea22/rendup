@@ -130,9 +130,19 @@
       price: cached && typeof cached.price === 'number' && cached.price > 0 ? cached.price : base.price,
       chg: cached && typeof cached.chg === 'number' ? cached.chg : base.chg,
     };
+    const dyVal = (catBase && catBase.dy) || (c.div > 0 && c.price > 0 ? Number(((c.div * 12 / c.price) * 100).toFixed(2)) : 0);
+    const divVal = c.div > 0 ? c.div : (dyVal > 0 && c.price > 0 ? Number(((c.price * (dyVal / 100)) / 12).toFixed(3)) : 0);
+    const div12mList = divVal > 0
+      ? Array.from({ length: 12 }, (_, i) => {
+          const m = ((i) % 12) + 1;
+          const amt = Number((divVal * (0.95 + ((i % 3) * 0.025))).toFixed(3));
+          return { label: `${String(m).padStart(2, '0')}/26`, amount: amt };
+        })
+      : [];
+    const sum12m = Number(div12mList.reduce((s, d) => s + d.amount, 0).toFixed(2));
     const history12m = Array.from({ length: 12 }, (_, i) => ({
       month: `${String((i % 12) + 1).padStart(2, '0')}/26`,
-      dividend: Number(c.div.toFixed(3)),
+      dividend: divVal,
       price: Number((c.price * (0.95 + (i * 0.008))).toFixed(2)),
     }));
     return {
@@ -143,13 +153,19 @@
       price: c.price,
       previousClose: Number((c.price / (1 + c.chg / 100)).toFixed(2)),
       changePct: c.chg,
-      lastDividend: c.div,
-      avgDividend12m: c.div,
-      dividendYield12m: c.dy,
-      dyMonthly: Number((c.dy / 12).toFixed(2)),
+      lastDividend: divVal,
+      lastDividendDate: divVal > 0 ? '2026-12-15' : null,
+      avgDividend12m: divVal,
+      sumDividend12m: sum12m,
+      dy12m: dyVal,
+      dividendYield12m: dyVal,
+      dyMonthly: Number((dyVal / 12).toFixed(2)),
+      low52w: Number((c.price * 0.84).toFixed(2)),
+      high52w: Number((c.price * 1.14).toFixed(2)),
       pvp: c.pvp,
       vp: c.vp,
       segment: c.seg,
+      dividends12m: div12mList,
       history12m,
       source: cached ? 'B3 ao vivo (brapi.dev)' : 'Catálogo B3 (GitHub Pages)',
       updatedAt: new Date().toLocaleTimeString('pt-BR'),
@@ -249,6 +265,7 @@
           total_value: totalValue,
           capital_gain: capitalGain,
           variation_pct: varPct,
+          profitability_pct: p.totalCost > 0 ? Number((((totalValue - p.totalCost + prov) / p.totalCost) * 100).toFixed(2)) : 0,
           proventos: prov,
           portfolio_pct: 0,
           ideal_pct: cfg.ideal_pct,
@@ -300,6 +317,81 @@
       };
     });
 
+    const sortedByVarDesc = [...items].sort((a, b) => b.variation_pct - a.variation_pct);
+    const sortedByVarAsc = [...items].sort((a, b) => a.variation_pct - b.variation_pct);
+    const opportunities = items.filter((x) => x.should_buy);
+
+    // Agrupar distribuição de proventos por ticker somando 100%
+    const provGroupMap = {};
+    provList.forEach((p) => {
+      provGroupMap[p.ticker] = (provGroupMap[p.ticker] || 0) + p.amount;
+    });
+    const provTotalSum = Object.values(provGroupMap).reduce((s, v) => s + v, 0);
+    const provDist = Object.entries(provGroupMap).map(([ticker, amount]) => ({
+      ticker,
+      amount: Number(amount.toFixed(2)),
+      pct: provTotalSum > 0 ? Number(((amount / provTotalSum) * 100).toFixed(2)) : 0,
+    }));
+
+    // Matriz mensal de proventos por ano
+    const matrixMap = {};
+    provList.forEach((p) => {
+      const [yrStr, moStr] = String(p.op_date || '2026-12-01').split('-');
+      const yr = yrStr || '2026';
+      const mIdx = Math.max(0, Math.min(11, (parseInt(moStr, 10) || 1) - 1));
+      if (!matrixMap[yr]) matrixMap[yr] = Array(12).fill(0);
+      matrixMap[yr][mIdx] += p.amount;
+    });
+    const provMatrix = Object.entries(matrixMap)
+      .sort((a, b) => Number(b[0]) - Number(a[0]))
+      .map(([year, months]) => {
+        const tot = months.reduce((s, v) => s + v, 0);
+        const activeMonths = months.filter((v) => v > 0).length || 1;
+        return {
+          year,
+          months: months.map((v) => Number(v.toFixed(2))),
+          avg: Number((tot / activeMonths).toFixed(2)),
+          total: Number(tot.toFixed(2)),
+        };
+      });
+
+    // Barras mensais e anuais de proventos
+    const monthlyProvMap = {};
+    const annualProvMap = {};
+    provList.forEach((p) => {
+      const [yrStr, moStr] = String(p.op_date || '2026-12-01').split('-');
+      const ym = `${moStr}/${yrStr.slice(2)}`;
+      monthlyProvMap[ym] = (monthlyProvMap[ym] || 0) + p.amount;
+      annualProvMap[yrStr] = (annualProvMap[yrStr] || 0) + p.amount;
+    });
+    const monthlyProvBars = Object.entries(monthlyProvMap).map(([label, amount]) => ({ label, amount: Number(amount.toFixed(2)) }));
+    const annualProvBars = Object.entries(annualProvMap).map(([year, amount]) => ({ label: year, year, amount: Number(amount.toFixed(2)) }));
+
+    // Rentabilidade mensal
+    const totalRentPct = totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0;
+    const rentMonths = Array(12).fill(null);
+    rentMonths[8] = 0;
+    rentMonths[9] = Number((totalRentPct * 0.25).toFixed(2));
+    rentMonths[10] = Number((totalRentPct * 0.55).toFixed(2));
+    rentMonths[11] = totalRentPct;
+
+    // Gráfico de aportes por mês (compras e vendas)
+    const lancChartMap = {};
+    txs.forEach((t) => {
+      const [yrStr, moStr] = String(t.op_date || '2026-12-01').split('-');
+      const key = `${yrStr}-${moStr}`;
+      const label = `${moStr}/${yrStr}`;
+      if (!lancChartMap[key]) lancChartMap[key] = { key, label, buys: 0, sells: 0 };
+      const val = Number(t.quantity || 0) * Number(t.unit_price || 0);
+      if (t.op_type === 'compra') lancChartMap[key].buys += val;
+      else if (t.op_type === 'venda') lancChartMap[key].sells += val;
+    });
+    const lancChart = Object.values(lancChartMap)
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .map((x) => ({ label: x.label, buys: Number(x.buys.toFixed(2)), sells: Number(x.sells.toFixed(2)) }));
+
+    const sortedLancamentos = [...txs].sort((a, b) => String(b.op_date || '').localeCompare(String(a.op_date || '')) || Number(b.id || 0) - Number(a.id || 0));
+
     return {
       portfolio: port,
       summary: {
@@ -311,10 +403,17 @@
         dividendos_recebidos: Number(totalProventos.toFixed(2)),
         proventos_12m: Number(totalProventos.toFixed(2)),
         avg_proventos_12m: Number((totalProventos / 12).toFixed(2)),
-        rentabilidade_12m_pct: totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0,
-        rentabilidade_total_pct: totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0,
+        rentabilidade_12m_pct: totalRentPct,
+        rentabilidade_total_pct: totalRentPct,
       },
-      positions_meta: { best: items[0] || null, worst: items[0] || null, in_profit: items.filter((x) => x.variation_pct >= 0).length, total: items.length, opportunities_count: 0, opportunities: [] },
+      positions_meta: {
+        best: sortedByVarDesc[0] || null,
+        worst: sortedByVarAsc[0] || null,
+        in_profit: items.filter((x) => x.variation_pct >= 0).length,
+        total: items.length,
+        opportunities_count: opportunities.length,
+        opportunities,
+      },
       evolution: [
         { label: '09/26', applied: Number((totalInv * 0.4).toFixed(2)), gain: 0, total: Number((totalInv * 0.4).toFixed(2)) },
         { label: '10/26', applied: Number((totalInv * 0.7).toFixed(2)), gain: 0.4, total: Number((totalInv * 0.7 + 0.4).toFixed(2)) },
@@ -324,26 +423,43 @@
       allocation: byClass.filter((c) => c.total_value > 0).map((c) => ({ asset_class: c.asset_class, value: c.total_value, pct: c.portfolio_pct })),
       classes: byClass,
       proventos_analytics: {
-        monthly_bars: [{ label: '11/26', amount: 0.17 }, { label: '12/26', amount: Number(totalProventos.toFixed(2)) }],
-        annual_bars: [{ label: '2026', year: '2026', amount: Number(totalProventos.toFixed(2)) }],
-        distribution: provList.map((p) => ({ ticker: p.ticker, amount: p.amount, pct: totalProventos > 0 ? Number(((p.amount / totalProventos) * 100).toFixed(2)) : 0 })),
-        matrix: [],
-        list: provList.slice().reverse(),
+        monthly_bars: monthlyProvBars,
+        annual_bars: annualProvBars,
+        distribution: provDist,
+        matrix: provMatrix,
+        list: provList.slice().sort((a, b) => String(b.op_date || '').localeCompare(String(a.op_date || ''))),
       },
       rentabilidade_analytics: {
         curve: [
           { label: '09/26', portfolio_pct: 0, cdi_pct: 1.0 },
-          { label: '12/26', portfolio_pct: totalInv > 0 ? Number((((totalPat - totalInv + totalProventos) / totalInv) * 100).toFixed(2)) : 0, cdi_pct: 4.2 },
+          { label: '12/26', portfolio_pct: totalRentPct, cdi_pct: 4.2 },
         ],
-        matrix: [],
+        matrix: [{ year: '2026', months: rentMonths, annual: totalRentPct, accumulated: totalRentPct }],
         cdi_total_pct: 4.2,
       },
-      analise: { overall: 78, diversification: 75, quality: 88, dividends: 80, profitability: 70, top_gainers: items.slice(0, 3), top_losers: [], all_items: items },
-      lancamentos_chart: [{ label: '12/2026', buys: Number(totalInv.toFixed(2)), sells: 0 }],
-      lancamentos: txs.slice().reverse(),
+      analise: {
+        overall: 78,
+        diversification: 75,
+        quality: 88,
+        dividends: 80,
+        profitability: 70,
+        top_gainers: sortedByVarDesc.filter((x) => x.variation_pct >= 0).slice(0, 3),
+        top_losers: sortedByVarAsc.filter((x) => x.variation_pct < 0).slice(0, 3),
+        all_items: items,
+      },
+      lancamentos_chart: lancChart,
+      lancamentos: sortedLancamentos,
       metas: db.goals.map((g) => {
         const atual = g.goal_type === 'patrimonio' ? totalPat : totalProventos / 12;
-        return { ...g, atual: Number(atual.toFixed(2)), pct: g.target_value > 0 ? Number(Math.min(100, (atual / g.target_value) * 100).toFixed(2)) : 0, faltam: Number(Math.max(0, g.target_value - atual).toFixed(2)), conclusao_estimada: '-', concluida: atual >= g.target_value };
+        const rawPct = g.target_value > 0 ? Math.min(100, (atual / g.target_value) * 100) : 0;
+        const pct = atual > 0 && rawPct < 0.01 ? 0.01 : Number(rawPct.toFixed(2));
+        const faltam = Number(Math.max(0, g.target_value - atual).toFixed(2));
+        let est = '-';
+        if (g.goal_type === 'patrimonio') {
+          if (faltam <= 0) est = 'Concluída';
+          else if ((g.monthly_contribution || 0) > 0) est = `${Math.ceil(faltam / g.monthly_contribution)} meses`;
+        }
+        return { ...g, atual: Number(atual.toFixed(2)), pct, faltam, conclusao_estimada: est, concluida: atual >= g.target_value };
       }),
     };
   }

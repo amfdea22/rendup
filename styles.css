@@ -5085,3 +5085,37 @@ body {
   70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
   100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
+
+/* Correções da auditoria visual: Metas Objetivo legível + Nota visível + Live status sem corte */
+[data-theme="light"] #viewCarteira .meta-box.goal-target {
+  background: #eff6ff !important;
+  border: 1px solid rgba(37, 99, 235, 0.28) !important;
+}
+
+[data-theme="light"] #viewCarteira .meta-box.goal-target span {
+  color: #1e3a8a !important;
+}
+
+[data-theme="light"] #viewCarteira .meta-box.goal-target strong {
+  color: #091534 !important;
+}
+
+.nota-input {
+  color: var(--text-primary) !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 6px;
+  padding: 3px 6px;
+  width: 54px;
+  text-align: center;
+  font-weight: 700;
+}
+
+@media (max-width: 1340px) {
+  .top-navbar .live-status {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
