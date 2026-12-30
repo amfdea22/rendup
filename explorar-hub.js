@@ -81,7 +81,34 @@
     return data;
   }
 
+  function syncAssetsFromB3Catalog() {
+    const map = window.RENDUP_B3_CATALOG_MAP || {};
+    ASSETS.forEach((asset) => {
+      const b3 = map[asset.ticker];
+      if (b3 && b3.p > 0) {
+        asset.price = b3.p;
+        if (typeof b3.ch === 'number') asset.changePct = b3.ch;
+        if (asset.vpa > 0) asset.pvp = +(b3.p / asset.vpa).toFixed(2);
+        if (asset.div > 0) asset.dy = +((asset.div / b3.p) * 100).toFixed(2);
+      }
+    });
+  }
+
+  window.addEventListener('rendup:b3catalog', () => {
+    liveMktCache.clear();
+    syncAssetsFromB3Catalog();
+    if (!activeTool) return;
+    if (activeTool === 'rastreador') renderRastreador();
+    else if (activeTool === 'agenda-dividendos') renderAgendaDividendos();
+    else if (activeTool === 'acoes-dividendos') renderAcoesDividendos();
+    else if (activeTool === 'maiores-altas') renderMercado('maiores-altas');
+    else if (['listas-todas', 'nunca-prejuizo', 'graham', 'bazin', 'maior-dy', 'buy-and-hold', 'valor-mercado', 'mais-queridas', 'maior-lucro', 'maior-receita', 'small-caps', 'basileia'].includes(activeTool)) {
+      renderTopListas(activeTool);
+    }
+  });
+
   async function enrichAssetsBatch(list) {
+    syncAssetsFromB3Catalog();
     const missing = list.filter((a) => !liveMktCache.has(a.ticker));
     for (let i = 0; i < missing.length; i += 4) {
       await Promise.all(
@@ -1463,6 +1490,7 @@
   async function openHubTool(toolKey) {
     activeTool = toolKey;
     closeMega();
+    syncAssetsFromB3Catalog();
     if (typeof window.switchMainView === 'function') window.switchMainView('hub-tool');
 
     if (toolKey === 'rastreador') return renderRastreador();
