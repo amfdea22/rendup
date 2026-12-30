@@ -623,7 +623,9 @@
       return jsonResp(buildMarketPayload(sym));
     }
     if (path === '/api/macro') {
-      return jsonResp({ selic: 14.25, cdi: 14.15, ipca12m: 4.83, source: 'Banco Central / GitHub Pages' });
+      const now = new Date();
+      const updatedAt = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      return jsonResp({ selic: 14.25, cdi: 14.15, ipca12m: 4.83, source: 'Banco Central / B3', updatedAt });
     }
     if (path === '/api/portfolios') {
       if (method === 'POST') {

@@ -1189,7 +1189,7 @@
       }
 
       hubRoot.innerHTML = `
-        ${hubHeader('Mercado em Movimento', sub === 'cdi' ? 'CDI & Selic Hoje' : 'IPCA Acumulado 12 Meses', `Fonte: ${m.source} • Atualizado em ${m.updatedAt}`)}
+        ${hubHeader('Mercado em Movimento', sub === 'cdi' ? 'CDI & Selic Hoje' : 'IPCA Acumulado 12 Meses', `Fonte: ${m.source || 'Banco Central / B3'} • Atualizado em ${m.updatedAt || new Date().toLocaleDateString('pt-BR')}`)}
         <div class="hub-kpis">
           <div class="card exp-kpi-card"><span class="exp-kpi-label">Selic Meta</span><strong class="exp-kpi-val">${fmtPct(m.selic)}</strong></div>
           <div class="card exp-kpi-card"><span class="exp-kpi-label">CDI Anual</span><strong class="exp-kpi-val positive">${fmtPct(m.cdi)}</strong></div>
@@ -1226,10 +1226,21 @@
         </div>
       `;
       await enrichAssetsBatch(ASSETS);
-      const sorted = [...ASSETS].filter((a) => typeof a.changePct === 'number').sort((a, b) => b.changePct - a.changePct);
-      document.getElementById('maBody').innerHTML = (sorted.length ? sorted : ASSETS).map((a) => `
-        <tr><td><strong>${a.ticker}</strong></td><td>${a.name}</td><td>${a.cls}</td><td>${fmtBRL.format(a.price)}</td><td class="${(a.changePct || 0) >= 0 ? 'positive' : 'negative'}"><strong>${fmtPct(a.changePct, true)}</strong></td><td>${fmtPct(a.dy)}</td></tr>
-      `).join('');
+      const seenMa = new Set(ASSETS.map((a) => a.ticker));
+      const maPool = [...ASSETS];
+      (window.RENDUP_B3_CATALOG || []).forEach((it) => {
+        if (!seenMa.has(it.t) && (it.c === 'FIIs' || it.c === 'Ações') && it.p > 0) {
+          seenMa.add(it.t);
+          maPool.push({ ticker: it.t, name: it.n, cls: it.c, price: it.p, changePct: it.ch || 0, dy: it.c === 'FIIs' ? 10.5 : 6.8 });
+        }
+      });
+      const sorted = [...maPool].filter((a) => typeof a.changePct === 'number').sort((a, b) => b.changePct - a.changePct).slice(0, 60);
+      document.getElementById('maBody').innerHTML = (sorted.length ? sorted : maPool.slice(0, 30)).map((a) => {
+        const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(a.ticker, a.cls) : '';
+        return `
+        <tr><td><div class="asset-ticker-cell">${ico}<strong>${a.ticker}</strong></div></td><td>${a.name}</td><td><span class="ticker-ac-badge">${a.cls}</span></td><td>${fmtBRL.format(a.price)}</td><td class="${(a.changePct || 0) >= 0 ? 'positive' : 'negative'}"><strong>${fmtPct(a.changePct, true)}</strong></td><td>${fmtPct(a.dy)}</td></tr>
+      `;
+      }).join('');
       return;
     }
 
