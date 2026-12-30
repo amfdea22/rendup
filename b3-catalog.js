@@ -96,11 +96,22 @@
     const list = Object.values(map).sort((a, b) => (b.v || 0) - (a.v || 0) || a.t.localeCompare(b.t));
     if (list.length) {
       applyCatalogItems(list);
-      try { localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+      try {
+        localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem('rendup_b3_last_sync_ts', String(Date.now()));
+      } catch (_) {}
     }
     const fiis = list.filter((x) => x.c === 'FIIs').length;
     const acoes = list.filter((x) => x.c === 'Ações').length;
     const etfs = list.filter((x) => x.c === 'ETFs').length;
     return { total: list.length, fiis, acoes, etfs, fetched };
   };
+
+  // Auto-sincroniza cotações da B3 em segundo plano a cada 15 minutos
+  try {
+    const lastSync = Number(localStorage.getItem('rendup_b3_last_sync_ts') || 0);
+    if (Date.now() - lastSync > 15 * 60 * 1000) {
+      setTimeout(() => { window.syncFullB3CatalogFromApi().catch(() => {}); }, 800);
+    }
+  } catch (_) {}
 })();

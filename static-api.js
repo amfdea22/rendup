@@ -113,25 +113,17 @@
     const b3Cache = loadB3Cache();
     const cached = b3Cache[clean];
     const b3CatalogItem = window.RENDUP_B3_CATALOG_MAP && window.RENDUP_B3_CATALOG_MAP[clean];
-    const base = CATALOG[clean] || (b3CatalogItem ? {
-      name: b3CatalogItem.n,
-      price: b3CatalogItem.p || 10.0,
-      dy: 0,
-      div: 0,
-      chg: b3CatalogItem.ch || 0,
-      pvp: 0,
-      vp: 0,
-      seg: b3CatalogItem.s || b3CatalogItem.c || 'B3',
-    } : {
-      name: `${clean} B3`,
-      price: 10.0,
-      dy: 9.5,
-      div: 0.08,
-      chg: 0.15,
-      pvp: 0.95,
-      vp: 10.5,
-      seg: 'FIIs',
-    });
+    const catBase = CATALOG[clean];
+    const base = {
+      name: (b3CatalogItem && b3CatalogItem.n) || (catBase && catBase.name) || `${clean} B3`,
+      price: (b3CatalogItem && b3CatalogItem.p > 0 ? b3CatalogItem.p : (catBase && catBase.price)) || 10.0,
+      dy: (catBase && catBase.dy) || 0,
+      div: (catBase && catBase.div) || 0,
+      chg: (b3CatalogItem && typeof b3CatalogItem.ch === 'number' ? b3CatalogItem.ch : (catBase && catBase.chg)) || 0,
+      pvp: (catBase && catBase.pvp) || 0,
+      vp: (catBase && catBase.vp) || 0,
+      seg: (catBase && catBase.seg) || (b3CatalogItem && (b3CatalogItem.s || b3CatalogItem.c)) || 'B3',
+    };
     const c = {
       ...base,
       name: (cached && cached.name) || base.name,
@@ -168,27 +160,23 @@
     const cleanList = [...new Set((tickers || []).map((t) => String(t || '').trim().toUpperCase()).filter((t) => /^[A-Z0-9]{4,7}$/.test(t)))];
     const cache = loadB3Cache();
     let liveCount = 0;
-    if (cleanList.length) {
+    if (typeof window.syncFullB3CatalogFromApi === 'function') {
       try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 4500);
-        const res = await origFetch(`https://brapi.dev/api/quote/${encodeURIComponent(cleanList.join(','))}`, { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const json = await res.json();
-          (json.results || []).forEach((r) => {
-            if (r && r.symbol && typeof r.regularMarketPrice === 'number' && r.regularMarketPrice > 0) {
-              cache[r.symbol.toUpperCase()] = {
-                price: Number(r.regularMarketPrice.toFixed(2)),
-                chg: Number((r.regularMarketChangePercent || 0).toFixed(2)),
-                name: r.shortName || r.longName || undefined,
-                ts: Date.now(),
-              };
-              liveCount += 1;
-            }
-          });
-          saveB3Cache(cache);
-        }
+        const res = await window.syncFullB3CatalogFromApi();
+        const map = window.RENDUP_B3_CATALOG_MAP || {};
+        cleanList.forEach((tk) => {
+          const item = map[tk];
+          if (item && item.p > 0) {
+            cache[tk] = {
+              price: Number(item.p.toFixed(2)),
+              chg: Number((item.ch || 0).toFixed(2)),
+              name: item.n || undefined,
+              ts: Date.now(),
+            };
+            liveCount += 1;
+          }
+        });
+        if (res && res.fetched > 0) saveB3Cache(cache);
       } catch (_) {}
     }
     const quotes = {};
