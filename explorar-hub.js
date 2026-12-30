@@ -274,7 +274,7 @@
       ${hubHeader('Membros', 'Meus Ativos Favoritos', 'Lista de monitoramento salva na sua conta com cotações da B3 em tempo real.')}
       <div class="card" style="margin-bottom:16px;">
         <form id="favForm" class="hub-filter-bar" style="margin-bottom:0;">
-          <div class="hub-field"><label for="favTicker">Ticker B3</label><input id="favTicker" class="hub-input" type="text" placeholder="Ex: XPML11, BBAS3..." required /></div>
+          <div class="hub-field"><label for="favTicker">Ativos B3</label><input id="favTicker" class="hub-input" type="text" placeholder="Ex: XPML11, BBAS3..." required /></div>
           <div class="hub-field"><label for="favCls">Classe</label><select id="favCls" class="hub-select"><option value="FIIs">FIIs</option><option value="Ações">Ações</option><option value="ETFs">ETFs</option></select></div>
           <button type="submit" class="btn-primary">Adicionar aos Favoritos</button>
         </form>

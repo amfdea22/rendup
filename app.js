@@ -863,6 +863,88 @@
   });
   setInterval(rotateLivePill, 6000);
 
+  // Autocomplete completo de Ativos B3 no campo #inputFundo do Simulador
+  const fundoSuggestions = document.getElementById('inputFundoSuggestions');
+  let fundoAcMatches = [];
+  let fundoAcIdx = -1;
+
+  function hideFundoSuggestions() {
+    if (!fundoSuggestions) return;
+    fundoSuggestions.classList.add('hidden');
+    fundoSuggestions.innerHTML = '';
+    fundoAcMatches = [];
+    fundoAcIdx = -1;
+  }
+
+  function renderFundoSuggestions(query) {
+    if (!fundoSuggestions) return;
+    const q = String(query || '').trim().toUpperCase();
+    const pool = Array.isArray(window.RENDUP_B3_CATALOG) ? window.RENDUP_B3_CATALOG : [];
+    const filtered = pool.filter((it) => !q || it.t.includes(q) || (it.n || '').toUpperCase().includes(q))
+      .sort((a, b) => {
+        const aEx = q && a.t === q ? 0 : 1;
+        const bEx = q && b.t === q ? 0 : 1;
+        if (aEx !== bEx) return aEx - bEx;
+        const aPref = q && a.t.startsWith(q) ? 0 : 1;
+        const bPref = q && b.t.startsWith(q) ? 0 : 1;
+        if (aPref !== bPref) return aPref - bPref;
+        return (b.v || 0) - (a.v || 0);
+      });
+    fundoAcMatches = q ? filtered.slice(0, 150) : filtered.slice(0, 20);
+    fundoAcIdx = fundoAcMatches.length ? 0 : -1;
+    if (!fundoAcMatches.length) {
+      hideFundoSuggestions();
+      return;
+    }
+    fundoSuggestions.innerHTML = '';
+    fundoAcMatches.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ticker-ac-item' + (idx === fundoAcIdx ? ' active' : '');
+      btn.setAttribute('role', 'option');
+      const iconHtml = typeof window.rendupAssetIconHtml === 'function'
+        ? window.rendupAssetIconHtml(item.t, item.c)
+        : '';
+      const priceStr = item.p > 0 ? fmtBRL.format(item.p) : '';
+      btn.innerHTML = `<span class="ticker-ac-left">${iconHtml}<span class="ticker-ac-main"><span class="ticker-ac-ticker">${item.t}</span><span class="ticker-ac-name">${item.n || item.t}</span></span></span><span class="lp-ac-right">${priceStr ? `<span class="lp-ac-price">${priceStr}</span>` : ''}<span class="ticker-ac-badge">${item.c || 'B3'}</span></span>`;
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        hideFundoSuggestions();
+        fetchLiveQuote(item.t, true);
+      });
+      fundoSuggestions.appendChild(btn);
+    });
+    fundoSuggestions.classList.remove('hidden');
+  }
+
+  if (els.inputFundo && fundoSuggestions) {
+    els.inputFundo.addEventListener('input', () => renderFundoSuggestions(els.inputFundo.value));
+    els.inputFundo.addEventListener('focus', () => renderFundoSuggestions(els.inputFundo.value));
+    els.inputFundo.addEventListener('keydown', (e) => {
+      if (fundoSuggestions.classList.contains('hidden') || !fundoAcMatches.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        fundoAcIdx = (fundoAcIdx + 1) % fundoAcMatches.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        fundoAcIdx = (fundoAcIdx - 1 + fundoAcMatches.length) % fundoAcMatches.length;
+      } else if (e.key === 'Enter' && fundoAcIdx >= 0) {
+        e.preventDefault();
+        const chosen = fundoAcMatches[fundoAcIdx];
+        hideFundoSuggestions();
+        fetchLiveQuote(chosen.t, true);
+        return;
+      } else if (e.key === 'Escape') {
+        hideFundoSuggestions();
+        return;
+      } else {
+        return;
+      }
+      fundoSuggestions.querySelectorAll('.ticker-ac-item').forEach((el, i) => el.classList.toggle('active', i === fundoAcIdx));
+    });
+    els.inputFundo.addEventListener('blur', () => setTimeout(hideFundoSuggestions, 150));
+  }
+
   // Event listeners
   [els.inputFundo, els.inputAporte, els.inputPreco, els.inputDividendo, els.inputMeta].forEach((input) => {
     input.addEventListener('input', () => {

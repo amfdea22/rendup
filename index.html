@@ -972,13 +972,14 @@
         <span class="inputs-sub">Edite qualquer campo abaixo para recalcular instantaneamente</span>
       </div>
       <div class="inputs-grid">
-        <div class="input-field">
-          <label for="inputFundo">Nome do fundo</label>
+        <div class="input-field ticker-field-wrap">
+          <label for="inputFundo">Ativos B3</label>
           <div class="input-wrapper has-action">
             <input id="inputFundo" type="text" value="GARE11" maxlength="12" autocomplete="off" />
             <button id="btnFetchTicker" class="input-action-btn" type="button" title="Buscar cotação atualizada">Buscar</button>
           </div>
-          <span class="input-hint" id="fundNameHint">Digite qualquer ticker da B3 e aperte Enter</span>
+          <div id="inputFundoSuggestions" class="ticker-autocomplete hidden" role="listbox" aria-label="Opções de ativos da B3"></div>
+          <span class="input-hint" id="fundNameHint">Digite qualquer ativo da B3 e aperte Enter</span>
         </div>
 
         <div class="input-field">
@@ -1774,12 +1775,12 @@
 
   <script src="static-api.js?v=11"></script>
   <script src="b3-catalog.js?v=3"></script>
-  <script src="app.js?v=15"></script>
-  <script src="carteira.js?v=33"></script>
+  <script src="app.js?v=16"></script>
+  <script src="carteira.js?v=34"></script>
   <script src="explorar.js?v=6"></script>
-  <script src="explorar-hub.js?v=3"></script>
+  <script src="explorar-hub.js?v=4"></script>
   <script src="fiis-menu.js?v=4"></script>
   <script src="auth-menu.js?v=3"></script>
-  <script src="landing.js?v=19"></script>
+  <script src="landing.js?v=20"></script>
 </body>
 </html>

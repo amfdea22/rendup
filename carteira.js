@@ -1151,7 +1151,7 @@
       return aCls - bCls;
     });
 
-    acMatches = filtered.slice(0, 12);
+    acMatches = q ? filtered.slice(0, 150) : filtered.slice(0, 20);
     if (q && /^[A-Z]{4}(3|4|5|6|11|34|35)$/.test(q) && !acMatches.some((m) => m.ticker === q)) {
       acMatches.unshift({ ticker: q, name: `${q} (Buscar na B3)`, cls: inferAssetClassFromTicker(q) });
     }

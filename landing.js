@@ -254,7 +254,7 @@
       return (b.v || 0) - (a.v || 0);
     });
 
-    lpAcMatches = filtered.slice(0, 10);
+    lpAcMatches = q ? filtered.slice(0, 150) : filtered.slice(0, 20);
     lpAcIdx = lpAcMatches.length ? 0 : -1;
     if (!lpAcMatches.length) {
       hideLpSuggestions();
