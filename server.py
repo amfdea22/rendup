@@ -1048,9 +1048,22 @@ def compute_portfolio(portfolio_id: int) -> dict:
 
 class FiiHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Credentials", "true")
+            self.send_header("Vary", "Origin")
+        else:
+            self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def send_json(self, status: int, body: dict | list, cookies: list[str] | None = None):
         raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -1067,13 +1080,16 @@ class FiiHandler(SimpleHTTPRequestHandler):
         raw_cookie = self.headers.get("Cookie", "")
         if not raw_cookie:
             return ""
-        c = SimpleCookie()
-        try:
-            c.load(raw_cookie)
-        except Exception:
-            return ""
-        morsel = c.get("rendup_session")
-        return morsel.value if morsel else ""
+        for part in raw_cookie.split(";"):
+            item = part.strip()
+            if "=" not in item:
+                continue
+            name, value = item.split("=", 1)
+            if name.strip() == "rendup_session":
+                token = value.strip().strip('"')
+                if token:
+                    return token
+        return ""
 
     def _get_authenticated_user(self, conn: sqlite3.Connection) -> sqlite3.Row | None:
         token = self._get_session_token()
@@ -1612,6 +1628,21 @@ class FiiHandler(SimpleHTTPRequestHandler):
     def do_DELETE(self):
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
+        if parsed.path == "/api/portfolios":
+            pid = (qs.get("id") or [""])[0]
+            if not pid.isdigit():
+                self.send_json(400, {"error": "ID da carteira inválido."})
+                return
+            with get_db() as conn:
+                conn.execute("PRAGMA foreign_keys = ON")
+                total = conn.execute("SELECT COUNT(*) FROM portfolios").fetchone()[0]
+                if total <= 1:
+                    self.send_json(400, {"error": "Você precisa manter pelo menos uma carteira."})
+                    return
+                conn.execute("DELETE FROM portfolios WHERE id = ?", (int(pid),))
+            self.send_json(200, {"ok": True})
+            return
+
         if parsed.path == "/api/lancamentos":
             lid = (qs.get("id") or [""])[0]
             if not lid.isdigit():
