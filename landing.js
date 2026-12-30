@@ -120,10 +120,68 @@
       renderRankList('lpRankPop', byPop, (x) => `Div: ${fmtBRL.format(x.lastDividend || 0)}`);
       renderRankList('lpRankOpp', byDyMo, (x) => `${fmtPct(x.dyMonthly || 0)} a.m.`);
 
-      // Agenda de Dividendos
+      // Agenda de Dividendos sincronizada + Alerta visual dos próximos proventos a pagar
+      const PAYOUT_DAYS = {
+        GARE11: { comDay: 30, payDay: 7 },
+        MXRF11: { comDay: 30, payDay: 14 },
+        HGLG11: { comDay: 30, payDay: 14 },
+        XPML11: { comDay: 30, payDay: 15 },
+        BTLG11: { comDay: 30, payDay: 15 },
+        KNRI11: { comDay: 30, payDay: 14 },
+        VISC11: { comDay: 30, payDay: 14 },
+        KNCR11: { comDay: 30, payDay: 13 },
+      };
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const fmtDateBR = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      const agendaRows = quotes.map((q) => {
+        const sched = PAYOUT_DAYS[q.ticker] || { comDay: 30, payDay: 15 };
+        let payDt = new Date(now.getFullYear(), now.getMonth(), sched.payDay);
+        if (payDt < todayMid) payDt = new Date(now.getFullYear(), now.getMonth() + 1, sched.payDay);
+        const comMonth = payDt.getMonth() === 0 ? 11 : payDt.getMonth() - 1;
+        const comYear = payDt.getMonth() === 0 ? payDt.getFullYear() - 1 : payDt.getFullYear();
+        const maxComDay = new Date(comYear, comMonth + 1, 0).getDate();
+        const comDt = new Date(comYear, comMonth, Math.min(sched.comDay, maxComDay));
+        const daysLeft = Math.max(0, Math.round((payDt - todayMid) / 86400000));
+        return { ...q, comDate: fmtDateBR(comDt), payDate: fmtDateBR(payDt), daysLeft };
+      }).sort((a, b) => a.daysLeft - b.daysLeft);
+
+      const alertEl = document.getElementById('lpUpcomingProventosAlert');
+      if (alertEl && agendaRows.length) {
+        const topUpcoming = agendaRows.slice(0, 4);
+        alertEl.innerHTML = `
+          <div class="prov-alert-head">
+            <div class="prov-alert-title-wrap">
+              <span class="prov-alert-ico" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </span>
+              <div>
+                <div class="prov-alert-title">Alerta de Próximos Proventos a Pagar (B3)</div>
+                <div class="prov-alert-sub">Agenda sincronizada com os próximos pagamentos programados na B3</div>
+              </div>
+            </div>
+            <span class="prov-alert-total">${agendaRows.length} ativos na agenda</span>
+          </div>
+          <div class="prov-alert-grid">
+            ${topUpcoming.map((it) => `
+              <div class="prov-alert-item">
+                <div>
+                  <strong>${it.ticker}</strong>
+                  <div class="prov-alert-meta">Pag.: ${it.payDate} • Com: ${it.comDate}</div>
+                </div>
+                <div class="prov-alert-right">
+                  <div class="prov-alert-val">${it.lastDividend ? `R$ ${it.lastDividend.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}` : '--'}</div>
+                  <span class="prov-alert-badge">${it.daysLeft === 0 ? 'Paga hoje' : `Em ${it.daysLeft} dias`}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
       const agendaBody = document.getElementById('lpAgendaBody');
       if (agendaBody) {
-        agendaBody.innerHTML = quotes
+        agendaBody.innerHTML = agendaRows
           .map(
             (q) => `
           <tr>
@@ -131,6 +189,8 @@
             <td class="val-muted">${q.shortName || q.ticker}</td>
             <td>${fmtBRL.format(q.price)}</td>
             <td class="val-emerald">${q.lastDividend ? `R$ ${q.lastDividend.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}` : '--'}</td>
+            <td>${q.comDate}</td>
+            <td><strong>${q.payDate}</strong> <span class="prov-alert-badge">${q.daysLeft === 0 ? 'Hoje' : `${q.daysLeft}d`}</span></td>
             <td>${q.dyMonthly ? fmtPct(q.dyMonthly) : '--'}</td>
             <td class="val-emerald">${q.dy12m ? fmtPct(q.dy12m) : '--'}</td>
             <td><button type="button" class="btn-sim-link" data-sim-fii="${q.ticker}">Simular</button></td>

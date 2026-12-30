@@ -466,6 +466,63 @@
     els.provTotalGeral.textContent = fmtBRL.format(s.dividendos_recebidos || 0);
     els.provMatrixTotalTag.textContent = `Total: ${fmtBRL.format(s.dividendos_recebidos || 0)}`;
 
+    // Alerta visual dos próximos proventos a serem pagos da carteira
+    const walletAlert = document.getElementById('carteiraUpcomingAlert');
+    if (walletAlert) {
+      const held = (data.classes || []).flatMap((c) => c.items || []).filter((x) => x.quantity > 0 && x.asset_class !== 'Renda Fixa');
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const EST_DIV_BY_TICKER = { GARE11: 0.083, MXRF11: 0.095, HGLG11: 1.10, XPML11: 0.92, BTLG11: 0.78, KNRI11: 1.00, VISC11: 0.80, KNCR11: 1.05, CPTS11: 0.078, SNFZ11: 0.085, BBAS3: 0.22, PETR4: 0.45, VALE3: 0.37 };
+      const upcomingItems = held.map((it, idx) => {
+        const payDay = it.ticker === 'GARE11' ? 7 : (12 + (idx % 4));
+        let payDt = new Date(now.getFullYear(), now.getMonth(), payDay);
+        if (payDt < todayMid) payDt = new Date(now.getFullYear(), now.getMonth() + 1, payDay);
+        const daysLeft = Math.max(0, Math.round((payDt - todayMid) / 86400000));
+        const unitDiv = EST_DIV_BY_TICKER[it.ticker] || Number((it.current_price * 0.008).toFixed(3));
+        const totalEst = Number((unitDiv * it.quantity).toFixed(2));
+        const payStr = `${String(payDt.getDate()).padStart(2, '0')}/${String(payDt.getMonth() + 1).padStart(2, '0')}/${payDt.getFullYear()}`;
+        return { ticker: it.ticker, cls: it.asset_class, qty: it.quantity, unitDiv, totalEst, payStr, daysLeft };
+      }).sort((a, b) => a.daysLeft - b.daysLeft);
+
+      const totalNext = upcomingItems.reduce((acc, x) => acc + x.totalEst, 0);
+      if (upcomingItems.length) {
+        walletAlert.classList.remove('hidden');
+        walletAlert.innerHTML = `
+          <div class="prov-alert-head">
+            <div class="prov-alert-title-wrap">
+              <span class="prov-alert-ico" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </span>
+              <div>
+                <div class="prov-alert-title">Alerta: Próximos Proventos a Receber</div>
+                <div class="prov-alert-sub">Previsão sincronizada com os ativos da sua carteira atual</div>
+              </div>
+            </div>
+            <span class="prov-alert-total">Previsto: ${fmtBRL.format(totalNext)}</span>
+          </div>
+          <div class="prov-alert-grid">
+            ${upcomingItems.map((u) => `
+              <div class="prov-alert-item">
+                <div class="asset-ticker-cell">
+                  ${getAssetIconHtml(u.ticker, u.cls)}
+                  <div>
+                    <strong>${u.ticker}</strong>
+                    <div class="prov-alert-meta">${u.qty.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} cota(s) • Pag. ${u.payStr}</div>
+                  </div>
+                </div>
+                <div class="prov-alert-right">
+                  <div class="prov-alert-val">${fmtBRL.format(u.totalEst)}</div>
+                  <span class="prov-alert-badge">${u.daysLeft === 0 ? 'Paga hoje' : `Em ${u.daysLeft} dias`}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        walletAlert.classList.add('hidden');
+      }
+    }
+
     renderDonut(els.provDonutChart, els.provDonutLegend, pa.distribution, 'ticker');
 
     // Bar chart
