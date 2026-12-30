@@ -183,6 +183,8 @@
       verTodosItems: 'fiis-dir:ETFs',
       segTitle: 'Categorias de ETFs',
       segs: [
+        { label: 'ETFs Americanas (EUA)', act: 'tool:etfs-americanas' },
+        { label: 'ETFs Irlandesas (UCITS)', act: 'tool:etfs-irlandesas' },
         { label: 'ETFs de Renda Variável BR', act: 'fiis-dir:ETFs' },
         { label: 'ETFs Internacionais (S&P)', act: 'fiis-dir:ETFs' },
         { label: 'ETFs de Dividendos', act: 'fiis-dir:ETFs' },

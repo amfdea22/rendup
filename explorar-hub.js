@@ -990,6 +990,121 @@
     draw();
   }
 
+  // ==================== 7D. ETFs AMERICANAS & ETFs IRLANDESAS ====================
+  async function renderEtfsGlobais(initialTab = 'etfs-americanas') {
+    const fx = await fetchMarket('USDBRL=X').catch(() => ({ price: 5.67 }));
+    const usdRate = Number(fx?.price || 5.67);
+
+    const US_ETFS = [
+      { ticker: 'VOO', name: 'Vanguard S&P 500 ETF', exchange: 'NYSE Arca', focus: 'S&P 500', policy: 'Distribuição', exp: '0,03%', priceUsd: 542.80, dy: 1.24, chg: 0.45 },
+      { ticker: 'IVV', name: 'iShares Core S&P 500 ETF', exchange: 'NYSE Arca', focus: 'S&P 500', policy: 'Distribuição', exp: '0,03%', priceUsd: 594.10, dy: 1.26, chg: 0.42 },
+      { ticker: 'QQQ', name: 'Invesco QQQ Trust (Nasdaq-100)', exchange: 'Nasdaq', focus: 'Tecnologia / Nasdaq', policy: 'Distribuição', exp: '0,20%', priceUsd: 518.40, dy: 0.56, chg: 0.88 },
+      { ticker: 'SCHD', name: 'Schwab U.S. Dividend Equity ETF', exchange: 'NYSE Arca', focus: 'Dividendos', policy: 'Distribuição', exp: '0,06%', priceUsd: 27.95, dy: 3.65, chg: 0.32 },
+      { ticker: 'VTI', name: 'Vanguard Total Stock Market ETF', exchange: 'NYSE Arca', focus: 'Global / Total EUA', policy: 'Distribuição', exp: '0,03%', priceUsd: 292.60, dy: 1.28, chg: 0.40 },
+      { ticker: 'VNQ', name: 'Vanguard Real Estate ETF (REITs)', exchange: 'NYSE Arca', focus: 'REITs / Renda Fixa', policy: 'Distribuição', exp: '0,12%', priceUsd: 89.30, dy: 3.92, chg: 0.25 },
+      { ticker: 'JEPI', name: 'JPMorgan Equity Premium Income', exchange: 'NYSE Arca', focus: 'Dividendos', policy: 'Mensal', exp: '0,35%', priceUsd: 58.15, dy: 7.45, chg: 0.18 },
+      { ticker: 'VIG', name: 'Vanguard Dividend Appreciation', exchange: 'NYSE Arca', focus: 'Dividendos', policy: 'Distribuição', exp: '0,06%', priceUsd: 196.40, dy: 1.72, chg: 0.30 },
+      { ticker: 'TLT', name: 'iShares 20+ Year Treasury Bond', exchange: 'Nasdaq', focus: 'REITs / Renda Fixa', policy: 'Mensal', exp: '0,15%', priceUsd: 88.90, dy: 4.35, chg: -0.15 },
+    ];
+
+    const IE_ETFS = [
+      { ticker: 'CSPX', name: 'iShares Core S&P 500 UCITS ETF', exchange: 'LSE (Londres)', focus: 'S&P 500', policy: 'Acumulação', exp: '0,07%', priceUsd: 628.50, dy: 0.00, chg: 0.48 },
+      { ticker: 'VWRA', name: 'Vanguard FTSE All-World UCITS ETF', exchange: 'LSE (Londres)', focus: 'Global / Total EUA', policy: 'Acumulação', exp: '0,22%', priceUsd: 144.20, dy: 0.00, chg: 0.39 },
+      { ticker: 'VUAA', name: 'Vanguard S&P 500 UCITS ETF (Acc)', exchange: 'LSE (Londres)', focus: 'S&P 500', policy: 'Acumulação', exp: '0,07%', priceUsd: 112.40, dy: 0.00, chg: 0.46 },
+      { ticker: 'IWDA', name: 'iShares Core MSCI World UCITS', exchange: 'LSE (Londres)', focus: 'Global / Total EUA', policy: 'Acumulação', exp: '0,20%', priceUsd: 108.75, dy: 0.00, chg: 0.35 },
+      { ticker: 'SWRD', name: 'SPDR MSCI World UCITS ETF', exchange: 'LSE (Londres)', focus: 'Global / Total EUA', policy: 'Acumulação', exp: '0,12%', priceUsd: 38.60, dy: 0.00, chg: 0.33 },
+      { ticker: 'IUIT', name: 'iShares S&P 500 Info Tech UCITS', exchange: 'LSE (Londres)', focus: 'Tecnologia / Nasdaq', policy: 'Acumulação', exp: '0,15%', priceUsd: 34.80, dy: 0.00, chg: 0.85 },
+      { ticker: 'WSML', name: 'iShares MSCI World Small Cap UCITS', exchange: 'LSE (Londres)', focus: 'Global / Total EUA', policy: 'Acumulação', exp: '0,35%', priceUsd: 8.15, dy: 0.00, chg: 0.28 },
+      { ticker: 'EIMI', name: 'iShares Core MSCI EM IMI UCITS', exchange: 'LSE (Londres)', focus: 'Global / Total EUA', policy: 'Acumulação', exp: '0,18%', priceUsd: 34.10, dy: 0.00, chg: 0.22 },
+      { ticker: 'VWRD', name: 'Vanguard FTSE All-World (Dist)', exchange: 'LSE (Londres)', focus: 'Dividendos', policy: 'Distribuição', exp: '0,22%', priceUsd: 132.90, dy: 1.75, chg: 0.36 },
+      { ticker: 'AGGU', name: 'iShares Core Global Aggregate Bond', exchange: 'LSE (Londres)', focus: 'REITs / Renda Fixa', policy: 'Acumulação', exp: '0,10%', priceUsd: 5.28, dy: 0.00, chg: 0.12 },
+    ];
+
+    let activeRegion = initialTab === 'etfs-irlandesas' ? 'irlanda' : 'eua';
+    let focusFilter = 'Todos';
+
+    const renderView = () => {
+      const isIrlanda = activeRegion === 'irlanda';
+      const list = isIrlanda ? IE_ETFS : US_ETFS;
+      hubRoot.innerHTML = `
+        ${hubHeader(
+          'Internacional • Câmbio B3',
+          isIrlanda ? 'ETFs Irlandesas (UCITS)' : 'ETFs Americanas (EUA)',
+          isIrlanda
+            ? 'ETFs domiciliadas na Irlanda (UCITS) com retenção de 15% nos dividendos EUA, reinvestimento automático (Acumulação) e proteção sucessória.'
+            : 'ETFs listadas nas bolsas americanas (NYSE / Nasdaq) com alta liquidez, baixas taxas e exposição direta em Dólar.'
+        )}
+        <div class="hub-kpis">
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Dólar Hoje (USD/BRL)</span><strong class="exp-kpi-val">${fmtBRL.format(usdRate)}</strong><span class="exp-kpi-sub">Conversão ao vivo</span></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Retenção Dividendos (WHT)</span><strong class="exp-kpi-val ${isIrlanda ? 'positive' : ''}">${isIrlanda ? '15% (UCITS)' : '30% (EUA)'}</strong><span class="exp-kpi-sub">${isIrlanda ? 'Acordo fiscal Irlanda–EUA' : 'Retenção padrão na fonte'}</span></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">Imposto Sucessório (Estate Tax)</span><strong class="exp-kpi-val ${isIrlanda ? 'positive' : ''}">${isIrlanda ? 'Isento (UCITS)' : 'Até 40% (> US$ 60k)'}</strong><span class="exp-kpi-sub">${isIrlanda ? 'Proteção patrimonial internacional' : 'Regra para não residentes EUA'}</span></div>
+          <div class="card exp-kpi-card"><span class="exp-kpi-label">ETFs Catalogadas</span><strong class="exp-kpi-val">${list.length}</strong><span class="exp-kpi-sub">${isIrlanda ? 'Bolsa de Londres (LSE)' : 'NYSE Arca / Nasdaq'}</span></div>
+        </div>
+        <div class="card">
+          <div class="ag-filter-bar">
+            <div class="ag-cat-pills" role="tablist" aria-label="Alternar entre ETFs Americanas e Irlandesas">
+              <button type="button" class="hub-pill ${!isIrlanda ? 'active' : ''}" data-etf-reg="eua">ETFs Americanas (EUA)</button>
+              <button type="button" class="hub-pill ${isIrlanda ? 'active' : ''}" data-etf-reg="irlanda">ETFs Irlandesas (UCITS)</button>
+            </div>
+            <input id="etfGlobalSearch" class="hub-input ag-search-input" type="search" placeholder="Buscar ETF (ex: VOO, CSPX, VWRA, SCHD)..." />
+          </div>
+          <div class="ag-cat-pills" style="margin-bottom:12px;">
+            ${['Todos', 'S&P 500', 'Global / Total EUA', 'Tecnologia / Nasdaq', 'Dividendos', 'REITs / Renda Fixa'].map((f) => `<button type="button" class="pill-btn ${focusFilter === f ? 'active' : ''}" data-etf-focus="${f}">${f}</button>`).join('')}
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Ticker</th><th>ETF</th><th>Bolsa</th><th>Foco</th><th>Política</th><th>Taxa Adm.</th><th>Cotação (USD)</th><th>Equiv. (BRL)</th><th>Var. Dia</th><th>DY 12M</th><th>Ação</th></tr></thead>
+              <tbody id="etfGlobalBody"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const drawRows = () => {
+        const q = (document.getElementById('etfGlobalSearch')?.value || '').trim().toUpperCase();
+        const rows = list.filter((it) => (focusFilter === 'Todos' || it.focus === focusFilter) && (!q || it.ticker.includes(q) || it.name.toUpperCase().includes(q) || it.focus.toUpperCase().includes(q)));
+        document.getElementById('etfGlobalBody').innerHTML = rows.map((it) => {
+          const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(it.ticker, 'ETFs') : '';
+          return `
+            <tr>
+              <td><div class="asset-ticker-cell">${ico}<strong>${it.ticker}</strong></div></td>
+              <td>${it.name}</td>
+              <td>${it.exchange}</td>
+              <td><span class="ticker-ac-badge">${it.focus}</span></td>
+              <td><span class="var-pill ${it.policy === 'Acumulação' ? 'pos' : 'neutral'}">${it.policy}</span></td>
+              <td>${it.exp}</td>
+              <td><strong>US$ ${fmtNum(it.priceUsd, 2)}</strong></td>
+              <td>${fmtBRL.format(it.priceUsd * usdRate)}</td>
+              <td class="${it.chg >= 0 ? 'positive' : 'negative'}">${fmtPct(it.chg, true)}</td>
+              <td class="positive">${it.dy > 0 ? fmtPct(it.dy) : 'Acumulação'}</td>
+              <td><button type="button" class="btn-primary btn-sm" data-etf-sim="${it.ticker}">Simular</button></td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="11" style="text-align:center;padding:18px;">Nenhuma ETF encontrada para este filtro.</td></tr>';
+        hubRoot.querySelectorAll('[data-etf-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.etfSim)));
+      };
+
+      hubRoot.querySelectorAll('[data-etf-reg]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRegion = btn.dataset.etfReg;
+          focusFilter = 'Todos';
+          renderView();
+        });
+      });
+      hubRoot.querySelectorAll('[data-etf-focus]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          focusFilter = btn.dataset.etfFocus;
+          hubRoot.querySelectorAll('[data-etf-focus]').forEach((b) => b.classList.toggle('active', b === btn));
+          drawRows();
+        });
+      });
+      document.getElementById('etfGlobalSearch')?.addEventListener('input', drawRows);
+      drawRows();
+    };
+
+    renderView();
+  }
+
   // ==================== 8. CARTEIRAS RECOMENDADAS & GURUS ====================
   async function renderCarteirasRecomendadas(isGurus = false) {
     syncAssetsFromB3Catalog();
@@ -1700,6 +1815,7 @@
     if (toolKey === 'agenda-dividendos') return renderAgendaDividendos();
     if (toolKey === 'historico-proventos') return renderHistoricoProventos();
     if (toolKey === 'acoes-dividendos') return renderAcoesDividendos();
+    if (toolKey === 'etfs-americanas' || toolKey === 'etfs-irlandesas') return renderEtfsGlobais(toolKey);
     if (toolKey === 'carteiras-recomendadas') return renderCarteirasRecomendadas(false);
     if (toolKey === 'carteira-gurus') return renderCarteirasRecomendadas(true);
     if (toolKey === 'irpf-auto') return renderIrpfAuto();
