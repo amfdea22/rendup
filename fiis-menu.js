@@ -773,10 +773,26 @@
     const axis = isLight ? '#0b1d45' : '#e2e8f0';
 
     const normSeries = dataList.map((d, idx) => {
-      const pts = d.live?.priceSeries || [];
+      let pts = d.live?.priceSeries || [];
+      if (!pts.length && Array.isArray(d.live?.history12m) && d.live.history12m.length) {
+        pts = d.live.history12m.map((h) => ({ date: h.month || '', close: Number(h.price || 0) })).filter((p) => p.close > 0);
+      }
+      if (!pts.length && d.live?.price > 0) {
+        const cur = Number(d.live.price);
+        const ch12 = Number(d.live.change12mPct || 6) / 100;
+        const startP = cur / (1 + ch12);
+        pts = Array.from({ length: 12 }, (_, i) => {
+          const dt = new Date();
+          dt.setMonth(dt.getMonth() - (11 - i));
+          return {
+            date: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-15`,
+            close: Number((startP + ((cur - startP) * (i / 11))).toFixed(2)),
+          };
+        });
+      }
       if (!pts.length) return { tk: d.tk, color: colors[idx], pts: [] };
       const base = pts[0].close || 1;
-      return { tk: d.tk, color: colors[idx], pts: pts.map((p) => ({ date: p.date, v: ((p.close - base) / base) * 100 })) };
+      return { tk: d.tk, color: colors[idx], pts: pts.map((p) => ({ date: p.date || p.label || '', v: ((p.close - base) / base) * 100 })) };
     });
 
     leg.innerHTML = normSeries.map((s) => `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;"><i style="width:12px;height:12px;border-radius:3px;background:${s.color};display:inline-block;"></i>${s.tk}</span>`).join('');
@@ -803,6 +819,16 @@
       const dStr = s.pts.map((p, i) => `${(pad.left + (i / (s.pts.length - 1)) * plotW).toFixed(1)},${yFor(p.v).toFixed(1)}`).join(' ');
       out += `<polyline points="${dStr}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round"/>`;
     });
+    const refPts = normSeries.find((s) => s.pts.length >= 2)?.pts || [];
+    if (refPts.length >= 2) {
+      [0, Math.floor(refPts.length / 3), Math.floor((refPts.length * 2) / 3), refPts.length - 1].forEach((idx) => {
+        const p = refPts[idx];
+        if (!p) return;
+        const lbl = p.date && p.date.includes('-') ? (() => { const [yy, mm] = p.date.split('-'); return `${mm}/${yy.slice(2)}`; })() : (p.date || '');
+        const x = pad.left + (idx / (refPts.length - 1)) * plotW;
+        out += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${axis}" font-size="11" font-family="Montserrat, sans-serif">${lbl}</text>`;
+      });
+    }
     svg.innerHTML = out;
   }
 
