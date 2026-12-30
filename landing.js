@@ -205,18 +205,24 @@
               <span class="prov-alert-total">${filtered.length} ativos na agenda</span>
             </div>
             <div class="prov-alert-grid">
-              ${topUpcoming.map((it) => `
+              ${topUpcoming.map((it) => {
+                const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(it.ticker, it.cls) : '';
+                return `
                 <div class="prov-alert-item">
-                  <div>
-                    <strong>${it.ticker}</strong> <span class="ticker-ac-badge">${it.cls}</span>
-                    <div class="prov-alert-meta">Pag.: ${it.payDate} • Com: ${it.comDate}</div>
+                  <div class="asset-ticker-cell">
+                    ${ico}
+                    <div>
+                      <strong>${it.ticker}</strong> <span class="ticker-ac-badge">${it.cls}</span>
+                      <div class="prov-alert-meta">Pag.: ${it.payDate} • Com: ${it.comDate}</div>
+                    </div>
                   </div>
                   <div class="prov-alert-right">
                     <div class="prov-alert-val">${it.lastDividend ? `R$ ${it.lastDividend.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}` : '--'}</div>
                     <span class="prov-alert-badge">${it.daysLeft === 0 ? 'Paga hoje' : `Em ${it.daysLeft} dias`}</span>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           `;
         }
@@ -225,9 +231,11 @@
         if (agendaBody) {
           agendaBody.innerHTML = filtered.slice(0, 40)
             .map(
-              (r) => `
+              (r) => {
+                const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(r.ticker, r.cls) : '';
+                return `
             <tr>
-              <td><strong>${r.ticker}</strong></td>
+              <td><div class="asset-ticker-cell">${ico}<strong>${r.ticker}</strong></div></td>
               <td class="val-muted">${r.shortName || r.ticker}</td>
               <td><span class="ticker-ac-badge">${r.cls}</span></td>
               <td>${fmtBRL.format(r.price)}</td>
@@ -238,7 +246,8 @@
               <td class="val-emerald">${r.dy12m ? fmtPct(r.dy12m) : '--'}</td>
               <td><button type="button" class="btn-sim-link" data-sim-fii="${r.ticker}">Simular</button></td>
             </tr>
-          `
+          `;
+              }
             )
             .join('') || '<tr><td colspan="10" style="text-align:center;padding:18px;">Nenhum ativo encontrado.</td></tr>';
           agendaBody.querySelectorAll('[data-sim-fii]').forEach((btn) => {

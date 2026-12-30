@@ -654,16 +654,17 @@
       return { comDate: fmtDateBR(comDt), payDate: fmtDateBR(payDt), daysLeft };
     };
 
+    let selectedCls = window._activeMenuOwner === 'acoes' ? 'Ações' : (window._activeMenuOwner === 'fiis' ? 'FIIs' : 'Todos');
     hubRoot.innerHTML = `
       ${hubHeader('Dividendos', 'Agenda de Dividendos B3', 'Próximas datas de pagamento, Data Com e filtro por categoria sincronizados com a B3.')}
       <div id="agUpcomingAlert" class="prov-alert-banner" aria-live="polite"></div>
       <div class="card">
         <div class="ag-filter-bar">
           <div class="ag-cat-pills" id="agCatPills" role="tablist" aria-label="Filtrar por categoria">
-            <button type="button" class="hub-pill active" data-ag-cls="Todos">Todos</button>
-            <button type="button" class="hub-pill" data-ag-cls="FIIs">FIIs</button>
-            <button type="button" class="hub-pill" data-ag-cls="Ações">Ações</button>
-            <button type="button" class="hub-pill" data-ag-cls="ETFs">ETFs</button>
+            <button type="button" class="hub-pill ${selectedCls === 'Todos' ? 'active' : ''}" data-ag-cls="Todos">Todos</button>
+            <button type="button" class="hub-pill ${selectedCls === 'FIIs' ? 'active' : ''}" data-ag-cls="FIIs">FIIs</button>
+            <button type="button" class="hub-pill ${selectedCls === 'Ações' ? 'active' : ''}" data-ag-cls="Ações">Ações</button>
+            <button type="button" class="hub-pill ${selectedCls === 'ETFs' ? 'active' : ''}" data-ag-cls="ETFs">ETFs</button>
           </div>
           <input id="agSearchInput" class="hub-input ag-search-input" type="search" placeholder="Buscar ativo B3 (ex: GARE11, BBAS3)..." />
         </div>
@@ -675,8 +676,6 @@
         </div>
       </div>
     `;
-
-    let selectedCls = 'Todos';
     const buildPool = () => {
       const seen = new Set(ASSETS.map((a) => a.ticker));
       const pool = [...ASSETS];
@@ -711,18 +710,24 @@
             <span class="prov-alert-total">${all.length} ativos sincronizados</span>
           </div>
           <div class="prov-alert-grid">
-            ${upcoming.map((u) => `
+            ${upcoming.map((u) => {
+              const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(u.ticker, u.cls) : '';
+              return `
               <div class="prov-alert-item">
-                <div>
-                  <strong>${u.ticker}</strong> <span class="ticker-ac-badge">${u.cls}</span>
-                  <div class="prov-alert-meta">Pag.: ${u.payDate} • Com: ${u.comDate}</div>
+                <div class="asset-ticker-cell">
+                  ${ico}
+                  <div>
+                    <strong>${u.ticker}</strong> <span class="ticker-ac-badge">${u.cls}</span>
+                    <div class="prov-alert-meta">Pag.: ${u.payDate} • Com: ${u.comDate}</div>
+                  </div>
                 </div>
                 <div class="prov-alert-right">
                   <div class="prov-alert-val">${u.div > 0 ? fmtBRL.format(u.div) : '--'}</div>
                   <span class="prov-alert-badge">${u.daysLeft === 0 ? 'Paga hoje' : `Em ${u.daysLeft} dias`}</span>
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         `;
       }
@@ -732,9 +737,11 @@
         .sort((a, b) => a.daysLeft - b.daysLeft || b.dy - a.dy)
         .slice(0, 60);
 
-      document.getElementById('agBody').innerHTML = rows.map((a) => `
+      document.getElementById('agBody').innerHTML = rows.map((a) => {
+        const ico = typeof window.rendupAssetIconHtml === 'function' ? window.rendupAssetIconHtml(a.ticker, a.cls) : '';
+        return `
         <tr>
-          <td><strong>${a.ticker}</strong></td>
+          <td><div class="asset-ticker-cell">${ico}<strong>${a.ticker}</strong></div></td>
           <td>${a.name}</td>
           <td><span class="ticker-ac-badge">${a.cls}</span></td>
           <td>${fmtBRL.format(a.price)}</td>
@@ -745,7 +752,8 @@
           <td>${a.div > 0 ? fmtBRL.format(a.div / 0.06) : '--'}</td>
           <td><button type="button" class="btn-primary btn-sm" data-ag-sim="${a.ticker}">Simular</button></td>
         </tr>
-      `).join('') || '<tr><td colspan="10" style="text-align:center;padding:18px;">Nenhum ativo encontrado para este filtro.</td></tr>';
+      `;
+      }).join('') || '<tr><td colspan="10" style="text-align:center;padding:18px;">Nenhum ativo encontrado para este filtro.</td></tr>';
       hubRoot.querySelectorAll('[data-ag-sim]').forEach((b) => b.addEventListener('click', () => goSimTicker(b.dataset.agSim)));
     };
 
