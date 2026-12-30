@@ -1249,6 +1249,7 @@
 
   // Sincronizar com a B3 (Cotações ao vivo + Importação CSV da Área do Investidor B3)
   const btnSyncB3 = document.getElementById('btnSyncB3');
+  const b3SyncPillText = document.getElementById('b3SyncPillText');
   const modalSyncB3 = document.getElementById('modalSyncB3');
   const btnCloseSyncB3Modal = document.getElementById('btnCloseSyncB3Modal');
   const btnCancelSyncB3Modal = document.getElementById('btnCancelSyncB3Modal');
@@ -1366,6 +1367,28 @@
     el.classList.toggle('err', isErr);
     el.classList.remove('hidden');
   }
+
+  function updateB3SyncPill(tsMs) {
+    if (!b3SyncPillText) return;
+    const dt = tsMs ? new Date(Number(tsMs)) : new Date();
+    const hh = String(dt.getHours()).padStart(2, '0');
+    const mm = String(dt.getMinutes()).padStart(2, '0');
+    const total = Array.isArray(window.RENDUP_B3_CATALOG) ? window.RENDUP_B3_CATALOG.length : 0;
+    b3SyncPillText.textContent = total > 0
+      ? `B3 Atualizada e Sincronizada (${total} ativos) • ${hh}:${mm}`
+      : `B3 Atualizada e Sincronizada • ${hh}:${mm}`;
+  }
+
+  try {
+    updateB3SyncPill(localStorage.getItem('rendup_b3_last_sync_ts') || Date.now());
+  } catch (_) {}
+
+  window.addEventListener('rendup:b3catalog', () => {
+    updateB3SyncPill(localStorage.getItem('rendup_b3_last_sync_ts') || Date.now());
+    if (els.viewCarteira && !els.viewCarteira.classList.contains('hidden')) {
+      loadPortfolio(activePortfolioId);
+    }
+  });
 
   if (btnSyncB3 && modalSyncB3) {
     btnSyncB3.addEventListener('click', () => {
