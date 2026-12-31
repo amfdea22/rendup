@@ -136,4 +136,217 @@
       setTimeout(() => { window.syncFullB3CatalogFromApi().catch(() => {}); }, 800);
     }
   } catch (_) {}
+
+  // Autocomplete universal de tickers para todas as áreas de busca do RendUP
+  const GLOBAL_ETF_OPTIONS = [
+    { t: 'VOO', n: 'Vanguard S&P 500 ETF (EUA)', c: 'ETFs EUA', p: 542.80 },
+    { t: 'IVV', n: 'iShares Core S&P 500 ETF (EUA)', c: 'ETFs EUA', p: 593.10 },
+    { t: 'QQQ', n: 'Invesco QQQ Trust Nasdaq-100 (EUA)', c: 'ETFs EUA', p: 518.40 },
+    { t: 'SCHD', n: 'Schwab U.S. Dividend Equity ETF (EUA)', c: 'ETFs EUA', p: 28.15 },
+    { t: 'VNQ', n: 'Vanguard Real Estate ETF (EUA)', c: 'ETFs EUA', p: 90.40 },
+    { t: 'VTI', n: 'Vanguard Total Stock Market ETF (EUA)', c: 'ETFs EUA', p: 292.60 },
+    { t: 'CSPX', n: 'iShares Core S&P 500 UCITS (Irlanda)', c: 'ETFs Irlanda', p: 612.30 },
+    { t: 'VWRA', n: 'Vanguard FTSE All-World UCITS (Irlanda)', c: 'ETFs Irlanda', p: 138.90 },
+    { t: 'EIMI', n: 'iShares Core MSCI EM IMI UCITS (Irlanda)', c: 'ETFs Irlanda', p: 34.70 },
+    { t: 'IUIT', n: 'iShares S&P 500 Info Tech UCITS (Irlanda)', c: 'ETFs Irlanda', p: 34.20 },
+    { t: 'VUSD', n: 'Vanguard S&P 500 UCITS Dist. (Irlanda)', c: 'ETFs Irlanda', p: 108.50 },
+    { t: 'WSML', n: 'iShares MSCI World Small Cap UCITS (Irlanda)', c: 'ETFs Irlanda', p: 7.85 },
+  ];
+
+  const TARGET_INPUT_CONFIG = {
+    lpAgendaSearch: { clsFilter: null },
+    inputFundo: { clsFilter: 'FIIs' },
+    provPaidSearch: { clsFilter: null },
+    lancSearchInput: { clsFilter: null },
+    expSearchInput: { clsFilter: null },
+    scrQuery: { clsFilter: null },
+    favTicker: { clsFilter: null },
+    ptTicker: { clsFilter: null },
+    comTicker: { clsFilter: null },
+    agSearchInput: { clsFilter: null },
+    hpSearchInput: { clsFilter: null },
+    adSearchInput: { clsFilter: 'Ações' },
+    etfGlobalSearch: { clsFilter: 'ETFs_GLOBAL' },
+  };
+
+  function getUniversalCatalogPool(clsFilter) {
+    if (clsFilter === 'ETFs_GLOBAL') {
+      const b3Etfs = (window.RENDUP_B3_CATALOG || []).filter((x) => x.c === 'ETFs');
+      return [...GLOBAL_ETF_OPTIONS, ...b3Etfs];
+    }
+    const seen = new Set();
+    const out = [];
+    const pushItem = (it) => {
+      const tk = String(it.t || '').toUpperCase();
+      if (!tk || seen.has(tk)) return;
+      if (clsFilter && it.c !== clsFilter) return;
+      seen.add(tk);
+      out.push(it);
+    };
+    (window.RENDUP_B3_CATALOG || []).forEach(pushItem);
+    (window.FII_CATALOG_DATA || []).forEach((f) => pushItem({
+      t: f.ticker || f.t,
+      n: f.name || f.n || f.ticker,
+      c: f.cls || 'FIIs',
+      p: Number(f.price || 0),
+    }));
+    return out;
+  }
+
+  let sharedDropdownEl = null;
+  let sharedOwnerInput = null;
+  let sharedMatches = [];
+  let sharedActiveIdx = -1;
+
+  function ensureSharedDropdown() {
+    if (sharedDropdownEl) return sharedDropdownEl;
+    const el = document.createElement('div');
+    el.id = 'rendupUniversalTickerDropdown';
+    el.className = 'ticker-autocomplete ticker-autocomplete-floating hidden';
+    el.setAttribute('role', 'listbox');
+    el.setAttribute('aria-label', 'Opções de ativos');
+    document.body.appendChild(el);
+    sharedDropdownEl = el;
+    return el;
+  }
+
+  function hideUniversalDropdown() {
+    if (!sharedDropdownEl) return;
+    sharedDropdownEl.classList.add('hidden');
+    sharedDropdownEl.innerHTML = '';
+    sharedOwnerInput = null;
+    sharedMatches = [];
+    sharedActiveIdx = -1;
+  }
+
+  function positionUniversalDropdown(input) {
+    if (!sharedDropdownEl || !input) return;
+    const rect = input.getBoundingClientRect();
+    const width = Math.max(rect.width, 280);
+    const left = Math.min(rect.left, Math.max(8, window.innerWidth - width - 12));
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const top = spaceBelow >= 180 ? (rect.bottom + 4) : Math.max(8, rect.top - 230);
+    sharedDropdownEl.style.left = `${Math.round(left)}px`;
+    sharedDropdownEl.style.top = `${Math.round(top)}px`;
+    sharedDropdownEl.style.width = `${Math.round(width)}px`;
+  }
+
+  function selectUniversalMatch(item) {
+    if (!item || !sharedOwnerInput) return;
+    const target = sharedOwnerInput;
+    target.value = item.t;
+    hideUniversalDropdown();
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    target.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function renderUniversalDropdown(input, clsFilter) {
+    const dd = ensureSharedDropdown();
+    sharedOwnerInput = input;
+    const q = String(input.value || '').trim().toUpperCase();
+    const pool = getUniversalCatalogPool(clsFilter);
+    const filtered = pool.filter((it) => {
+      if (!q) return true;
+      return it.t.includes(q) || String(it.n || '').toUpperCase().includes(q);
+    }).sort((a, b) => {
+      const aEx = q && a.t === q ? 0 : 1;
+      const bEx = q && b.t === q ? 0 : 1;
+      if (aEx !== bEx) return aEx - bEx;
+      const aPr = q && a.t.startsWith(q) ? 0 : 1;
+      const bPr = q && b.t.startsWith(q) ? 0 : 1;
+      return aPr - bPr;
+    });
+
+    sharedMatches = filtered.slice(0, q ? 60 : 20);
+    sharedActiveIdx = sharedMatches.length ? 0 : -1;
+    if (!sharedMatches.length) {
+      hideUniversalDropdown();
+      return;
+    }
+
+    dd.innerHTML = sharedMatches.map((it, idx) => `
+      <button type="button" class="ticker-ac-item${idx === 0 ? ' active' : ''}" data-uac-idx="${idx}" role="option">
+        <span class="ticker-ac-main">
+          <strong>${it.t}</strong>
+          <small>${it.n || it.t}</small>
+        </span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          ${it.p > 0 ? `<small style="color:var(--text-muted);font-weight:600;">R$ ${it.p.toFixed(2).replace('.', ',')}</small>` : ''}
+          <span class="ticker-ac-badge">${it.c || 'B3'}</span>
+        </span>
+      </button>
+    `).join('');
+
+    positionUniversalDropdown(input);
+    dd.classList.remove('hidden');
+
+    dd.querySelectorAll('.ticker-ac-item').forEach((btn) => {
+      btn.addEventListener('mousedown', (ev) => {
+        ev.preventDefault();
+        const idx = Number(btn.dataset.uacIdx);
+        selectUniversalMatch(sharedMatches[idx]);
+      });
+    });
+  }
+
+  function bindUniversalInput(input) {
+    if (!input || input.dataset.uacBound === '1') return;
+    const cfg = TARGET_INPUT_CONFIG[input.id];
+    if (!cfg) return;
+    input.dataset.uacBound = '1';
+    input.setAttribute('autocomplete', 'off');
+
+    input.addEventListener('focus', () => renderUniversalDropdown(input, cfg.clsFilter));
+    input.addEventListener('click', () => renderUniversalDropdown(input, cfg.clsFilter));
+    input.addEventListener('input', () => renderUniversalDropdown(input, cfg.clsFilter));
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (sharedOwnerInput === input) hideUniversalDropdown();
+      }, 150);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (!sharedDropdownEl || sharedDropdownEl.classList.contains('hidden') || sharedOwnerInput !== input) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        sharedActiveIdx = Math.min(sharedMatches.length - 1, sharedActiveIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        sharedActiveIdx = Math.max(0, sharedActiveIdx - 1);
+      } else if (e.key === 'Enter' && sharedActiveIdx >= 0 && sharedMatches[sharedActiveIdx]) {
+        e.preventDefault();
+        selectUniversalMatch(sharedMatches[sharedActiveIdx]);
+        return;
+      } else if (e.key === 'Escape') {
+        hideUniversalDropdown();
+        return;
+      } else {
+        return;
+      }
+      sharedDropdownEl.querySelectorAll('.ticker-ac-item').forEach((b, i) => {
+        b.classList.toggle('active', i === sharedActiveIdx);
+      });
+    });
+  }
+
+  function scanAndBindUniversalInputs() {
+    Object.keys(TARGET_INPUT_CONFIG).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) bindUniversalInput(el);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanAndBindUniversalInputs);
+  } else {
+    scanAndBindUniversalInputs();
+  }
+  if (typeof MutationObserver !== 'undefined' && document.body) {
+    const obs = new MutationObserver(() => scanAndBindUniversalInputs());
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  window.addEventListener('scroll', () => {
+    if (sharedOwnerInput && sharedDropdownEl && !sharedDropdownEl.classList.contains('hidden')) {
+      positionUniversalDropdown(sharedOwnerInput);
+    }
+  }, true);
 })();

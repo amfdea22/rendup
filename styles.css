@@ -4751,6 +4751,16 @@ body {
   padding: 4px;
 }
 
+.ticker-autocomplete-floating {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+  z-index: 9999;
+  max-height: 260px;
+  min-width: 260px;
+}
+
 [data-theme="light"] .ticker-autocomplete {
   background: #ffffff;
   border: 1px solid rgba(37, 99, 235, 0.24);
