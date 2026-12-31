@@ -1623,4 +1623,31 @@
       });
     }
   }
+
+  // Modo privacidade (botão olhinho na Minha Carteira)
+  const btnTogglePrivacy = document.getElementById('btnToggleCarteiraPrivacy');
+  const PRIVACY_KEY = 'rendup_carteira_privacy';
+  function applyCarteiraPrivacy(hidden) {
+    if (els.viewCarteira) {
+      els.viewCarteira.classList.toggle('carteira-privacy-hidden', !!hidden);
+    }
+    if (btnTogglePrivacy) {
+      btnTogglePrivacy.classList.toggle('active', !!hidden);
+      btnTogglePrivacy.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+      btnTogglePrivacy.title = hidden ? 'Mostrar valores da carteira' : 'Ocultar valores da carteira';
+      btnTogglePrivacy.setAttribute('aria-label', btnTogglePrivacy.title);
+      const openIco = btnTogglePrivacy.querySelector('.eye-open-icon');
+      const offIco = btnTogglePrivacy.querySelector('.eye-off-icon');
+      if (openIco) openIco.classList.toggle('hidden', !!hidden);
+      if (offIco) offIco.classList.toggle('hidden', !hidden);
+    }
+  }
+  applyCarteiraPrivacy(localStorage.getItem(PRIVACY_KEY) === '1');
+  if (btnTogglePrivacy) {
+    btnTogglePrivacy.addEventListener('click', () => {
+      const next = !(els.viewCarteira && els.viewCarteira.classList.contains('carteira-privacy-hidden'));
+      localStorage.setItem(PRIVACY_KEY, next ? '1' : '0');
+      applyCarteiraPrivacy(next);
+    });
+  }
 })();

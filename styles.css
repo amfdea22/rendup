@@ -5373,3 +5373,69 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Botão Olho de Privacidade na Carteira */
+.btn-privacy-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.55);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.btn-privacy-eye:hover {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.55);
+  color: #ffffff;
+}
+
+.btn-privacy-eye.active {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+[data-theme="light"] .btn-privacy-eye {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #334155;
+}
+
+[data-theme="light"] .btn-privacy-eye:hover,
+[data-theme="light"] .btn-privacy-eye.active {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+#viewCarteira.carteira-privacy-hidden .c-kpi-val,
+#viewCarteira.carteira-privacy-hidden .c-kpi-foot strong,
+#viewCarteira.carteira-privacy-hidden .var-pill,
+#viewCarteira.carteira-privacy-hidden .c-spark,
+#viewCarteira.carteira-privacy-hidden .prov-big,
+#viewCarteira.carteira-privacy-hidden .prov-med,
+#viewCarteira.carteira-privacy-hidden .prov-alert-total,
+#viewCarteira.carteira-privacy-hidden .prov-alert-val,
+#viewCarteira.carteira-privacy-hidden .prov-alert-meta,
+#viewCarteira.carteira-privacy-hidden #provMatrixTotalTag,
+#viewCarteira.carteira-privacy-hidden .donut-legend,
+#viewCarteira.carteira-privacy-hidden .c-evo-wrapper svg,
+#viewCarteira.carteira-privacy-hidden .donut-svg,
+#viewCarteira.carteira-privacy-hidden #analiseRing,
+#viewCarteira.carteira-privacy-hidden #analiseOverall,
+#viewCarteira.carteira-privacy-hidden .acc-m-val,
+#viewCarteira.carteira-privacy-hidden .table-scroll tbody td:not(:first-child),
+#viewCarteira.carteira-privacy-hidden .pat-bar-row,
+#viewCarteira.carteira-privacy-hidden .meta-pct-label,
+#viewCarteira.carteira-privacy-hidden .meta-box strong {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.18s ease;
+}
