@@ -192,7 +192,7 @@ def init_db():
                 (pid, "FIIs", "MXRF11", "provento", "2026-11-15", 1, 0.095, 0.0, now_iso),
                 (pid, "FIIs", "GARE11", "provento", "2026-12-01", 2, 0.083, 0.0, now_iso),
                 (pid, "FIIs", "MXRF11", "provento", "2026-12-01", 1, 0.095, 0.0, now_iso),
-                (pid, "FIIs", "HGLG11", "provento", "2026-12-01", 1, 0.145, 0.0, now_iso),
+                (pid, "FIIs", "HGLG11", "provento", "2026-12-01", 1, 1.10, 0.0, now_iso),
             ]
             conn.executemany(
                 """
@@ -962,7 +962,8 @@ def compute_portfolio(portfolio_id: int) -> dict:
     overall_score = round((div_score + qual_score + prov_score + rent_score) / 4)
 
     # Metas (Goals)
-    avg_prov_12m = round(proventos_12m / 12, 2)
+    active_prov_months = sum(1 for ym in monthly_proventos if ym in prov_months_sorted)
+    avg_prov_12m = round(proventos_12m / max(1, min(12, active_prov_months)), 2) if proventos_12m > 0 else 0.0
     metas_computed = []
     for g in goals_rows:
         gtype = g["goal_type"]
@@ -1279,35 +1280,81 @@ class FiiHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/b3/sync-proventos":
             pid = int(body.get("portfolio_id") or 1)
-            ym = datetime.now().strftime("%Y-%m")
-            pay_days = {"GARE11": 7, "MXRF11": 14, "HGLG11": 14, "XPML11": 15, "BTLG11": 15, "KNRI11": 14, "VISC11": 14, "KNCR11": 13, "BBAS3": 12, "PETR4": 20, "VALE3": 18}
+            now_dt = datetime.now()
+            cur_ym = now_dt.strftime("%Y-%m")
+            pay_days = {
+                "GARE11": 7, "MXRF11": 14, "HGLG11": 14, "XPML11": 15, "BTLG11": 15,
+                "KNRI11": 14, "VISC11": 14, "KNCR11": 13, "CPTS11": 18, "SNFZ11": 20,
+                "BBAS3": 12, "PETR4": 20, "VALE3": 18,
+            }
             added = 0
             with get_db() as conn:
-                rows = conn.execute(
+                trades = conn.execute(
                     """
-                    SELECT asset_class, UPPER(ticker) AS ticker,
-                           SUM(CASE WHEN op_type='compra' THEN quantity WHEN op_type='venda' THEN -quantity ELSE 0 END) AS qty
-                    FROM lancamentos WHERE portfolio_id = ?
-                    GROUP BY asset_class, UPPER(ticker)
-                    HAVING qty > 0 AND asset_class NOT IN ('Renda Fixa', 'Tesouro Direto')
+                    SELECT asset_class, UPPER(ticker) AS ticker, op_type, op_date, quantity
+                    FROM lancamentos
+                    WHERE portfolio_id = ? AND op_type IN ('compra', 'venda')
+                      AND asset_class NOT IN ('Renda Fixa', 'Tesouro Direto', 'Criptomoedas')
+                    ORDER BY op_date ASC, id ASC
                     """,
                     (pid,),
                 ).fetchall()
-                for row in rows:
-                    tk = row["ticker"]
-                    exists = conn.execute(
-                        "SELECT 1 FROM lancamentos WHERE portfolio_id=? AND op_type='provento' AND UPPER(ticker)=? AND op_date LIKE ?",
-                        (pid, tk, f"{ym}%"),
-                    ).fetchone()
-                    if not exists:
-                        day = str(pay_days.get(tk, 15)).zfill(2)
-                        q = fetch_live_fii(tk, force_refresh=False)
-                        unit_div = float(q.get("lastDividend") or 0) or round(float(q.get("price") or 10) * 0.0085, 3)
-                        conn.execute(
-                            "INSERT INTO lancamentos (portfolio_id, asset_class, ticker, op_type, op_date, quantity, unit_price, fees, created_at) VALUES (?, ?, ?, 'provento', ?, ?, ?, 0, datetime('now'))",
-                            (pid, row["asset_class"], tk, f"{ym}-{day}", float(row["qty"]), unit_div),
-                        )
-                        added += 1
+                by_tk: dict[str, dict] = {}
+                for tr in trades:
+                    tk = tr["ticker"]
+                    if tk not in by_tk:
+                        by_tk[tk] = {"asset_class": tr["asset_class"], "trades": []}
+                    by_tk[tk]["trades"].append(tr)
+
+                end_y, end_m = int(cur_ym[:4]), int(cur_ym[5:7])
+                for tk, info in by_tk.items():
+                    first_buy = next((t for t in info["trades"] if t["op_type"] == "compra" and t["op_date"]), None)
+                    if not first_buy:
+                        continue
+                    try:
+                        start_y, start_m = int(first_buy["op_date"][:4]), int(first_buy["op_date"][5:7])
+                    except Exception:
+                        continue
+                    q = fetch_live_fii(tk, force_refresh=False)
+                    fallback_rate = 0.0085 if info["asset_class"] == "FIIs" else 0.0045
+                    unit_div = float(q.get("lastDividend") or 0) or round(float(q.get("price") or 10) * fallback_rate, 3)
+                    if unit_div <= 0:
+                        continue
+                    day = str(pay_days.get(tk, 15)).zfill(2)
+                    y, m, guard = start_y, start_m, 0
+                    while (y < end_y or (y == end_y and m <= end_m)) and guard < 36:
+                        guard += 1
+                        ym = f"{y}-{str(m).zfill(2)}"
+                        pay_date = f"{ym}-{day}"
+                        qty_held = 0.0
+                        for tr in info["trades"]:
+                            if (tr["op_date"] or "") <= pay_date:
+                                qty_val = float(tr["quantity"] or 0)
+                                if tr["op_type"] == "compra":
+                                    qty_held += qty_val
+                                elif tr["op_type"] == "venda":
+                                    qty_held = max(0.0, qty_held - qty_val)
+                        if qty_held > 0:
+                            existing = conn.execute(
+                                "SELECT id, quantity, unit_price FROM lancamentos WHERE portfolio_id=? AND op_type='provento' AND UPPER(ticker)=? AND op_date LIKE ? ORDER BY id ASC LIMIT 1",
+                                (pid, tk, f"{ym}%"),
+                            ).fetchone()
+                            if not existing:
+                                conn.execute(
+                                    "INSERT INTO lancamentos (portfolio_id, asset_class, ticker, op_type, op_date, quantity, unit_price, fees, created_at) VALUES (?, ?, ?, 'provento', ?, ?, ?, 0, datetime('now'))",
+                                    (pid, info["asset_class"], tk, pay_date, round(qty_held, 4), unit_div),
+                                )
+                                added += 1
+                            elif float(existing["quantity"] or 0) < qty_held:
+                                conn.execute(
+                                    "UPDATE lancamentos SET quantity=? WHERE id=?",
+                                    (round(qty_held, 4), existing["id"]),
+                                )
+                                added += 1
+                        m += 1
+                        if m > 12:
+                            m = 1
+                            y += 1
             self.send_json(200, {"ok": True, "added": added, "synced_at": datetime.now().strftime("%d/%m/%Y %H:%M")})
             return
 

@@ -39,11 +39,32 @@
     IRDM11: { name: 'Iridium Recebíveis Imob.', price: 66.80, dy: 12.9, div: 0.72, chg: 0.12, pvp: 0.79, vp: 84.5, seg: 'Papel (CRI)' },
     CPTS11: { name: 'Capitânia Securities II', price: 7.42, dy: 12.4, div: 0.078, chg: 0.27, pvp: 0.84, vp: 8.83, seg: 'Papel (CRI)' },
     HSML11: { name: 'HSI Malls FII', price: 82.90, dy: 10.6, div: 0.75, chg: 0.30, pvp: 0.86, vp: 96.4, seg: 'Tijolo' },
+    SNFZ11: { name: 'Suno Fazendas Fiagro', price: 9.75, dy: 10.5, div: 0.085, chg: 0.20, pvp: 0.96, vp: 10.15, seg: 'Fiagro' },
+    GGRC11: { name: 'GGR Covepi Renda FII', price: 9.85, dy: 11.0, div: 0.090, chg: 0.15, pvp: 0.88, vp: 11.20, seg: 'Logístico' },
+    RZTR11: { name: 'Riza Terrax FII', price: 92.40, dy: 12.3, div: 0.95, chg: 0.25, pvp: 0.94, vp: 98.30, seg: 'Fiagro' },
+    KISU11: { name: 'Kilima Suno 30 FII', price: 7.58, dy: 11.4, div: 0.072, chg: 0.10, pvp: 0.87, vp: 8.71, seg: 'FOF' },
+    VGHF11: { name: 'Valora Hedge Fund FII', price: 7.82, dy: 13.8, div: 0.090, chg: 0.18, pvp: 0.89, vp: 8.78, seg: 'Hedge Fund' },
+    VGIR11: { name: 'Valora RE III FII', price: 9.48, dy: 13.9, div: 0.110, chg: 0.21, pvp: 0.98, vp: 9.67, seg: 'Papel (CRI)' },
+    HGRU11: { name: 'CSHG Renda Urbana FII', price: 119.50, dy: 9.0, div: 0.90, chg: 0.15, pvp: 0.94, vp: 127.1, seg: 'Renda Urbana' },
+    BRCO11: { name: 'Bresco Logística FII', price: 108.40, dy: 9.6, div: 0.87, chg: 0.22, pvp: 0.92, vp: 117.8, seg: 'Logístico' },
+    ALZR11: { name: 'Alianza Trust Renda Imob.', price: 10.15, dy: 9.6, div: 0.081, chg: 0.10, pvp: 0.96, vp: 10.57, seg: 'Híbrido' },
+    KNSC11: { name: 'Kinea Securities FII', price: 8.65, dy: 12.5, div: 0.090, chg: 0.14, pvp: 0.97, vp: 8.92, seg: 'Papel (CRI)' },
+    RBRR11: { name: 'RBR Rendimento High Grade', price: 84.30, dy: 12.1, div: 0.85, chg: 0.20, pvp: 0.91, vp: 92.6, seg: 'Papel (CRI)' },
+    PVBI11: { name: 'VBI Prime Properties FII', price: 79.40, dy: 8.3, div: 0.55, chg: -0.10, pvp: 0.78, vp: 101.8, seg: 'Lajes Corp.' },
+    LVBI11: { name: 'VBI Logístico FII', price: 98.20, dy: 9.8, div: 0.80, chg: 0.18, pvp: 0.86, vp: 114.2, seg: 'Logístico' },
     BBAS3: { name: 'Banco do Brasil S.A.', price: 27.40, dy: 9.8, div: 0.22, chg: 0.90, pvp: 0.86, vp: 31.8, seg: 'Ações' },
     PETR4: { name: 'Petrobras PN', price: 37.80, dy: 14.5, div: 0.45, chg: 1.40, pvp: 1.12, vp: 33.7, seg: 'Ações' },
     VALE3: { name: 'Vale S.A.', price: 54.60, dy: 8.1, div: 0.37, chg: -0.45, pvp: 1.08, vp: 50.5, seg: 'Ações' },
     ITSA4: { name: 'Itaúsa PN', price: 9.85, dy: 7.9, div: 0.06, chg: 0.62, pvp: 1.15, vp: 8.5, seg: 'Ações' },
+    ITUB4: { name: 'Itaú Unibanco PN', price: 33.40, dy: 6.8, div: 0.19, chg: 0.55, pvp: 1.75, vp: 19.1, seg: 'Ações' },
+    BBDC4: { name: 'Bradesco PN', price: 12.60, dy: 7.6, div: 0.08, chg: 0.30, pvp: 0.82, vp: 15.3, seg: 'Ações' },
     TAEE11: { name: 'Taesa Unit', price: 33.90, dy: 9.6, div: 0.27, chg: 0.35, pvp: 1.62, vp: 20.9, seg: 'Ações' },
+    EGIE3: { name: 'Engie Brasil ON', price: 39.20, dy: 6.7, div: 0.22, chg: 0.40, pvp: 2.85, vp: 13.7, seg: 'Ações' },
+    CMIG4: { name: 'Cemig PN', price: 11.15, dy: 10.2, div: 0.095, chg: 0.45, pvp: 1.18, vp: 9.45, seg: 'Ações' },
+    SAPR11: { name: 'Sanepar Unit', price: 28.90, dy: 6.4, div: 0.15, chg: 0.30, pvp: 0.88, vp: 32.8, seg: 'Ações' },
+    BBSE3: { name: 'BB Seguridade ON', price: 36.10, dy: 8.9, div: 0.27, chg: 0.60, pvp: 6.20, vp: 5.82, seg: 'Ações' },
+    CXSE3: { name: 'Caixa Seguridade ON', price: 14.85, dy: 7.8, div: 0.096, chg: 0.45, pvp: 3.10, vp: 4.79, seg: 'Ações' },
+    KLBN11: { name: 'Klabin Unit', price: 21.40, dy: 6.2, div: 0.11, chg: 0.25, pvp: 1.85, vp: 11.5, seg: 'Ações' },
     WEGE3: { name: 'WEG S.A.', price: 48.20, dy: 1.8, div: 0.07, chg: 1.10, pvp: 7.20, vp: 6.7, seg: 'Ações' },
     AAPL: { name: 'Apple Inc.', price: 229.40, dy: 0.45, div: 0.25, chg: 0.68, pvp: 35.0, vp: 6.5, seg: 'Stocks' },
     MSFT: { name: 'Microsoft Corp.', price: 425.10, dy: 0.72, div: 0.75, chg: 0.92, pvp: 12.1, vp: 35.1, seg: 'Stocks' },
@@ -240,6 +261,104 @@
     };
   }
 
+  function syncPortfolioProventos(db, pid) {
+    const PAY_DAYS = {
+      GARE11: 7, MXRF11: 14, HGLG11: 14, XPML11: 15, BTLG11: 15, KNRI11: 14,
+      VISC11: 14, KNCR11: 13, CPTS11: 18, SNFZ11: 20, GGRC11: 15, RZTR11: 15,
+      KISU11: 15, VGHF11: 14, VGIR11: 18, HGRU11: 14, BRCO11: 15, ALZR11: 25,
+      KNSC11: 13, RBRR11: 16, PVBI11: 14, LVBI11: 14, BBAS3: 12, PETR4: 20, VALE3: 18,
+    };
+    const txs = (db.lancamentos || []).filter((t) => Number(t.portfolio_id) === Number(pid));
+    const tradesByTicker = {};
+    txs.forEach((t) => {
+      if (t.op_type !== 'compra' && t.op_type !== 'venda') return;
+      if (t.asset_class === 'Renda Fixa' || t.asset_class === 'Tesouro Direto' || t.asset_class === 'Criptomoedas') return;
+      const tk = String(t.ticker || '').trim().toUpperCase();
+      if (!tk) return;
+      if (!tradesByTicker[tk]) tradesByTicker[tk] = { asset_class: t.asset_class, trades: [] };
+      tradesByTicker[tk].trades.push(t);
+    });
+
+    const nowDt = new Date();
+    const curYm = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}`;
+    let changed = 0;
+
+    Object.entries(tradesByTicker).forEach(([tk, info]) => {
+      const sortedTrades = info.trades.slice().sort((a, b) => String(a.op_date || '').localeCompare(String(b.op_date || '')));
+      const firstBuy = sortedTrades.find((t) => t.op_type === 'compra');
+      if (!firstBuy || !firstBuy.op_date) return;
+
+      const mkt = buildMarketPayload(tk);
+      const fallbackRate = info.asset_class === 'FIIs' ? 0.0085 : 0.0045;
+      const unitDiv = (mkt && mkt.lastDividend > 0)
+        ? Number(mkt.lastDividend)
+        : Number((((mkt && mkt.price) || 10) * fallbackRate).toFixed(3));
+      if (!(unitDiv > 0)) return;
+
+      const day = String(PAY_DAYS[tk] || 15).padStart(2, '0');
+      const [startY, startM] = firstBuy.op_date.slice(0, 7).split('-').map(Number);
+      const [endY, endM] = curYm.split('-').map(Number);
+      if (!startY || !startM || !endY || !endM) return;
+
+      let y = startY;
+      let m = startM;
+      let guard = 0;
+      while ((y < endY || (y === endY && m <= endM)) && guard < 36) {
+        guard += 1;
+        const ym = `${y}-${String(m).padStart(2, '0')}`;
+        const payDate = `${ym}-${day}`;
+
+        let qtyHeld = 0;
+        sortedTrades.forEach((tr) => {
+          if (String(tr.op_date || '') <= payDate) {
+            const q = Number(tr.quantity || 0);
+            if (tr.op_type === 'compra') qtyHeld += q;
+            else if (tr.op_type === 'venda') qtyHeld = Math.max(0, qtyHeld - q);
+          }
+        });
+
+        if (qtyHeld > 0) {
+          const existingList = db.lancamentos.filter(
+            (t) => Number(t.portfolio_id) === Number(pid) && t.op_type === 'provento' && String(t.ticker || '').toUpperCase() === tk && String(t.op_date || '').startsWith(ym)
+          );
+          if (existingList.length === 0) {
+            db.lancamentos.push({
+              id: db.nextId++,
+              portfolio_id: Number(pid),
+              asset_class: info.asset_class,
+              ticker: tk,
+              op_type: 'provento',
+              op_date: payDate,
+              quantity: Number(qtyHeld.toFixed(4)),
+              unit_price: unitDiv,
+              fees: 0,
+              created_at: new Date().toISOString(),
+            });
+            changed += 1;
+          } else {
+            const primary = existingList[0];
+            if (Math.abs(Number(primary.quantity || 0) - qtyHeld) > 0.0001 && Number(primary.quantity || 0) < qtyHeld) {
+              primary.quantity = Number(qtyHeld.toFixed(4));
+              changed += 1;
+            }
+            if (!(Number(primary.unit_price || 0) > 0) || (tk === 'HGLG11' && Number(primary.unit_price) < 0.3)) {
+              primary.unit_price = unitDiv;
+              changed += 1;
+            }
+          }
+        }
+
+        m += 1;
+        if (m > 12) {
+          m = 1;
+          y += 1;
+        }
+      }
+    });
+
+    return changed;
+  }
+
   function computeStaticPortfolio(db, pid) {
     const port = db.portfolios.find((p) => Number(p.id) === Number(pid)) || db.portfolios[0];
     const txs = db.lancamentos.filter((t) => Number(t.portfolio_id) === Number(port.id));
@@ -424,6 +543,20 @@
 
     const sortedLancamentos = [...txs].sort((a, b) => String(b.op_date || '').localeCompare(String(a.op_date || '')) || Number(b.id || 0) - Number(a.id || 0));
 
+    const nowMs = Date.now();
+    let proventos12m = 0;
+    const months12mSet = new Set();
+    provList.forEach((p) => {
+      const dtMs = p.op_date ? Date.parse(`${p.op_date}T12:00:00`) : NaN;
+      if (!Number.isFinite(dtMs) || (nowMs - dtMs) <= 366 * 86400000) {
+        proventos12m += p.amount;
+        if (p.op_date && String(p.op_date).length >= 7) {
+          months12mSet.add(String(p.op_date).slice(0, 7));
+        }
+      }
+    });
+    const avgProv12m = months12mSet.size > 0 ? (proventos12m / Math.min(12, months12mSet.size)) : 0;
+
     return {
       portfolio: port,
       summary: {
@@ -433,8 +566,8 @@
         lucro_total: Number((totalPat - totalInv + totalProventos).toFixed(2)),
         ganho_capital: Number((totalPat - totalInv).toFixed(2)),
         dividendos_recebidos: Number(totalProventos.toFixed(2)),
-        proventos_12m: Number(totalProventos.toFixed(2)),
-        avg_proventos_12m: Number((totalProventos / 12).toFixed(2)),
+        proventos_12m: Number(proventos12m.toFixed(2)),
+        avg_proventos_12m: Number(avgProv12m.toFixed(2)),
         rentabilidade_12m_pct: totalRentPct,
         rentabilidade_total_pct: totalRentPct,
       },
@@ -669,7 +802,9 @@
       return jsonResp(db.portfolios);
     }
     if (path === '/api/portfolio') {
-      return jsonResp(computeStaticPortfolio(db, url.searchParams.get('id') || 1));
+      const pid = Number(url.searchParams.get('id') || 1);
+      if (syncPortfolioProventos(db, pid) > 0) saveDb(db);
+      return jsonResp(computeStaticPortfolio(db, pid));
     }
     if (path === '/api/b3/sync-quotes' && method === 'POST') {
       const pid = Number(body.portfolio_id || 1);
@@ -679,47 +814,28 @@
     }
     if (path === '/api/b3/sync-proventos' && method === 'POST') {
       const pid = Number(body.portfolio_id || 1);
-      const portData = computeStaticPortfolio(db, pid);
-      const held = (portData.classes || []).flatMap((c) => c.items || []).filter((x) => x.quantity > 0 && x.asset_class !== 'Renda Fixa' && x.asset_class !== 'Tesouro Direto');
-      const PAY_DAYS = { GARE11: 7, MXRF11: 14, HGLG11: 14, XPML11: 15, BTLG11: 15, KNRI11: 14, VISC11: 14, KNCR11: 13, CPTS11: 18, SNFZ11: 20, BBAS3: 12, PETR4: 20, VALE3: 18 };
-      const nowDt = new Date();
-      const ymPrefix = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}`;
-      let added = 0;
-      held.forEach((it) => {
-        const day = String(PAY_DAYS[it.ticker] || 15).padStart(2, '0');
-        const payDate = `${ymPrefix}-${day}`;
-        const exists = db.lancamentos.some((t) => Number(t.portfolio_id) === pid && t.op_type === 'provento' && t.ticker === it.ticker && String(t.op_date || '').startsWith(ymPrefix));
-        if (!exists) {
-          const mkt = buildMarketPayload(it.ticker);
-          const unitDiv = (mkt && mkt.lastDividend > 0) ? mkt.lastDividend : Number((it.current_price * 0.0085).toFixed(3));
-          db.lancamentos.push({
-            id: db.nextId++,
-            portfolio_id: pid,
-            asset_class: it.asset_class,
-            ticker: it.ticker,
-            op_type: 'provento',
-            op_date: payDate,
-            quantity: it.quantity,
-            unit_price: unitDiv,
-            fees: 0,
-            created_at: new Date().toISOString(),
-          });
-          added += 1;
-        }
-      });
+      const added = syncPortfolioProventos(db, pid);
       if (added > 0) saveDb(db);
       return jsonResp({ ok: true, added, synced_at: new Date().toLocaleTimeString('pt-BR') });
     }
     if (path === '/api/lancamentos') {
       if (method === 'POST') {
         const lid = db.nextId++;
-        db.lancamentos.push({ ...body, id: lid, portfolio_id: Number(body.portfolio_id || 1), created_at: new Date().toISOString() });
+        const pid = Number(body.portfolio_id || 1);
+        db.lancamentos.push({ ...body, id: lid, portfolio_id: pid, created_at: new Date().toISOString() });
+        if (body.op_type === 'compra' || body.op_type === 'venda') {
+          syncPortfolioProventos(db, pid);
+        }
         saveDb(db);
         return jsonResp({ id: lid, ok: true }, 201);
       }
       if (method === 'DELETE') {
         const id = Number(url.searchParams.get('id'));
+        const removed = db.lancamentos.find((t) => Number(t.id) === id);
         db.lancamentos = db.lancamentos.filter((t) => Number(t.id) !== id);
+        if (removed && (removed.op_type === 'compra' || removed.op_type === 'venda')) {
+          syncPortfolioProventos(db, Number(removed.portfolio_id || 1));
+        }
         saveDb(db);
         return jsonResp({ ok: true });
       }
