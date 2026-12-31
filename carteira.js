@@ -799,6 +799,100 @@
         <td class="${it.profitability_pct >= 0 ? 'val-emerald' : 'val-neg'}">${fmtPct(it.profitability_pct)}</td>
       </tr>
     `).join('');
+
+    renderInvestmentAgent(data);
+  }
+
+  function renderInvestmentAgent(data) {
+    const grid = document.getElementById('agentSuggestionsGrid');
+    const summaryEl = document.getElementById('agentSummaryText');
+    const updatedEl = document.getElementById('agentUpdatedAt');
+    if (!grid || !data) return;
+
+    const risk = (document.getElementById('agentRiskProfile')?.value || 'moderado');
+    const budget = Math.max(50, Number(document.getElementById('agentBudgetInput')?.value || 1000) || 1000);
+    const catMap = window.RENDUP_B3_CATALOG_MAP || {};
+
+    const MARKET_POOL = [
+      { ticker: 'GARE11', cls: 'FIIs', dy: 12.6, pvp: 0.88, price: 7.72, risk: ['conservador', 'moderado', 'arrojado'], thesis: 'Renda Urbana com contratos atípicos longos e P/VP descontado.' },
+      { ticker: 'MXRF11', cls: 'FIIs', dy: 12.1, pvp: 0.96, price: 9.25, risk: ['conservador', 'moderado'], thesis: 'Maior liquidez da B3 em CRIs indexados ao CDI/IPCA com pagamento mensal.' },
+      { ticker: 'HGLG11', cls: 'FIIs', dy: 8.6, pvp: 0.99, price: 156.40, risk: ['conservador', 'moderado'], thesis: 'Galpões logísticos AAA com baixa vacância e inquilinos de primeira linha.' },
+      { ticker: 'BTLG11', cls: 'FIIs', dy: 9.5, pvp: 0.95, price: 96.50, risk: ['moderado', 'arrojado'], thesis: 'Foco logístico em SP com P/VP abaixo de 1,0 e bom carrego de dividendos.' },
+      { ticker: 'KNCR11', cls: 'FIIs', dy: 12.8, pvp: 1.01, price: 101.93, risk: ['conservador', 'moderado'], thesis: 'Carteira defensiva pós-fixada em CDI high grade para aproveitar Selic elevada.' },
+      { ticker: 'BBAS3', cls: 'Ações', dy: 9.8, pvp: 0.86, price: 27.40, risk: ['moderado', 'arrojado'], thesis: 'Banco estatal negociando abaixo do valor patrimonial com alto retorno em dividendos.' },
+      { ticker: 'TAEE11', cls: 'Ações', dy: 9.6, pvp: 1.62, price: 33.90, risk: ['conservador', 'moderado'], thesis: 'Transmissão de energia com receita previsível reajustada pela inflação.' },
+      { ticker: 'PETR4', cls: 'Ações', dy: 14.5, pvp: 1.12, price: 37.80, risk: ['arrojado'], thesis: 'Forte geração de caixa livre e distribuição elevada de proventos.' },
+      { ticker: 'IVVB11', cls: 'ETFs', dy: 1.4, pvp: 1.00, price: 378.50, risk: ['moderado', 'arrojado'], thesis: 'Exposição dolarizada ao S&P 500 para proteção cambial e crescimento global.' },
+      { ticker: 'TESOURO SELIC', cls: 'Tesouro Direto', dy: 11.2, pvp: 1.00, price: 100.00, risk: ['conservador', 'moderado'], thesis: 'Liquidez diária e proteção contra volatilidade aproveitando juros reais altos.' },
+    ];
+
+    const classes = data.classes || [];
+    const underAllocated = classes
+      .filter((c) => (c.target_pct || 0) > (c.portfolio_pct || 0))
+      .sort((a, b) => (b.target_pct - b.portfolio_pct) - (a.target_pct - a.portfolio_pct));
+
+    const gapNames = underAllocated.slice(0, 3).map((c) => `${c.asset_class} (-${(c.target_pct - c.portfolio_pct).toFixed(1)}%)`);
+    if (summaryEl) {
+      summaryEl.textContent = gapNames.length
+        ? `Classes abaixo da meta: ${gapNames.join(' • ')}. Perfil ${risk} com aporte de ${fmtBRL.format(budget)}.`
+        : `Carteira equilibrada nas metas. Selecionando melhores oportunidades atuais da B3 para ${fmtBRL.format(budget)}.`;
+    }
+
+    const heldTickers = new Set(classes.flatMap((c) => c.items || []).filter((i) => i.quantity > 0).map((i) => i.ticker));
+    const scored = MARKET_POOL.map((item) => {
+      const live = catMap[item.ticker];
+      const price = (live && live.p > 0) ? live.p : item.price;
+      const clsInfo = classes.find((c) => c.asset_class === item.cls);
+      const clsGap = clsInfo ? Math.max(0, (clsInfo.target_pct || 0) - (clsInfo.portfolio_pct || 0)) : 0;
+      const riskFit = item.risk.includes(risk) ? 25 : 0;
+      const discountBonus = item.pvp > 0 && item.pvp < 0.98 ? (1 - item.pvp) * 120 : 0;
+      const dyBonus = item.dy * 1.4;
+      const heldPenalty = heldTickers.has(item.ticker) ? 4 : 8;
+      const score = riskFit + clsGap * 2.2 + discountBonus + dyBonus + heldPenalty;
+      const action = clsGap >= 5 ? 'Rebalancear Classe' : (item.pvp < 0.95 ? 'Desconto P/VP' : 'Gerar Renda');
+      return { ...item, price, score, action, clsGap };
+    }).sort((a, b) => b.score - a.score).slice(0, 4);
+
+    const totalScore = scored.reduce((s, x) => s + x.score, 0) || 1;
+    grid.innerHTML = scored.map((sug) => {
+      const allocVal = Number(((sug.score / totalScore) * budget).toFixed(2));
+      const estQty = Math.max(1, Math.floor(allocVal / sug.price));
+      return `
+        <article class="agent-sug-item">
+          <div class="agent-sug-top">
+            <div class="asset-ticker-cell">${getAssetIconHtml(sug.ticker, sug.cls)}<div><strong>${sug.ticker}</strong><div class="prov-alert-meta">${sug.cls}</div></div></div>
+            <span class="agent-sug-action">${sug.action}</span>
+          </div>
+          <div class="agent-sug-metrics">
+            <div><span>Preço B3</span><strong>${fmtBRL.format(sug.price)}</strong></div>
+            <div><span>DY 12M</span><strong class="val-emerald">${sug.dy.toFixed(1)}%</strong></div>
+            <div><span>P/VP</span><strong>${sug.pvp.toFixed(2)}</strong></div>
+          </div>
+          <p class="agent-sug-reason">${sug.thesis}${sug.clsGap > 0 ? ` Classe ${sug.clsGap.toFixed(1)}% abaixo da meta.` : ''}</p>
+          <div class="agent-sug-foot">
+            <span>Sugestão: <strong>${fmtBRL.format(allocVal)}</strong> (${estQty}x)</span>
+            <button type="button" class="btn-secondary btn-sm" data-agent-buy="${sug.ticker}" data-agent-cls="${sug.cls}" data-agent-price="${sug.price}" data-agent-qty="${estQty}">Aportar</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-agent-buy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (els.mOpType) els.mOpType.value = 'compra';
+        if (els.mAssetClass) els.mAssetClass.value = btn.dataset.agentCls || 'FIIs';
+        if (els.mTicker) els.mTicker.value = btn.dataset.agentTicker || btn.dataset.agentBuy || '';
+        if (els.mQty) els.mQty.value = btn.dataset.agentQty || '1';
+        if (els.mPrice) els.mPrice.value = Number(btn.dataset.agentPrice || 0).toFixed(2);
+        if (els.mDate) els.mDate.value = new Date().toISOString().slice(0, 10);
+        if (els.modalLancamento) els.modalLancamento.classList.remove('hidden');
+        updateModalPreview();
+      });
+    });
+
+    if (updatedEl) {
+      updatedEl.textContent = `Análise atualizada às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    }
   }
 
   function renderLancamentosChart(chartData) {
@@ -1648,6 +1742,34 @@
       const next = !(els.viewCarteira && els.viewCarteira.classList.contains('carteira-privacy-hidden'));
       localStorage.setItem(PRIVACY_KEY, next ? '1' : '0');
       applyCarteiraPrivacy(next);
+    });
+  }
+
+  const agentRiskEl = document.getElementById('agentRiskProfile');
+  const agentBudgetEl = document.getElementById('agentBudgetInput');
+  const btnAgentRefresh = document.getElementById('btnAgentRefresh');
+  if (agentRiskEl) agentRiskEl.addEventListener('change', () => { if (lastPortfolioData) renderInvestmentAgent(lastPortfolioData); });
+  if (agentBudgetEl) agentBudgetEl.addEventListener('input', () => { if (lastPortfolioData) renderInvestmentAgent(lastPortfolioData); });
+  if (btnAgentRefresh) {
+    btnAgentRefresh.addEventListener('click', async () => {
+      btnAgentRefresh.disabled = true;
+      btnAgentRefresh.textContent = 'Analisando B3...';
+      try {
+        await Promise.all([
+          fetch('/api/b3/sync-quotes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ portfolio_id: activePortfolioId }),
+          }).catch(() => null),
+          typeof window.syncFullB3CatalogFromApi === 'function'
+            ? window.syncFullB3CatalogFromApi().catch(() => null)
+            : Promise.resolve(null),
+        ]);
+        await loadPortfolio(activePortfolioId);
+      } finally {
+        btnAgentRefresh.textContent = 'Atualizar Análise';
+        btnAgentRefresh.disabled = false;
+      }
     });
   }
 })();

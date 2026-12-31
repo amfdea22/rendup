@@ -1411,6 +1411,29 @@
           <div class="movers-grid" id="analiseMovers"></div>
         </article>
       </section>
+      <section class="card agent-advisor-card" id="agentAdvisorCard">
+        <div class="section-header agent-advisor-head">
+          <div>
+            <div class="agent-badge-row">
+              <span class="agent-live-badge"><span class="b3-sync-dot" aria-hidden="true"></span> Agente RendUP • Análise de Mercado</span>
+              <span class="agent-updated-at" id="agentUpdatedAt">Sincronizado com B3</span>
+            </div>
+            <h2 style="margin:6px 0 2px;font-size:1.1rem;">Sugestões Inteligentes de Investimento</h2>
+            <p class="section-sub" id="agentSummaryText">Analisando carteira, metas de alocação e oportunidades atuais da B3...</p>
+          </div>
+          <div class="agent-controls">
+            <select id="agentRiskProfile" class="hub-input agent-select" aria-label="Perfil do investidor">
+              <option value="conservador">Perfil: Conservador</option>
+              <option value="moderado" selected>Perfil: Moderado</option>
+              <option value="arrojado">Perfil: Arrojado</option>
+            </select>
+            <input id="agentBudgetInput" type="number" min="50" step="50" value="1000" class="hub-input agent-budget" placeholder="Aporte (R$)" aria-label="Valor do aporte em reais" />
+            <button id="btnAgentRefresh" type="button" class="btn-primary btn-sm">Atualizar Análise</button>
+          </div>
+        </div>
+        <div id="agentSuggestionsGrid" class="agent-suggestions-grid"></div>
+        <p class="agent-disclaimer">Sugestões automáticas baseadas nas metas da sua carteira, P/VP, Dividend Yield e cotações atuais da B3. Não constitui recomendação oficial de investimento.</p>
+      </section>
       <section class="card">
         <h2 style="margin:0 0 12px;font-size:1.05rem;">Diagnóstico dos ativos na carteira</h2>
         <div class="table-scroll">
