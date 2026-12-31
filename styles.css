@@ -3614,8 +3614,14 @@ body {
     min-width: 0;
   }
 
-  .carteira-top-right .btn-primary {
+  .carteira-top-right {
     width: 100%;
+    justify-content: flex-end;
+  }
+
+  .carteira-top-right .btn-primary {
+    width: auto;
+    margin-left: auto;
   }
 
   .carteira-subtabs::-webkit-scrollbar {
@@ -4840,6 +4846,8 @@ body {
 .carteira-top-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
   gap: 10px;
   flex-wrap: wrap;
 }
