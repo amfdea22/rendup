@@ -1,0 +1,18 @@
+{
+  "name": "RendUP • Inteligência em Dividendos e Renda Passiva",
+  "short_name": "RendUP",
+  "description": "Cotações ao vivo da B3, gestão de carteira, agenda de proventos e análise inteligente de investimentos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

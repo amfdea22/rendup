@@ -582,10 +582,55 @@
             <span id="cfgAuthMsg" class="cfg-msg-status" role="status"></span>
           </div>
         </form>
+
+        <div class="cfg-section-title" style="margin-top:22px;">Backup e Sincronização da Carteira</div>
+        <div class="cfg-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="font-size:0.84rem;color:var(--text-secondary);max-width:440px;">
+            Exporte sua carteira completa (.json) para restaurar em outro celular ou computador sem perder lançamentos, metas e proventos.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="btnExportWalletBackup" class="btn-secondary btn-sm">Exportar Backup (.json)</button>
+            <label for="inpImportWalletBackup" class="btn-primary btn-sm" style="cursor:pointer;margin:0;">Restaurar Backup</label>
+            <input id="inpImportWalletBackup" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <span id="cfgBackupMsg" class="cfg-msg-status" role="status" style="width:100%;"></span>
+        </div>
       </div>
     `;
 
     bindAccountSubnav();
+    document.getElementById('btnExportWalletBackup')?.addEventListener('click', () => {
+      const msgEl = document.getElementById('cfgBackupMsg');
+      try {
+        const raw = localStorage.getItem('rendup_static_db_v1') || '{}';
+        const blob = new Blob([raw], { type: 'application/json;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `rendup-carteira-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        if (msgEl) { msgEl.className = 'cfg-msg-status ok'; msgEl.textContent = 'Backup exportado com sucesso!'; }
+      } catch (_) {
+        if (msgEl) { msgEl.className = 'cfg-msg-status err'; msgEl.textContent = 'Erro ao exportar backup.'; }
+      }
+    });
+    document.getElementById('inpImportWalletBackup')?.addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      const msgEl = document.getElementById('cfgBackupMsg');
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || !Array.isArray(parsed.lancamentos)) throw new Error('invalid');
+          localStorage.setItem('rendup_static_db_v1', JSON.stringify(parsed));
+          if (msgEl) { msgEl.className = 'cfg-msg-status ok'; msgEl.textContent = 'Backup restaurado! Atualizando carteira...'; }
+          setTimeout(() => window.location.reload(), 600);
+        } catch (_) {
+          if (msgEl) { msgEl.className = 'cfg-msg-status err'; msgEl.textContent = 'Arquivo JSON inválido.'; }
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
     document.getElementById('btnCfgOpenLogin')?.addEventListener('click', () => openAuthModal('login'));
 
     const selState = document.getElementById('cfgStateUf');

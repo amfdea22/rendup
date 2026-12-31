@@ -12,10 +12,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
-  <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=3" />
-  <link rel="apple-touch-icon" href="assets/favicon.svg?v=3" />
-  <link rel="stylesheet" href="styles.css?v=69" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261231" />
+  <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=20261231" />
+  <link rel="apple-touch-icon" href="assets/favicon.svg?v=20261231" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="stylesheet" href="styles.css?v=20261231" />
 </head>
 <body>
   <!-- Barra Superior Glass estilo Investidor10 -->
@@ -1196,6 +1198,7 @@
             <line x1="1" y1="1" x2="23" y2="23"/>
           </svg>
         </button>
+        <button id="btnOpenWeeklyReport" class="btn-secondary btn-sm" type="button" title="Gerar Relatório Semanal da Carteira">Relatório Semanal</button>
         <button id="btnOpenLancamento" class="btn-primary" type="button">+ Adicionar ativo</button>
       </div>
     </section>
@@ -1458,6 +1461,7 @@
           <div><h2>Histórico de Lançamentos</h2><p class="section-sub">Todos os seus registros de compras, vendas e proventos</p></div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <input id="lancSearchInput" type="search" class="lanc-search" placeholder="Buscar ativo..." />
+            <button id="btnOpenB3Import" class="btn-secondary btn-sm" type="button">Importar B3 (.xlsx/.csv)</button>
             <button id="btnAddFromTx" class="btn-primary btn-sm" type="button">+ Novo Lançamento</button>
           </div>
         </div>
@@ -1465,6 +1469,21 @@
           <table>
             <thead><tr><th>Data</th><th>Tipo</th><th>Classe</th><th>Ativo</th><th>Quantidade</th><th>Preço Unit.</th><th>Taxas</th><th>Total</th><th>Ação</th></tr></thead>
             <tbody id="cLancamentosBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" id="darfCard">
+        <div class="section-header" style="margin-bottom:12px;">
+          <div>
+            <h2>Apuração Automática de IR (DARF)</h2>
+            <p class="section-sub">Cálculo mensal baseado nas suas vendas: Ações (isento até R$ 20 mil/mês, 15% acima) e FIIs/ETFs (20% sobre lucro líquido)</p>
+          </div>
+          <span class="kpi-tag emerald" id="darfSummaryTag">Sem DARF pendente</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Mês</th><th>Classe</th><th>Total Vendas</th><th>Lucro / Prejuízo</th><th>Prejuízo Comp.</th><th>Alíquota</th><th>IR Devido (DARF)</th><th>Status</th></tr></thead>
+            <tbody id="darfTableBody"></tbody>
           </table>
         </div>
       </section>
@@ -1735,15 +1754,15 @@
       <div class="b3-sync-box">
         <div class="b3-sync-box-head">
           <div>
-            <strong>2. Importar Extrato / Negociações da B3 (CSV)</strong>
-            <p class="b3-sync-desc">Exporte o CSV em <code>investidor.b3.com.br</code> ou cole linhas no formato <code>TICKER;QTD;PRECO;DATA;TIPO</code>.</p>
+            <strong>2. Importar Extrato / Negociações da B3 (.xlsx ou .csv)</strong>
+            <p class="b3-sync-desc">Envie a planilha <code>.xlsx</code> ou <code>.csv</code> exportada de <code>investidor.b3.com.br</code> ou cole linhas no formato <code>TICKER;QTD;PRECO;DATA;TIPO</code>.</p>
           </div>
           <button id="btnB3LoadSample" class="btn-secondary btn-sm" type="button">Carregar exemplo</button>
         </div>
 
         <div class="b3-import-controls">
-          <label class="btn-secondary btn-sm b3-file-label" for="b3CsvFile">Selecionar arquivo CSV</label>
-          <input id="b3CsvFile" type="file" accept=".csv,.txt" class="hidden" />
+          <label class="btn-secondary btn-sm b3-file-label" for="b3CsvFile">Selecionar .xlsx ou .csv</label>
+          <input id="b3CsvFile" type="file" accept=".csv,.txt,.xlsx,.xls" class="hidden" />
         </div>
 
         <textarea id="b3CsvPaste" class="b3-csv-textarea" rows="4" placeholder="Exemplo:&#10;HGLG11;5;156.40;2026-12-01;compra&#10;MXRF11;10;9.25;2026-12-05;compra&#10;BBAS3;15;27.40;2026-12-10;compra"></textarea>
@@ -1763,6 +1782,29 @@
       <div class="modal-actions">
         <button id="btnCancelSyncB3Modal" class="btn-secondary" type="button">Fechar</button>
         <button id="btnB3ConfirmImport" class="btn-primary" type="button" disabled>Importar para Carteira</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Relatório Semanal da Carteira -->
+  <div id="modalWeeklyReport" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalWeeklyReportTitle">
+    <div class="modal-card card b3-sync-card" style="max-width:680px;">
+      <div class="modal-header">
+        <h3 id="modalWeeklyReportTitle">Relatório Semanal da Carteira</h3>
+        <button id="btnCloseWeeklyReport" class="icon-close" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="b3-sync-box" style="margin-bottom:12px;">
+        <div class="input-field" style="margin-bottom:10px;">
+          <label for="weeklyReportEmail">E-mail de destino (cadastrado)</label>
+          <div class="input-wrapper"><input id="weeklyReportEmail" type="email" placeholder="seu@email.com" /></div>
+        </div>
+        <pre id="weeklyReportPreview" style="white-space:pre-wrap;font-family:inherit;font-size:0.82rem;line-height:1.5;margin:0;max-height:320px;overflow-y:auto;color:var(--text-secondary);"></pre>
+      </div>
+      <div id="weeklyReportStatus" class="b3-status-msg hidden"></div>
+      <div class="modal-actions" style="flex-wrap:wrap;gap:8px;">
+        <button id="btnCopyWeeklyReport" class="btn-secondary" type="button">Copiar Texto</button>
+        <button id="btnPrintWeeklyReport" class="btn-secondary" type="button">Imprimir / PDF</button>
+        <button id="btnSendWeeklyReportEmail" class="btn-primary" type="button">Enviar para E-mail</button>
       </div>
     </div>
   </div>
@@ -1848,14 +1890,19 @@
     </div>
   </div>
 
-  <script src="static-api.js?v=18"></script>
-  <script src="b3-catalog.js?v=4"></script>
-  <script src="app.js?v=16"></script>
-  <script src="carteira.js?v=36"></script>
-  <script src="explorar.js?v=7"></script>
-  <script src="explorar-hub.js?v=13"></script>
-  <script src="fiis-menu.js?v=8"></script>
-  <script src="auth-menu.js?v=3"></script>
-  <script src="landing.js?v=22"></script>
+  <script src="static-api.js?v=20261231"></script>
+  <script src="b3-catalog.js?v=20261231"></script>
+  <script src="app.js?v=20261231"></script>
+  <script src="carteira.js?v=20261231"></script>
+  <script src="explorar.js?v=20261231"></script>
+  <script src="explorar-hub.js?v=20261231"></script>
+  <script src="fiis-menu.js?v=20261231"></script>
+  <script src="auth-menu.js?v=20261231"></script>
+  <script src="landing.js?v=20261231"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+    }
+  </script>
 </body>
 </html>

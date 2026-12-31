@@ -477,11 +477,14 @@
         const payDay = it.ticker === 'GARE11' ? 7 : (12 + (idx % 4));
         let payDt = new Date(now.getFullYear(), now.getMonth(), payDay);
         if (payDt < todayMid) payDt = new Date(now.getFullYear(), now.getMonth() + 1, payDay);
+        const comDt = new Date(payDt.getTime() - 7 * 86400000);
         const daysLeft = Math.max(0, Math.round((payDt - todayMid) / 86400000));
+        const comDaysLeft = Math.round((comDt - todayMid) / 86400000);
         const unitDiv = EST_DIV_BY_TICKER[it.ticker] || Number((it.current_price * 0.008).toFixed(3));
         const totalEst = Number((unitDiv * it.quantity).toFixed(2));
         const payStr = `${String(payDt.getDate()).padStart(2, '0')}/${String(payDt.getMonth() + 1).padStart(2, '0')}/${payDt.getFullYear()}`;
-        return { ticker: it.ticker, cls: it.asset_class, qty: it.quantity, unitDiv, totalEst, payStr, daysLeft };
+        const comStr = `${String(comDt.getDate()).padStart(2, '0')}/${String(comDt.getMonth() + 1).padStart(2, '0')}`;
+        return { ticker: it.ticker, cls: it.asset_class, qty: it.quantity, unitDiv, totalEst, payStr, comStr, daysLeft, comDaysLeft };
       }).sort((a, b) => a.daysLeft - b.daysLeft);
 
       const totalNext = upcomingItems.reduce((acc, x) => acc + x.totalEst, 0);
@@ -494,8 +497,8 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               </span>
               <div>
-                <div class="prov-alert-title">Alerta: Próximos Proventos a Receber</div>
-                <div class="prov-alert-sub">Previsão sincronizada com os ativos da sua carteira atual</div>
+                <div class="prov-alert-title">Alerta: Data Com e Próximos Proventos a Receber</div>
+                <div class="prov-alert-sub">Datas sincronizadas com os ativos em custódia na sua carteira</div>
               </div>
             </div>
             <span class="prov-alert-total">Previsto: ${fmtBRL.format(totalNext)}</span>
@@ -507,12 +510,12 @@
                   ${getAssetIconHtml(u.ticker, u.cls)}
                   <div>
                     <strong>${u.ticker}</strong>
-                    <div class="prov-alert-meta">${u.qty.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} cota(s) • Pag. ${u.payStr}</div>
+                    <div class="prov-alert-meta">${u.qty.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} cota(s) • Data Com ${u.comStr} • Pag. ${u.payStr}</div>
                   </div>
                 </div>
                 <div class="prov-alert-right">
                   <div class="prov-alert-val">${fmtBRL.format(u.totalEst)}</div>
-                  <span class="prov-alert-badge">${u.daysLeft === 0 ? 'Paga hoje' : `Em ${u.daysLeft} dias`}</span>
+                  <span class="prov-alert-badge">${u.daysLeft === 0 ? 'Paga hoje' : (u.comDaysLeft >= 0 && u.comDaysLeft <= 3 ? `Data Com em ${u.comDaysLeft}d` : `Pag. em ${u.daysLeft} dias`)}</span>
                 </div>
               </div>
             `).join('')}
@@ -960,6 +963,91 @@
         await loadPortfolio(activePortfolioId);
       });
     });
+
+    renderDarfTable(list);
+  }
+
+  function renderDarfTable(lancamentos) {
+    const tbody = document.getElementById('darfTableBody');
+    const tag = document.getElementById('darfSummaryTag');
+    if (!tbody) return;
+
+    const sorted = [...(lancamentos || [])]
+      .filter((t) => t.op_type === 'compra' || t.op_type === 'venda')
+      .sort((a, b) => String(a.op_date || '').localeCompare(String(b.op_date || '')) || Number(a.id || 0) - Number(b.id || 0));
+
+    const pos = {};
+    const monthlyBuckets = {};
+    sorted.forEach((tx) => {
+      const cls = tx.asset_class === 'Ações' ? 'Ações' : (tx.asset_class === 'FIIs' || tx.asset_class === 'ETFs' ? tx.asset_class : null);
+      if (!cls) return;
+      const key = `${cls}::${tx.ticker}`;
+      if (!pos[key]) pos[key] = { qty: 0, cost: 0 };
+      const q = Number(tx.quantity || 0);
+      const u = Number(tx.unit_price || 0);
+      const fees = Number(tx.fees || 0);
+      if (tx.op_type === 'compra') {
+        pos[key].qty += q;
+        pos[key].cost += q * u + fees;
+      } else if (tx.op_type === 'venda' && q > 0) {
+        const avg = pos[key].qty > 0 ? pos[key].cost / pos[key].qty : u;
+        const soldQ = Math.min(q, pos[key].qty || q);
+        const profit = (q * u - fees) - (soldQ * avg);
+        pos[key].qty = Math.max(0, pos[key].qty - soldQ);
+        pos[key].cost = Math.max(0, pos[key].cost - soldQ * avg);
+
+        const ym = String(tx.op_date || '').slice(0, 7) || '2026-12';
+        const bKey = `${ym}::${cls === 'Ações' ? 'Ações' : 'FIIs/ETFs'}`;
+        if (!monthlyBuckets[bKey]) monthlyBuckets[bKey] = { ym, group: cls === 'Ações' ? 'Ações' : 'FIIs/ETFs', sales: 0, profit: 0 };
+        monthlyBuckets[bKey].sales += q * u;
+        monthlyBuckets[bKey].profit += profit;
+      }
+    });
+
+    const rows = Object.values(monthlyBuckets).sort((a, b) => a.ym.localeCompare(b.ym));
+    const lossCarry = { 'Ações': 0, 'FIIs/ETFs': 0 };
+    let totalDarf = 0;
+
+    const rendered = rows.map((r) => {
+      const isAcoes = r.group === 'Ações';
+      const exempt = isAcoes && r.sales <= 20000;
+      let comp = 0;
+      let tax = 0;
+      let status = 'Sem imposto';
+      if (r.profit < 0) {
+        lossCarry[r.group] += Math.abs(r.profit);
+        status = 'Prejuízo acumulado';
+      } else if (exempt) {
+        status = 'Isento (< R$ 20k)';
+      } else if (r.profit > 0) {
+        comp = Math.min(r.profit, lossCarry[r.group]);
+        lossCarry[r.group] -= comp;
+        const taxable = Math.max(0, r.profit - comp);
+        const rate = isAcoes ? 0.15 : 0.20;
+        tax = Number((taxable * rate).toFixed(2));
+        totalDarf += tax;
+        status = tax >= 10 ? 'DARF a pagar' : (tax > 0 ? 'DARF < R$ 10 (acumula)' : 'Compensado');
+      }
+      const ymLabel = `${r.ym.slice(5, 7)}/${r.ym.slice(0, 4)}`;
+      return `
+        <tr>
+          <td><strong>${ymLabel}</strong></td>
+          <td>${r.group}</td>
+          <td>${fmtBRL.format(r.sales)}</td>
+          <td class="${r.profit >= 0 ? 'val-emerald' : 'val-neg'}">${fmtBRL.format(r.profit)}</td>
+          <td>${fmtBRL.format(comp)}</td>
+          <td>${isAcoes ? '15%' : '20%'}</td>
+          <td class="${tax > 0 ? 'val-neg' : 'val-emerald'}"><strong>${fmtBRL.format(tax)}</strong></td>
+          <td><span class="var-pill ${tax >= 10 ? 'neg' : 'pos'}">${status}</span></td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = rendered.reverse().join('') || '<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhuma venda registrada para apuração de IR (DARF).</td></tr>';
+    if (tag) {
+      tag.textContent = totalDarf > 0 ? `DARF Total Apurado: ${fmtBRL.format(totalDarf)}` : 'Sem DARF pendente';
+      tag.classList.toggle('emerald', totalDarf <= 0);
+    }
   }
 
   function renderMetas(metas) {
@@ -1661,9 +1749,32 @@
     if (b3CsvPaste) b3CsvPaste.addEventListener('input', renderB3Preview);
 
     if (b3CsvFile) {
-      b3CsvFile.addEventListener('change', (e) => {
+      b3CsvFile.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        const isXlsx = /\.(xlsx|xls)$/i.test(file.name);
+        if (isXlsx) {
+          try {
+            if (!window.XLSX) {
+              await new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+              });
+            }
+            const buf = await file.arrayBuffer();
+            const wb = window.XLSX.read(buf, { type: 'array' });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const csvText = window.XLSX.utils.sheet_to_csv(firstSheet, { FS: ';' });
+            if (b3CsvPaste) b3CsvPaste.value = csvText;
+            renderB3Preview();
+          } catch (_) {
+            showB3Status(b3ImportStatus, 'Não foi possível ler o arquivo .xlsx. Tente exportar em .csv ou colar os dados.', true);
+          }
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           if (b3CsvPaste) b3CsvPaste.value = String(reader.result || '');
@@ -1742,6 +1853,104 @@
       const next = !(els.viewCarteira && els.viewCarteira.classList.contains('carteira-privacy-hidden'));
       localStorage.setItem(PRIVACY_KEY, next ? '1' : '0');
       applyCarteiraPrivacy(next);
+    });
+  }
+
+  const btnOpenB3Import = document.getElementById('btnOpenB3Import');
+  if (btnOpenB3Import && modalSyncB3) {
+    btnOpenB3Import.addEventListener('click', () => {
+      if (b3QuoteStatus) b3QuoteStatus.classList.add('hidden');
+      if (b3ImportStatus) b3ImportStatus.classList.add('hidden');
+      renderB3Preview();
+      modalSyncB3.classList.remove('hidden');
+    });
+  }
+
+  // Relatório Semanal da Carteira + Envio por E-mail
+  const btnOpenWeeklyReport = document.getElementById('btnOpenWeeklyReport');
+  const modalWeeklyReport = document.getElementById('modalWeeklyReport');
+  const btnCloseWeeklyReport = document.getElementById('btnCloseWeeklyReport');
+  const weeklyReportEmail = document.getElementById('weeklyReportEmail');
+  const weeklyReportPreview = document.getElementById('weeklyReportPreview');
+  const weeklyReportStatus = document.getElementById('weeklyReportStatus');
+  const btnCopyWeeklyReport = document.getElementById('btnCopyWeeklyReport');
+  const btnPrintWeeklyReport = document.getElementById('btnPrintWeeklyReport');
+  const btnSendWeeklyReportEmail = document.getElementById('btnSendWeeklyReportEmail');
+
+  function buildWeeklyReportText(data) {
+    if (!data || !data.summary) return 'Carregue sua carteira para gerar o relatório semanal.';
+    const s = data.summary;
+    const today = new Date().toLocaleDateString('pt-BR');
+    const items = (data.classes || []).flatMap((c) => c.items || []).filter((x) => x.quantity > 0);
+    const lines = [
+      `RELATÓRIO SEMANAL DA CARTEIRA — RENDUP (${today})`,
+      `Carteira: ${data.portfolio?.name || 'Principal'}`,
+      `--------------------------------------------------`,
+      `Patrimônio Total: ${fmtBRL.format(s.patrimonio_total || 0)}`,
+      `Valor Aplicado: ${fmtBRL.format(s.valor_investido || 0)}`,
+      `Lucro Total: ${fmtBRL.format(s.lucro_total || 0)} (${fmtPct(s.rentabilidade_total_pct || 0)})`,
+      `Proventos Recebidos (12M): ${fmtBRL.format(s.proventos_12m || 0)}`,
+      `Média Mensal de Proventos: ${fmtBRL.format(s.avg_proventos_12m || 0)}`,
+      ``,
+      `POSIÇÕES ATUAIS (${items.length} ativos):`,
+      ...items.map((it) => `• ${it.ticker} (${it.asset_class}): ${it.quantity} un. | Atual ${fmtBRL.format(it.total_value)} | Proventos ${fmtBRL.format(it.proventos || 0)} | Rent. ${fmtPct(it.profitability_pct || 0)}`),
+      ``,
+      `Gerado automaticamente por RendUP • https://rendup.site/`,
+    ];
+    return lines.join('\n');
+  }
+
+  if (btnOpenWeeklyReport && modalWeeklyReport) {
+    btnOpenWeeklyReport.addEventListener('click', async () => {
+      if (weeklyReportStatus) weeklyReportStatus.classList.add('hidden');
+      if (weeklyReportPreview) weeklyReportPreview.textContent = buildWeeklyReportText(lastPortfolioData);
+      if (weeklyReportEmail && !weeklyReportEmail.value) {
+        try {
+          const meRes = await fetch('/api/auth/me');
+          const meData = await meRes.json();
+          if (meData && meData.user && meData.user.email) {
+            weeklyReportEmail.value = meData.user.email;
+          }
+        } catch (_) {}
+      }
+      modalWeeklyReport.classList.remove('hidden');
+    });
+  }
+  if (btnCloseWeeklyReport && modalWeeklyReport) {
+    btnCloseWeeklyReport.addEventListener('click', () => modalWeeklyReport.classList.add('hidden'));
+  }
+  if (btnCopyWeeklyReport && weeklyReportPreview) {
+    btnCopyWeeklyReport.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(weeklyReportPreview.textContent || '');
+        if (weeklyReportStatus) {
+          weeklyReportStatus.textContent = 'Relatório copiado para a área de transferência!';
+          weeklyReportStatus.classList.remove('err', 'hidden');
+        }
+      } catch (_) {}
+    });
+  }
+  if (btnPrintWeeklyReport) {
+    btnPrintWeeklyReport.addEventListener('click', () => window.print());
+  }
+  if (btnSendWeeklyReportEmail) {
+    btnSendWeeklyReportEmail.addEventListener('click', () => {
+      const to = (weeklyReportEmail?.value || '').trim();
+      if (!to || !to.includes('@')) {
+        if (weeklyReportStatus) {
+          weeklyReportStatus.textContent = 'Informe um e-mail cadastrado válido para enviar o relatório.';
+          weeklyReportStatus.classList.add('err');
+          weeklyReportStatus.classList.remove('hidden');
+        }
+        return;
+      }
+      const subject = encodeURIComponent(`Relatório Semanal da Carteira RendUP (${new Date().toLocaleDateString('pt-BR')})`);
+      const body = encodeURIComponent(weeklyReportPreview?.textContent || '');
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
+      if (weeklyReportStatus) {
+        weeklyReportStatus.textContent = `Abrindo seu aplicativo de e-mail para enviar o relatório para ${to}.`;
+        weeklyReportStatus.classList.remove('err', 'hidden');
+      }
     });
   }
 
