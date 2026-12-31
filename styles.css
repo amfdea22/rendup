@@ -173,7 +173,7 @@ button { font-family: inherit; cursor: pointer; border: none; box-shadow: none; 
   margin-left: 14px;
   padding: 7px 16px;
   border-radius: 999px;
-  background: #2f55e0;
+  background: #10b981;
   color: #ffffff !important;
   font-size: 0.78rem;
   font-weight: 700;
@@ -187,7 +187,7 @@ button { font-family: inherit; cursor: pointer; border: none; box-shadow: none; 
 }
 .main-nav-carteira:hover,
 [data-theme="light"] .main-nav-carteira:hover {
-  background: #2548cc;
+  background: #059669;
 }
 
 .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
